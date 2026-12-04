@@ -24,6 +24,7 @@ dialog.uidlg{max-width:520px;width:calc(100% - 32px);border:1px solid var(--line
 #guide .ghead{display:flex;justify-content:space-between;align-items:center;padding:14px 22px;border-bottom:1px solid var(--line)}
 #guide h3{font-size:16px;margin:18px 0 6px;color:var(--accent)}
 #guide ol,#guide ul{margin:4px 0;padding-left:22px}#guide li{margin:3px 0}
+.batchbox{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;border:2px solid var(--accent);border-radius:8px;padding:10px 12px;margin:0 0 10px;font-size:15px}
 .costbox{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;background:var(--soft);border-radius:8px;padding:8px 12px;margin:0 0 10px;font-size:14px}
 .costbox b{font-size:16px}.costbox .note{font-size:12px}
 #guide .gtabs{display:flex;gap:6px;flex-wrap:wrap}
@@ -171,7 +172,8 @@ pre.ana{white-space:pre-wrap;font:12px/1.5 inherit;color:var(--muted);margin:6px
 
   <div class="gstep"><h4><span class="gnum">6</span>확인하고 초안 생성 누르기</h4>
   <p>① 제목 아래 고르는 칸을 확인합니다. 이름·번호는 <b>학생 구분</b>(AI에 보내지 않음), 활동 기록은 <b>내용</b>이면 됩니다. ② <b>초안 생성</b>을 누르고 기다립니다.</p>
-  <p class="big">만드는 동안에는 창을 닫지 마세요.</p>
+  <p class="big">초안 생성으로 만드는 동안에는 창을 닫지 마세요.</p>
+  <p>③ 창을 닫아야 하거나 학생이 많으면 옆의 <b>맡겨 두고 만들기</b>를 누르세요. AI 회사가 대신 만들어 두어서 창을 닫아도 되고, 요금도 절반입니다. 다음에 열면 결과가 저절로 들어옵니다(몇 분~하루).</p>
   <a href="https://gpchoi91.github.io/sgb-tool/guide/s5.jpg" target="_blank" rel="noopener" title="누르면 크게 보기"><img src="https://gpchoi91.github.io/sgb-tool/guide/s5.jpg" alt="붙여넣은 학생 표에서 열마다 쓰임을 고르고 초안 생성을 누르는 화면" loading="lazy"></a></div>
 
   <div class="gstep"><h4><span class="gnum">7</span>결과 가져가기 <span class="note" style="font-size:15px">(6번 칸)</span></h4>
@@ -218,7 +220,8 @@ pre.ana{white-space:pre-wrap;font:12px/1.5 inherit;color:var(--muted);margin:6px
 
   <h3>꼭 알아둘 점</h3>
   <ul>
-    <li><b>생성 중에는 창을 닫지 마세요.</b> 다 만든 결과는 이 브라우저에 자동 보관되어 닫았다 열어도 남고, <b>결과 비우기</b>를 누르면 지워집니다.</li>
+    <li><b>초안 생성 중에는 창을 닫지 마세요.</b> 닫히면 그때까지 끝난 학생만 남고, 다시 열면 결과 위에 <b>남은 N건 이어서 만들기</b> 버튼이 나옵니다. 결과는 이 브라우저에 자동 보관되고 <b>결과 비우기</b>를 누르면 지워집니다.</li>
+    <li><b>맡겨 두고 만들기</b>: 학생 자료를 AI 회사의 일괄 처리로 보내 두는 방식입니다. 보낸 뒤에는 창이나 팀즈를 닫아도 회사 쪽에서 계속 만들어지고, 요금은 절반입니다. 보통 몇 분, 늦으면 하루까지 걸립니다. 다시 열면 저절로 확인해서 결과를 표에 넣어 줍니다(이때 키가 저장돼 있거나 1번 칸에 들어 있어야 함). 분량이 벗어난 초안은 받을 때 한 번 바로 고칩니다. 영역 하나 또는 1번 종합 작성에서 쓸 수 있고, 작업 번호는 이 브라우저에만 저장되어 다른 선생님은 알 수 없습니다.</li>
     <li>오른쪽 위 <b>🔢 NEIS 글자수 계산기</b>에 아무 글이나 쓰거나 붙여넣으면 NEIS 바이트와 글자 수가 바로 계산되고, <b>복사</b>로 가져갈 수 있습니다.</li>
     <li><b>공용 PC</b>에서는 키를 저장하지 말고, 다 쓴 뒤 <b>결과 비우기</b>를 눌러 학생 내용을 지우세요.</li>
     <li>키·지침·결과는 <b>이 브라우저에만</b> 저장됩니다. 다른 선생님이나 다른 컴퓨터·브라우저와는 공유되지 않습니다.</li>
@@ -388,6 +391,7 @@ pre.ana{white-space:pre-wrap;font:12px/1.5 inherit;color:var(--muted);margin:6px
   </div>
   <div class="row" style="margin-top:14px">
     <button id="run">초안 생성</button>
+    <button class="sec" id="runBatch" title="AI 회사에 맡겨 두면 창을 닫아도 만들어집니다. 다시 열면 결과를 받아 옵니다.">맡겨 두고 만들기 (창 닫아도 됨 · 요금 절반)</button>
     <button class="sec hidden" id="stop">중지</button>
     <span class="note" id="status"></span>
   </div>
@@ -405,6 +409,7 @@ pre.ana{white-space:pre-wrap;font:12px/1.5 inherit;color:var(--muted);margin:6px
   <p class="note" style="margin-top:-6px">초안 글자를 마우스로 드래그해 바로 복사할 수 있습니다. 바이트는 자동으로 계산되고, 고치면 바로 다시 계산됩니다. 결과는 이 컴퓨터 브라우저에 자동 보관되어 창을 닫았다 열어도 남고, "결과 비우기"를 누르면 지워집니다. 공용 PC라면 다 쓴 뒤 꼭 비워주세요.</p>
   <div class="tabs" id="resTabs"></div>
   <div class="progress hidden" id="prog"><div></div></div>
+  <div class="batchbox hidden" id="batchBox"><span id="batchMsg"></span><span class="row" style="gap:6px"><button class="sm" id="batchCheck">지금 확인</button><button class="sec sm" id="batchCancel">맡긴 작업 취소</button></span></div>
   <div class="costbox" id="costBox"><span id="costNow"></span><span id="costTotal"></span><button class="sec sm" id="costReset" title="누적 비용을 0으로">누적 0으로</button><span class="note" style="flex-basis:100%">요금표(2026년 12월)로 계산한 대략적인 값입니다. 실제 청구 금액은 AI 회사 사이트에서 확인하세요.</span></div>
   <div class="row" style="justify-content:space-between;margin-bottom:6px"><span><span class="ressum" id="resSum"></span> <span class="note" id="resSaved"></span></span>
     <label style="margin:0;display:flex;gap:6px;align-items:center;color:var(--ink)"><input type="checkbox" id="onlyFlag" style="width:auto"> 확인이 필요한 초안만 보기 <span id="flagCnt" class="note"></span></label></div>
@@ -413,6 +418,7 @@ pre.ana{white-space:pre-wrap;font:12px/1.5 inherit;color:var(--muted);margin:6px
     <button class="sec hidden" id="copyAllAreas">모든 영역 한 표로 복사</button>
     <button class="sec" id="copyAll">초안만 복사</button>
     <button class="sec" id="download">엑셀로 내려받기</button>
+    <button class="hidden" id="resume">이어서 만들기</button>
     <button class="sec" id="clear">결과 비우기</button>
     <span class="note st-ok" id="resStatus"></span>
   </div>
@@ -1252,9 +1258,9 @@ const USE_KEY="sgb_usage";
 let useNow={inp:0,out:0,cost:0,calls:0,unknown:0,model:""};
 let useAll=(()=>{try{return JSON.parse(store.get(USE_KEY))||null;}catch(e){return null;}})()||{inp:0,out:0,cost:0,calls:0,unknown:0,since:Date.now()};
 const fmtUsd=v=>v<0.01?"$"+v.toFixed(4):v<1?"$"+v.toFixed(3):"$"+v.toFixed(2);
-function recordUsage(p,model,u){
+function recordUsage(p,model,u,f=1){
   const pr=priceOf(model),inp=(u.inp||0)+(u.cw||0)+(u.cr||0),out=u.out||0;
-  let cost=0;if(pr)cost=((u.inp||0)*pr[0]+(u.cw||0)*pr[0]*(p==="anthropic"?1.25:1)+(u.cr||0)*pr[1]+out*pr[2])/1e6;
+  let cost=0;if(pr)cost=f*((u.inp||0)*pr[0]+(u.cw||0)*pr[0]*(p==="anthropic"?1.25:1)+(u.cr||0)*pr[1]+out*pr[2])/1e6;
   for(const m of [useNow,useAll]){m.inp+=inp;m.out+=out;m.cost+=cost;m.calls++;if(!pr)m.unknown++;}
   useNow.model=model;try{store.set(USE_KEY,JSON.stringify(useAll));}catch(e){}renderCost();}
 function renderCost(){const n=useNow,a=useAll,k=x=>x.toLocaleString("ko-KR");
@@ -1262,39 +1268,37 @@ function renderCost(){const n=useNow,a=useAll,k=x=>x.toLocaleString("ko-KR");
   $("costTotal").innerHTML=a.calls?`이 브라우저 누적 약 <b>${fmtUsd(a.cost)}</b>${a.unknown?" + α":""} <span class="note">(${new Date(a.since).toLocaleDateString("ko-KR")}부터)</span>`:"";
   $("costReset").classList.toggle("hidden",!a.calls);
   $("costBox").title=(n.unknown||a.unknown?"요금표에 없는 모델은 토큰 수만 세고 금액에서 빠집니다(+ α). ":"")+"모델 요금표(2026년 12월 기준)로 계산한 대략적인 값입니다. 실제 청구 금액은 AI 회사 사이트에서 확인하세요.";}
+function llmBody(p,model,sys,messages){const o=genOpts(),useEffort=o.manual&&!noEffort[p+model],maxTok=o.manual?o.maxTok:16000;let body;
+  if(p==="anthropic"){body={model,max_tokens:maxTok,system:[{type:"text",text:sys,cache_control:{type:"ephemeral"}}],messages};if(useEffort)body.output_config={effort:o.effort};return body;}
+  if(p==="openai"){body={model,messages:[{role:"system",content:sys},...messages]};if(o.manual)body.max_completion_tokens=maxTok;if(useEffort)body.reasoning_effort=o.effort==="xhigh"?"high":o.effort;return body;}
+  body={systemInstruction:{parts:[{text:sys}]},contents:messages.map(m=>({role:m.role==="assistant"?"model":"user",parts:[{text:m.content}]}))};
+  if(o.manual){body.generationConfig={maxOutputTokens:maxTok};if(useEffort)body.generationConfig.thinkingConfig={thinkingBudget:{low:1024,medium:4096,high:12000,xhigh:24000}[o.effort]};}
+  return body;}
+// 응답에서 글과 사용 토큰 꺼내기 (바로 만들기·맡기기 공통)
+function llmText(p,data){
+  if(p==="anthropic"){if(data.stop_reason==="refusal")throw new Error("모델이 이 요청에 답하지 않았습니다(안전 정책).");
+    const txt=(data.content||[]).filter(c=>c.type==="text").map(c=>c.text).join("").trim();
+    if(data.stop_reason==="max_tokens"&&!txt)throw new Error("최대 토큰이 부족해 답이 잘렸습니다. 노력·토큰 설정에서 최대 토큰을 늘려주세요.");return txt;}
+  if(p==="openai")return (data.choices?.[0]?.message?.content||"").trim();
+  return (data.candidates?.[0]?.content?.parts||[]).filter(x=>!x.thought).map(x=>x.text||"").join("").trim();}
+function llmUsage(p,data){
+  if(p==="anthropic"){const u=data.usage||{};return {inp:u.input_tokens,cw:u.cache_creation_input_tokens,cr:u.cache_read_input_tokens,out:u.output_tokens};}
+  if(p==="openai"){const u=data.usage||{},c=u.prompt_tokens_details?.cached_tokens||0;return {inp:(u.prompt_tokens||0)-c,cr:c,out:u.completion_tokens};}
+  const u=data.usageMetadata||{},c=u.cachedContentTokenCount||0;return {inp:(u.promptTokenCount||0)-c,cr:c,out:(u.candidatesTokenCount||0)+(u.thoughtsTokenCount||0)};}
+const API={anthropic:"https://api.anthropic.com/v1",openai:"https://api.openai.com/v1",gemini:"https://generativelanguage.googleapis.com/v1beta"};
+function apiHeaders(p,key,json=true){const h=json?{"content-type":"application/json"}:{};
+  if(p==="anthropic")Object.assign(h,{"x-api-key":key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"});
+  else if(p==="openai")h.authorization="Bearer "+key;else h["x-goog-api-key"]=key;return h;}
 async function callLLM(sys,messages,signal){
   const p=$("provider").value,key=$("apiKey").value.trim(),model=$("model").value,o=genOpts();
   const useEffort=o.manual&&!noEffort[p+model];
-  const maxTok=o.manual?o.maxTok:16000;
-  let res,data,body;
+  const body=llmBody(p,model,sys,messages);let res,data;
   try{
-  if(p==="anthropic"){
-    body={model,max_tokens:maxTok,system:[{type:"text",text:sys,cache_control:{type:"ephemeral"}}],messages};
-    if(useEffort)body.output_config={effort:o.effort};
-    res=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",signal,headers:{"content-type":"application/json","x-api-key":key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},body:JSON.stringify(body)});
+    const url=p==="anthropic"?API.anthropic+"/messages":p==="openai"?API.openai+"/chat/completions":`${API.gemini}/models/${encodeURIComponent(model)}:generateContent`;
+    res=await fetch(url,{method:"POST",signal,headers:apiHeaders(p,key),body:JSON.stringify(body)});
     data=await res.json(); if(!res.ok) throw new Error(data.error?.message||res.status);
-    {const u=data.usage||{};recordUsage(p,data.model||model,{inp:u.input_tokens,cw:u.cache_creation_input_tokens,cr:u.cache_read_input_tokens,out:u.output_tokens});}
-    if(data.stop_reason==="refusal")throw new Error("모델이 이 요청에 답하지 않았습니다(안전 정책).");
-    const txt=data.content.filter(c=>c.type==="text").map(c=>c.text).join("").trim();
-    if(data.stop_reason==="max_tokens"&&!/<\/(과세특|초안|자율|동아리|진로|행특)>/.test(txt)&&!txt)throw new Error("최대 토큰이 부족해 답이 잘렸습니다. 노력·토큰 설정에서 최대 토큰을 늘려주세요.");
-    return txt;
-  }
-  if(p==="openai"){
-    body={model,messages:[{role:"system",content:sys},...messages]};
-    if(o.manual)body.max_completion_tokens=maxTok;
-    if(useEffort)body.reasoning_effort=o.effort==="xhigh"?"high":o.effort;
-    res=await fetch("https://api.openai.com/v1/chat/completions",{method:"POST",signal,headers:{"content-type":"application/json","authorization":"Bearer "+key},body:JSON.stringify(body)});
-    data=await res.json(); if(!res.ok) throw new Error(data.error?.message||res.status);
-    {const u=data.usage||{},c=u.prompt_tokens_details?.cached_tokens||0;recordUsage(p,data.model||model,{inp:(u.prompt_tokens||0)-c,cr:c,out:u.completion_tokens});}
-    return (data.choices?.[0]?.message?.content||"").trim();
-  }
-  body={systemInstruction:{parts:[{text:sys}]},contents:messages.map(m=>({role:m.role==="assistant"?"model":"user",parts:[{text:m.content}]}))};
-  if(o.manual){body.generationConfig={maxOutputTokens:maxTok};
-    if(useEffort)body.generationConfig.thinkingConfig={thinkingBudget:{low:1024,medium:4096,high:12000,xhigh:24000}[o.effort]};}
-  res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,{method:"POST",signal,headers:{"content-type":"application/json","x-goog-api-key":key},body:JSON.stringify(body)});
-  data=await res.json(); if(!res.ok) throw new Error(data.error?.message||res.status);
-  {const u=data.usageMetadata||{},c=u.cachedContentTokenCount||0;recordUsage(p,model,{inp:(u.promptTokenCount||0)-c,cr:c,out:(u.candidatesTokenCount||0)+(u.thoughtsTokenCount||0)});}
-  return (data.candidates?.[0]?.content?.parts||[]).filter(x=>!x.thought).map(x=>x.text||"").join("").trim();
+    recordUsage(p,data.model||model,llmUsage(p,data));
+    return llmText(p,data);
   }catch(e){
     // 모델이 노력 설정을 지원하지 않으면 빼고 다시 요청
     if(useEffort&&res&&res.status===400&&/effort|reasoning|thinking|output_config|budget/i.test(String(e.message))){noEffort[p+model]=true;return callLLM(sys,messages,signal);}
@@ -1310,21 +1314,21 @@ function parseOut(t,a){
   let body=g?g[2]:t.replace(/<정보[ _]분석>[\s\S]*?<\/정보[ _]분석>/,"");
   body=body.replace(/\(여기에[^)]*\)/,"").replace(/\s*\n+\s*/g," ").replace(/^["“']|["”']$/g,"").trim();
   return {body,analysis:an?an[1].trim():""};}
-async function generate(r,signal){
-  const c=cfg(r.area),sys=buildSystem(c),tag=tagOf(r.area,c.ref.template);
+function oneReq(r){const c=cfg(r.area),sys=buildSystem(c),tag=tagOf(r.area,c.ref.template);
   const prevTxt=r.prev&&r.prev.length?"\n\n[이미 작성된 다른 영역 초안]\n"+r.prev.map(p=>`<${p.short} 초안>\n${p.out}\n</${p.short} 초안>`).join("\n")+
     `\n\n위 초안에 이미 쓴 활동·사례·표현은 이번 ${c.A.short}에서 다시 쓰지 마세요. 남은 자료 가운데 ${c.A.name}에 어울리는 내용만 골라 쓰고, 자료에 없는 내용은 지어내지 마세요.`:"";
-  const msgs=[{role:"user",content:(r.area==="setuek"?"다음은 학생보고서 내용입니다.":"다음은 학생 자료입니다.")+"\n\n"+r.content+prevTxt}];
-  const raw=await withRetry(()=>callLLM(sys,msgs,signal));
-  const out=parseOut(raw,r.area);r.analysis=out.analysis;r.out=out.body;
-  const b=neisBytes(r.out);
-  if(c.fixLen==="1"&&b>0&&(b<c.minB||b>c.maxB)){
-    r.state="분량 맞추는 중…";r.update();
-    const fix=`방금 작성한 ${c.A.short}은(는) ${b}바이트입니다. 내용과 문체는 유지하면서 ${b<c.minB?"근거가 되는 자료 내용을 더 구체적으로 풀어":"덜 중요한 문장을 줄여"} 공백 포함 ${c.minB}~${c.maxB}바이트가 되도록 다시 작성하세요. 자료에 없는 내용은 추가하지 마세요. <${tag}>과 </${tag}> 사이에 본문만 출력하세요.`;
-    const raw2=await withRetry(()=>callLLM(sys,[...msgs,{role:"assistant",content:raw},{role:"user",content:fix}],signal));
-    const o2=parseOut(raw2,r.area);if(o2.body){const b2=neisBytes(o2.body),d=x=>x<c.minB?c.minB-x:x>c.maxB?x-c.maxB:0;if(d(b2)<d(b))r.out=o2.body;}
-  }
-}
+  return {c,sys,tag,msgs:[{role:"user",content:(r.area==="setuek"?"다음은 학생보고서 내용입니다.":"다음은 학생 자료입니다.")+"\n\n"+r.content+prevTxt}]};}
+// 받은 답을 넣고, 분량을 다시 맞춰야 하면 true
+function applyOne(r,q,raw){const out=parseOut(raw,r.area);r.analysis=out.analysis;r.out=out.body;
+  const b=neisBytes(r.out);return q.c.fixLen==="1"&&b>0&&(b<q.c.minB||b>q.c.maxB);}
+async function fixOne(r,q,raw,signal){const c=q.c,b=neisBytes(r.out);
+  r.state="분량 맞추는 중…";r.update();
+  const fix=`방금 작성한 ${c.A.short}은(는) ${b}바이트입니다. 내용과 문체는 유지하면서 ${b<c.minB?"근거가 되는 자료 내용을 더 구체적으로 풀어":"덜 중요한 문장을 줄여"} 공백 포함 ${c.minB}~${c.maxB}바이트가 되도록 다시 작성하세요. 자료에 없는 내용은 추가하지 마세요. <${q.tag}>과 </${q.tag}> 사이에 본문만 출력하세요.`;
+  const raw2=await withRetry(()=>callLLM(q.sys,[...q.msgs,{role:"assistant",content:raw},{role:"user",content:fix}],signal));
+  const o2=parseOut(raw2,r.area);if(o2.body){const b2=neisBytes(o2.body),d=x=>x<c.minB?c.minB-x:x>c.maxB?x-c.maxB:0;if(d(b2)<d(b))r.out=o2.body;}}
+async function generate(r,signal){const q=oneReq(r);
+  const raw=await withRetry(()=>callLLM(q.sys,q.msgs,signal));
+  if(applyOne(r,q,raw))await fixOne(r,q,raw,signal);}
 
 // ----- 1번 방식: 한 번에 종합 작성 -----
 function allContent(row,areas){const parts=[sharedContent(row)];
@@ -1365,20 +1369,21 @@ ${areas.map(a=>`<${AREAS[a].short}>\n(${AREAS[a].short} 본문만, 줄바꿈 없
 위 형식 외에 다른 말은 쓰지 마세요.`;}
 function pickTag(raw,a){const s=AREAS[a].short;const m=raw.match(new RegExp(`<${s}>([\\s\\S]*?)(</${s}>|$)`));
   if(!m)return null;return m[1].replace(/\([^)]*본문만[^)]*\)/,"").replace(/\s*\n+\s*/g," ").replace(/^["“']|["”']$/g,"").trim();}
-async function generateAll(rs,signal){const areas=rs.map(r=>r.area),sys=buildAllSystem(areas);
-  const msgs=[{role:"user",content:"다음은 학생 자료입니다.\n\n"+rs[0].content}];
-  const raw=await withRetry(()=>callLLM(sys,msgs,signal));
-  const an=raw.match(/<정보[ _]분석>([\s\S]*?)<\/정보[ _]분석>/);
+function allReq(rs){return {sys:buildAllSystem(rs.map(r=>r.area)),msgs:[{role:"user",content:"다음은 학생 자료입니다.\n\n"+rs[0].content}]};}
+// 받은 답을 영역별로 나눠 넣고, 분량을 다시 맞춰야 할 영역 목록을 돌려줌
+function applyAll(rs,raw){const an=raw.match(/<정보[ _]분석>([\s\S]*?)<\/정보[ _]분석>/);
   rs.forEach(r=>{r.analysis=an?an[1].trim():"";r.out=pickTag(raw,r.area)??"";r.prev=null;});
   if(rs.every(r=>!r.out))throw new Error("응답에서 영역별 초안을 찾지 못했습니다. 다시 생성해 주세요.");
-  const d=(r,b)=>{const c=cfg(r.area);return b<c.minB?c.minB-b:b>c.maxB?b-c.maxB:0;};
-  const bad=rs.filter(r=>{const c=cfg(r.area),b=neisBytes(r.out);return c.fixLen==="1"&&r.out&&(b<c.minB||b>c.maxB);});
-  if(!bad.length)return;
+  return rs.filter(r=>{const c=cfg(r.area),b=neisBytes(r.out);return c.fixLen==="1"&&r.out&&(b<c.minB||b>c.maxB);});}
+async function fixAll(bad,q,raw,signal){const d=(r,b)=>{const c=cfg(r.area);return b<c.minB?c.minB-b:b>c.maxB?b-c.maxB:0;};
   bad.forEach(r=>{r.state="분량 맞추는 중…";r.update();});
   const fix="다음 영역의 분량이 범위를 벗어났습니다.\n"+bad.map(r=>{const c=cfg(r.area),b=neisBytes(r.out);return `- ${c.A.short}: 현재 ${b}바이트 → ${c.minB}~${c.maxB}바이트로 ${b<c.minB?"근거가 되는 자료 내용을 더 구체적으로 풀어":"덜 중요한 문장을 줄여"} 다시 작성`;}).join("\n")+
     "\n내용과 문체는 유지하고, 다른 영역과 내용이 겹치지 않게 하며, 자료에 없는 내용은 추가하지 마세요. 고친 영역만 "+bad.map(r=>`<${AREAS[r.area].short}>…</${AREAS[r.area].short}>`).join(", ")+" 형식으로 출력하세요.";
-  const raw2=await withRetry(()=>callLLM(sys,[...msgs,{role:"assistant",content:raw},{role:"user",content:fix}],signal));
+  const raw2=await withRetry(()=>callLLM(q.sys,[...q.msgs,{role:"assistant",content:raw},{role:"user",content:fix}],signal));
   bad.forEach(r=>{const o=pickTag(raw2,r.area);if(o&&d(r,neisBytes(o))<d(r,neisBytes(r.out)))r.out=o;});}
+async function generateAll(rs,signal){const q=allReq(rs);
+  const raw=await withRetry(()=>callLLM(q.sys,q.msgs,signal));
+  const bad=applyAll(rs,raw);if(bad.length)await fixAll(bad,q,raw,signal);}
 
 // ======================= 결과 =======================
 let results=[],resAreas=[],curRes=null,unsaved=false,resHeaders=[],running=false,resMode="none";
@@ -1388,7 +1393,7 @@ const RES_KEY="sgb_results";let saveT=null;
 function saveResults(){clearTimeout(saveT);saveT=setTimeout(()=>{
   if(!results.length){store.del(RES_KEY);return;}
   store.set(RES_KEY,JSON.stringify({at:Date.now(),resAreas,resHeaders,resMode,items:results.map(r=>({idx:r.idx,row:r.row,area:r.area,id:r.id,content:r.content,out:r.out,analysis:r.analysis,
-    state:r.state==="생성 중…"||r.state==="대기"?"중지됨":r.state}))}));},300);}
+    state:r.state==="생성 중…"||r.state==="대기"||r.state==="분량 맞추는 중…"?"중지됨":r.state}))}));},300);}
 function restoreResults(){let d;try{d=JSON.parse(store.get(RES_KEY)||"null");}catch(e){}
   if(!d||!d.items||!d.items.length)return;resAreas=d.resAreas.filter(a=>AREAS[a]);resHeaders=d.resHeaders||[];resMode=d.resMode||"none";
   d.items.filter(it=>AREAS[it.area]).forEach(it=>{const r=addRow(it);r.out=it.out||"";r.analysis=it.analysis||"";r.state=it.state||"완료";r.update();});
@@ -1397,7 +1402,7 @@ function restoreResults(){let d;try{d=JSON.parse(store.get(RES_KEY)||"null");}ca
 function areaStat(a){const rs=results.filter(r=>r.area===a);return {n:rs.length,done:rs.filter(r=>r.state==="완료").length,
   flag:rs.filter(r=>r.out&&(r.flags||[]).length).length,err:rs.filter(r=>String(r.state).startsWith("오류")).length};}
 function updateSummary(){if(!curRes){$("resSum").textContent="";return;}const s=areaStat(curRes);
-  flagCount();$("resSum").textContent=`${AREAS[curRes].short}: ${s.n}명 중 완료 ${s.done}명`+(s.flag?` · 확인 필요 ${s.flag}개`:"")+(s.err?` · 오류 ${s.err}개`:"");
+  flagCount();updateResume();$("resSum").textContent=`${AREAS[curRes].short}: ${s.n}명 중 완료 ${s.done}명`+(s.flag?` · 확인 필요 ${s.flag}개`:"")+(s.err?` · 오류 ${s.err}개`:"");
   document.querySelectorAll("#resTabs button").forEach(b=>{const a=b.dataset.a,st=areaStat(a);b.textContent=AREAS[a].label+(st.flag||st.err?` (${st.flag+st.err})`:"");});}
 function applyFilter(){const only=$("onlyFlag").checked;
   const need=r=>((r.flags||[]).length&&r.out)||String(r.state).startsWith("오류");
@@ -1456,44 +1461,177 @@ function checkReady(){
   if(!sheet.rows.length){$("status").innerHTML='<span class="warn">학생 데이터를 먼저 붙여넣거나 첨부해 주세요.</span>';return false;}
   if(!sheet.roles.some(r=>r==="content"||r.startsWith("only:"))){$("status").innerHTML='<span class="warn">AI에 보낼 내용 열을 하나 이상 정해주세요.</span>';return false;}
   return true;}
-function busy(on){running=on;$("run").disabled=on;$("runSplit").disabled=on;$("stop").classList.toggle("hidden",!on);if(!on)renderDup();}
+function busy(on){running=on;$("run").disabled=on;$("runBatch").disabled=on;$("runSplit").disabled=on;$("stop").classList.toggle("hidden",!on);if(!on)renderDup();updateResume();}
 async function startGen(mode,areas,contentOf){
-  if(results.length&&!await uiConfirm("이전 결과를 지우고 새로 생성할까요? (필요하면 먼저 엑셀로 내려받으세요)"))return;
+  if(!await newResults(mode,areas,contentOf))return;
+  const rowsOf=i=>resAreas.map(a=>results.find(t=>t.idx===i&&t.area===a));
+  // 1번은 학생 한 명의 모든 영역을 한 번에, 3번은 순서대로(앞 초안을 넘겨야 하므로), 나머지는 한 건씩
+  const units=[];sheet.rows.forEach((_,i)=>{if(mode==="all")units.push({kind:"all",rs:rowsOf(i)});else if(mode==="seq")units.push({kind:"seq",rs:rowsOf(i)});else rowsOf(i).forEach(r=>units.push({kind:"one",rs:[r]}));});
+  await runUnits(units,`학생 ${sheet.rows.length}명 × 영역 ${resAreas.length}개${mode==="all"?", 1번 종합 작성":mode==="split"?", 2번 방식":mode==="seq"?", 3번 방식":""}`);
+}
+// 새 결과 표 만들기 (바로 만들기·맡기기 공통). 취소하면 false
+async function newResults(mode,areas,contentOf,batch){
+  if(results.length&&!await uiConfirm("이전 결과를 지우고 새로 생성할까요? (필요하면 먼저 엑셀로 내려받으세요)"))return false;
   const total=sheet.rows.length*areas.length;
-  if(total>=30&&!await uiConfirm(`학생 ${sheet.rows.length}명 × 영역 ${areas.length}개 = 초안 ${total}건을 만듭니다.\n건마다 API 요금이 나가요. 진행할까요?\n(처음이라면 학생 2~3명으로 먼저 시험해 보는 것을 권해요.)`))return;
+  if(total>=30&&!await uiConfirm(`학생 ${sheet.rows.length}명 × 영역 ${areas.length}개 = 초안 ${total}건을 만듭니다.\n건마다 API 요금이 나가요${batch?"(맡기기는 절반 요금)":""}. 진행할까요?\n(처음이라면 학생 2~3명으로 먼저 시험해 보는 것을 권해요.)`))return false;
   results=[];$("onlyFlag").checked=false;unsaved=true;$("results").innerHTML="";resAreas=[...areas];resMode=mode;resHeaders=[...sheet.headers];$("resSaved").textContent="";
   resAreas.forEach(a=>sheet.rows.forEach((row,idx)=>addRow({idx,row,area:a,id:studentId(row)||`${idx+1}번째 줄`,content:contentOf(row,idx,a)})));
-  showRes(resAreas[0]);$("prog").classList.remove("hidden");$("prog").firstElementChild.style.width="0";
-  $("resTabs").closest("section").scrollIntoView({behavior:"smooth",block:"start"});
+  showRes(resAreas[0]);$("resTabs").closest("section").scrollIntoView({behavior:"smooth",block:"start"});return true;}
+async function runUnits(units,label){
+  $("prog").classList.remove("hidden");$("prog").firstElementChild.style.width="0";
   ctrl=new AbortController();busy(true);
-  const rowsOf=i=>resAreas.map(a=>results.find(t=>t.idx===i&&t.area===a));
-  // 3번 방식은 학생 한 명의 영역을 순서대로(앞 초안을 넘겨야 하므로), 나머지는 한 건씩
-  const units=[];sheet.rows.forEach((_,i)=>{if(mode==="seq"||mode==="all")units.push(rowsOf(i));else rowsOf(i).forEach(r=>units.push([r]));});
-  const N=results.length;let done=0,fail=0,next=0;
+  const N=units.reduce((n,u)=>n+u.rs.length,0);let done=0,fail=0,next=0;
   const tick=()=>{$("status").textContent=`${done+fail} / ${N} 처리됨`;$("prog").firstElementChild.style.width=((done+fail)/N*100)+"%";};
-  const worker=async()=>{while(next<units.length){const unit=units[next++];
-    if(mode==="all"){ // 1번 방식: 학생 한 명의 모든 영역을 한 번에
-      if(ctrl.signal.aborted){unit.forEach(r=>{r.state="중지됨";r.update();});continue;}
-      if(!unit[0].content){unit.forEach(r=>{r.state="완료";r.out="";r.update();});done+=unit.length;tick();continue;}
-      unit.forEach(r=>{r.state="생성 중…";r.update();});
-      try{await generateAll(unit,ctrl.signal);unit.forEach(r=>{r.state="완료";r.update();});done+=unit.length;}
-      catch(e){const st=e.name==="AbortError"?"중지됨":"오류: "+explainError(e,$("provider").value);unit.forEach(r=>{r.state=st;r.update();});fail+=unit.length;}
+  const errState=e=>e.name==="AbortError"?"중지됨":"오류: "+explainError(e,$("provider").value);
+  const worker=async()=>{while(next<units.length){const unit=units[next++],rs=unit.rs;
+    if(unit.kind==="all"){
+      if(ctrl.signal.aborted){rs.forEach(r=>{r.state="중지됨";r.update();});continue;}
+      if(!rs[0].content){rs.forEach(r=>{r.state="완료";r.out="";r.update();});done+=rs.length;tick();continue;}
+      rs.forEach(r=>{r.state="생성 중…";r.update();});
+      try{await generateAll(rs,ctrl.signal);rs.forEach(r=>{r.state="완료";r.update();});done+=rs.length;}
+      catch(e){const st=errState(e);rs.forEach(r=>{r.state=st;r.update();});fail+=rs.length;}
       tick();continue;}
-    for(const r of unit){
+    for(const r of rs){
     if(ctrl.signal.aborted){r.state="중지됨";r.update();continue;}
     if(!r.content){r.state="완료";r.out="";r.update();done++;continue;}
-    r.prev=mode==="seq"?prevDrafts(r,true):null;r.state="생성 중…";r.update();
+    r.prev=unit.kind==="seq"?prevDrafts(r,true):unit.prev?prevDrafts(r,false):null;r.state="생성 중…";r.update();
     try{await generate(r,ctrl.signal);r.state="완료";done++;}
-    catch(e){r.state=e.name==="AbortError"?"중지됨":"오류: "+explainError(e,$("provider").value);fail++;}
-    r.update();$("status").textContent=`${done+fail} / ${N} 처리됨`;$("prog").firstElementChild.style.width=((done+fail)/N*100)+"%";}}};
-  $("status").textContent=`0 / ${N} 처리 중… (학생 ${sheet.rows.length}명 × 영역 ${resAreas.length}개${mode==="all"?", 1번 종합 작성":mode==="split"?", 2번 방식":mode==="seq"?", 3번 방식":""})`;
+    catch(e){r.state=errState(e);fail++;}
+    r.update();tick();}}};
+  $("status").textContent=`0 / ${N} 처리 중… (${label})`;
   await Promise.all([worker(),worker(),worker()]);
   const flagged=results.filter(r=>r.out&&(r.flags||[]).length).length,ov=results.filter(r=>(r.flags||[]).some(f=>f.includes("겹침:"))).length;
   $("status").textContent=`완료 ${done}건${fail?`, 실패·중지 ${fail}건`:""}${flagged?` · 확인이 필요한 초안 ${flagged}개(빨간 표시)`:""}${ov?`, 그중 겹침 ${ov}개`:""}`;
   busy(false);saveResults();setTimeout(()=>$("prog").classList.add("hidden"),800);updateSummary();
 }
+// ----- 끊긴 작업 이어서 만들기 -----
+const isPending=r=>r.content&&r.state!=="완료"&&!(batchJob&&String(r.state).startsWith("맡김"));
+function updateResume(){const n=results.filter(isPending).length,b=$("resume");
+  b.classList.toggle("hidden",!n||running||!!batchJob);b.textContent=`남은 ${n}건 이어서 만들기`;}
+$("resume").onclick=async()=>{if(!$("apiKey").value.trim())return uiAlert("1번 API 설정에서 키를 먼저 넣어주세요.");
+  const todo=results.filter(isPending);if(!todo.length)return;
+  useNow={inp:0,out:0,cost:0,calls:0,unknown:0,model:""};renderCost();
+  const ids=[...new Set(todo.map(r=>r.idx))],units=[];
+  ids.forEach(i=>{const mine=resAreas.map(a=>results.find(t=>t.idx===i&&t.area===a)).filter(Boolean),left=mine.filter(isPending);
+    if(resMode==="all"&&left.length===mine.length)units.push({kind:"all",rs:left});
+    else if(resMode==="seq")units.push({kind:"seq",rs:left});
+    else left.forEach(r=>units.push({kind:"one",rs:[r],prev:resMode==="all"}));});
+  $("resTabs").closest("section").scrollIntoView({behavior:"smooth",block:"start"});
+  await runUnits(units,`끊긴 ${todo.length}건 이어서`);};
+// ----- AI 회사에 맡겨 두고 만들기 (일괄 처리: 창을 닫아도 회사 쪽에서 진행, 요금 절반) -----
+// 작업 번호는 이 브라우저(localStorage sgb_batch)에만 저장. 결과는 다시 열었을 때 본인 키로 받아 옴.
+const BATCH_KEY="sgb_batch";var batchJob=null,batchTimer=null;
+try{batchJob=JSON.parse(store.get(BATCH_KEY)||"null");}catch(e){batchJob=null;}
+const PNAME={anthropic:"Claude",openai:"OpenAI",gemini:"Gemini"};
+function batchKey(p){return ($("provider").value===p&&$("apiKey").value.trim())||store.get("sgb_key_"+p)||"";}
+function saveBatch(){if(batchJob)store.set(BATCH_KEY,JSON.stringify(batchJob));else store.del(BATCH_KEY);}
+async function apiJson(res){let d;try{d=await res.json();}catch(e){d={};}if(!res.ok)throw new Error(d.error?.message||d.error?.type||res.status);return d;}
+function showBatch(msg){const on=!!batchJob;$("batchBox").classList.toggle("hidden",!on);if(on)$("batchMsg").innerHTML=msg;updateResume();}
+function batchAge(){const m=Math.round((Date.now()-batchJob.at)/60000);return m<1?"조금 전":m<60?`${m}분 전`:`${Math.floor(m/60)}시간 ${m%60}분 전`;}
+$("runBatch").onclick=async()=>{
+  if(!checkReady())return;
+  if(batchJob)return uiAlert("이미 맡긴 작업이 있습니다. 결과를 받거나 취소한 뒤에 새로 맡겨 주세요.");
+  const mode=effMode();
+  if(mode==="seq"||mode==="split")return uiAlert("맡기기는 영역을 하나만 고르거나, 여러 영역이면 2번 작성 설정 ③에서 '1번 종합 작성'을 골랐을 때 쓸 수 있습니다.\n2번·3번 방식은 '초안 생성'으로 바로 만들어 주세요.");
+  if(!await uiConfirm("AI 회사에 맡겨 두고 만듭니다.\n\n· 보낸 뒤에는 창이나 팀즈를 닫아도 회사 쪽에서 계속 만들어집니다.\n· 보통 몇 분, 늦으면 하루까지 걸립니다. 요금은 바로 만들기의 절반입니다.\n· 다시 열면 결과를 받아 옵니다. 그때 이 컴퓨터에 키가 저장돼 있거나 1번 칸에 키가 들어 있어야 합니다.\n· 분량(바이트)이 벗어난 초안은 결과를 받을 때 한 번 바로 고칩니다.\n\n보낼까요?"))return;
+  const areas=[...selAreas];
+  if(!await newResults(mode,areas,mode==="all"?(row)=>allContent(row,selAreas):(row,idx,a)=>studentContent(row,a),true))return;
+  useNow={inp:0,out:0,cost:0,calls:0,unknown:0,model:""};renderCost();
+  const p=$("provider").value,model=$("model").value,key=$("apiKey").value.trim();
+  const units=[],reqs=[];
+  sheet.rows.forEach((_,i)=>{const rs=resAreas.map(a=>results.find(t=>t.idx===i&&t.area===a));
+    const groups=mode==="all"?[rs]:rs.map(r=>[r]);
+    groups.forEach(g=>{if(!g[0].content){g.forEach(r=>{r.state="완료";r.out="";r.update();});return;}
+      const id="u"+units.length,q=mode==="all"?allReq(g):oneReq(g[0]);units.push({id,idx:i,areas:g.map(r=>r.area)});reqs.push({id,q});
+      g.forEach(r=>{r.state="맡김 (AI 회사에서 작성 중)";r.update();});});});
+  if(!reqs.length)return uiAlert("보낼 학생 자료가 없습니다.");
+  $("runBatch").disabled=true;$("status").textContent=`AI 회사에 ${reqs.length}건을 보내는 중…`;
+  try{let id;
+    if(p==="anthropic"){
+      const d=await apiJson(await fetch(API.anthropic+"/messages/batches",{method:"POST",headers:apiHeaders(p,key),body:JSON.stringify({requests:reqs.map(x=>({custom_id:x.id,params:llmBody(p,model,x.q.sys,x.q.msgs)}))})}));id=d.id;}
+    else if(p==="openai"){
+      const jsonl=reqs.map(x=>JSON.stringify({custom_id:x.id,method:"POST",url:"/v1/chat/completions",body:llmBody(p,model,x.q.sys,x.q.msgs)})).join("\n");
+      const fd=new FormData();fd.append("purpose","batch");fd.append("file",new Blob([jsonl],{type:"application/jsonl"}),"sgb.jsonl");
+      const f=await apiJson(await fetch(API.openai+"/files",{method:"POST",headers:apiHeaders(p,key,false),body:fd}));
+      const d=await apiJson(await fetch(API.openai+"/batches",{method:"POST",headers:apiHeaders(p,key),body:JSON.stringify({input_file_id:f.id,endpoint:"/v1/chat/completions",completion_window:"24h"})}));id=d.id;}
+    else{
+      const d=await apiJson(await fetch(`${API.gemini}/models/${encodeURIComponent(model)}:batchGenerateContent`,{method:"POST",headers:apiHeaders(p,key),body:JSON.stringify({batch:{display_name:"sgb-"+Date.now(),input_config:{requests:{requests:reqs.map(x=>({request:llmBody(p,model,x.q.sys,x.q.msgs),metadata:{key:x.id}}))}}}})}));id=d.name;}
+    if(!id)throw new Error("작업 번호를 받지 못했습니다.");
+    batchJob={p,model,id,mode,units,at:Date.now()};saveBatch();saveResults();
+    $("status").textContent=`AI 회사에 ${reqs.length}건을 맡겼습니다. 이제 창을 닫아도 됩니다.`;
+    showBatch(`<b>AI 회사에 ${reqs.length}건을 맡겼습니다.</b> 창을 닫아도 계속 만들어집니다. 다시 열면 결과를 받아 옵니다.`);startBatchPoll();}
+  catch(e){results.forEach(r=>{if(String(r.state).startsWith("맡김")){r.state="오류: 맡기기 실패";r.update();}});
+    $("status").innerHTML=`<span class="warn">맡기기에 실패했습니다: ${esc(explainError(e,p))}</span>`;uiAlert("맡기기에 실패했습니다: "+explainError(e,p)+"\n\n'초안 생성'으로 바로 만들 수 있습니다.");}
+  $("runBatch").disabled=running;updateResume();};
+function esc(t){return String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+function findInlined(o,depth=0){if(!o||typeof o!=="object"||depth>6)return null;
+  if(Array.isArray(o.inlinedResponses))return o.inlinedResponses;
+  if(o.inlinedResponses&&Array.isArray(o.inlinedResponses.inlinedResponses))return o.inlinedResponses.inlinedResponses;
+  for(const k in o){const f=findInlined(o[k],depth+1);if(f)return f;}return null;}
+function findState(o,depth=0){if(!o||typeof o!=="object"||depth>4)return "";if(typeof o.state==="string")return o.state;for(const k in o){const f=findState(o[k],depth+1);if(f)return f;}return "";}
+// 상태 확인 → 끝났으면 결과 목록 {id: {data}|{error}} 를 돌려줌, 아직이면 null
+async function batchFetch(job,key){const p=job.p;
+  if(p==="anthropic"){const d=await apiJson(await fetch(`${API.anthropic}/messages/batches/${job.id}`,{headers:apiHeaders(p,key,false)}));
+    if(d.processing_status!=="ended")return {wait:true,info:d.request_counts?`처리 중 ${d.request_counts.processing}건`:""};
+    const t=await (await fetch(d.results_url||`${API.anthropic}/messages/batches/${job.id}/results`,{headers:apiHeaders(p,key,false)})).text();
+    const out={};t.split("\n").filter(Boolean).forEach(l=>{try{const j=JSON.parse(l);out[j.custom_id]=j.result.type==="succeeded"?{data:j.result.message}:{error:j.result.error?.error?.message||j.result.type};}catch(e){}});return {out};}
+  if(p==="openai"){const d=await apiJson(await fetch(`${API.openai}/batches/${job.id}`,{headers:apiHeaders(p,key,false)}));
+    if(!["completed","failed","expired","cancelled"].includes(d.status))return {wait:true,info:d.request_counts?`${d.request_counts.completed} / ${d.request_counts.total}건 완료`:""};
+    const out={};for(const fid of [d.output_file_id,d.error_file_id].filter(Boolean)){
+      const t=await (await fetch(`${API.openai}/files/${fid}/content`,{headers:apiHeaders(p,key,false)})).text();
+      t.split("\n").filter(Boolean).forEach(l=>{try{const j=JSON.parse(l),b=j.response?.body;out[j.custom_id]=j.response&&j.response.status_code===200?{data:b}:{error:j.error?.message||b?.error?.message||"실패"};}catch(e){}});}
+    if(d.status==="failed"&&!Object.keys(out).length)throw new Error((d.errors?.data||[]).map(x=>x.message).join(" ")||"AI 회사에서 작업이 실패했습니다.");
+    return {out};}
+  const d=await apiJson(await fetch(`${API.gemini}/${job.id}`,{headers:apiHeaders(p,key,false)}));
+  const st=findState(d);
+  if(!d.done&&!/SUCCEEDED|FAILED|CANCELLED|EXPIRED/.test(st))return {wait:true,info:""};
+  const arr=findInlined(d)||[],out={};
+  arr.forEach((it,i)=>{const k=it.metadata?.key||job.units[i]?.id;if(!k)return;out[k]=it.response?{data:it.response}:{error:it.error?.message||"실패"};});
+  if(!arr.length&&/FAILED|CANCELLED|EXPIRED/.test(st))throw new Error("AI 회사에서 작업이 끝나지 못했습니다("+st+").");
+  return {out};}
+let batchBusy=false;
+async function checkBatch(manual){if(!batchJob||batchBusy||running)return;const job=batchJob,key=batchKey(job.p);
+  if(!key){showBatch(`<b>맡긴 작업이 있습니다</b> (${PNAME[job.p]}, ${batchAge()}에 보냄). 결과를 받으려면 1번 칸에 ${PNAME[job.p]} 키를 넣고 <b>지금 확인</b>을 누르세요.`);return;}
+  batchBusy=true;$("batchCheck").disabled=true;
+  try{const r=await batchFetch(job,key);
+    if(r.wait){showBatch(`<b>AI 회사에서 만드는 중입니다</b> (${batchAge()}에 보냄${r.info?" · "+r.info:""}). 창을 닫아도 됩니다. 열려 있으면 1분마다 저절로 확인합니다.`);if(manual)flash("resStatus","아직 만드는 중입니다.");}
+    else await applyBatch(job,r.out);}
+  catch(e){showBatch(`<b>맡긴 작업 확인에 실패했습니다:</b> ${esc(explainError(e,job.p))} <span class="note">(잠시 뒤 다시 확인합니다)</span>`);}
+  batchBusy=false;$("batchCheck").disabled=false;}
+async function applyBatch(job,out){
+  const p=job.p;let ok=0,bad=0;const fixes=[];
+  showBatch("<b>결과를 받았습니다.</b> 표에 넣는 중…");
+  for(const u of job.units){const rs=u.areas.map(a=>results.find(t=>t.idx===u.idx&&t.area===a)).filter(Boolean);if(!rs.length)continue;
+    const got=out[u.id];
+    if(!got||got.error){rs.forEach(r=>{r.state="오류: "+(got?got.error:"결과 없음");r.update();});bad+=rs.length;continue;}
+    try{recordUsage(p,got.data.model||job.model,llmUsage(p,got.data),0.5);const raw=llmText(p,got.data);
+      if(job.mode==="all"){const q=allReq(rs),need=applyAll(rs,raw);rs.forEach(r=>{r.state="완료";r.update();});if(need.length)fixes.push(()=>fixAll(need,q,raw,ctrl.signal).then(()=>need.forEach(r=>{r.state="완료";r.update();})));}
+      else{const r=rs[0],q=oneReq(r);if(applyOne(r,q,raw))fixes.push(()=>fixOne(r,q,raw,ctrl.signal).then(()=>{r.state="완료";r.update();}));r.state="완료";r.update();}
+      ok+=rs.length;}
+    catch(e){rs.forEach(r=>{r.state="오류: "+explainError(e,p);r.update();});bad+=rs.length;}}
+  batchJob=null;saveBatch();clearInterval(batchTimer);saveResults();showBatch("");
+  let msg=`맡긴 작업의 결과를 받았습니다: 완료 ${ok}건${bad?`, 오류 ${bad}건('이어서 만들기'로 다시 만들 수 있음)`:""}.`;
+  // 분량이 벗어난 초안은 지금 바로 한 번 고침 (같은 제공사 키가 1번 칸에 있을 때)
+  if(fixes.length&&$("provider").value===p&&$("apiKey").value.trim()){
+    ctrl=new AbortController();busy(true);$("status").textContent=msg+` 분량이 벗어난 ${fixes.length}건을 고치는 중…`;
+    let i=0;const w=async()=>{while(i<fixes.length){const f=fixes[i++];try{await withRetry(f);}catch(e){}}};await Promise.all([w(),w(),w()]);busy(false);
+    msg+=` 분량 ${fixes.length}건을 다시 맞췄습니다.`;}
+  else if(fixes.length)msg+=` 분량이 벗어난 ${fixes.length}건은 빨간 표시를 보고 '다시 생성'을 눌러 주세요.`;
+  const flagged=results.filter(r=>r.out&&(r.flags||[]).length).length;if(flagged)msg+=` 확인이 필요한 초안 ${flagged}개(빨간 표시).`;
+  $("status").textContent=msg;saveResults();updateSummary();uiAlert(msg);}
+function startBatchPoll(){clearInterval(batchTimer);batchTimer=setInterval(()=>checkBatch(false),60000);setTimeout(()=>checkBatch(false),batchJob&&Date.now()-batchJob.at<5000?20000:500);}
+$("batchCheck").onclick=()=>checkBatch(true);
+$("batchCancel").onclick=async()=>{if(!batchJob)return;if(!await uiConfirm("맡긴 작업을 취소할까요? 아직 만들어지지 않은 초안은 만들어지지 않습니다.\n(이미 처리된 만큼은 요금이 나갈 수 있습니다)"))return;
+  const job=batchJob,key=batchKey(job.p);
+  if(key){try{const url=job.p==="anthropic"?`${API.anthropic}/messages/batches/${job.id}/cancel`:job.p==="openai"?`${API.openai}/batches/${job.id}/cancel`:`${API.gemini}/${job.id}:cancel`;
+    await fetch(url,{method:"POST",headers:apiHeaders(job.p,key)});}catch(e){}}
+  batchJob=null;saveBatch();clearInterval(batchTimer);
+  results.forEach(r=>{if(String(r.state).startsWith("맡김")){r.state="중지됨";r.update();}});saveResults();showBatch("");updateSummary();
+  flash("resStatus","맡긴 작업을 취소했습니다. '이어서 만들기'로 바로 만들 수 있습니다.");};
 $("run").onclick=async()=>{
   if(!checkReady())return;
+  if(batchJob&&!await uiConfirm("AI 회사에 맡긴 작업이 아직 끝나지 않았습니다. 새로 만들면 맡긴 작업의 결과는 받지 않습니다. 계속할까요?"))return;
+  if(batchJob){batchJob=null;saveBatch();clearInterval(batchTimer);showBatch("");}
   useNow={inp:0,out:0,cost:0,calls:0,unknown:0,model:""};renderCost();
   const mode=effMode();
   if(mode==="split"){
@@ -1626,9 +1764,9 @@ $("copyAll").onclick=async()=>{if(await copyText(results.filter(r=>r.area===curR
   flash("resStatus","이 영역 초안을 학생 순서대로 복사했습니다.");};
 $("costReset").onclick=async()=>{if(!await uiConfirm("이 브라우저에 쌓인 누적 비용을 0으로 되돌릴까요?"))return;useAll={inp:0,out:0,cost:0,calls:0,unknown:0,since:Date.now()};store.set(USE_KEY,JSON.stringify(useAll));renderCost();};
 renderCost();
-$("clear").onclick=async()=>{if(!await uiConfirm("결과를 모두 지울까요? 이 컴퓨터에 보관된 결과도 함께 지워집니다."))return;results=[];unsaved=false;curRes=null;resAreas=[];resHeaders=[];store.del(RES_KEY);$("resSaved").textContent="";$("results").innerHTML="";$("empty").style.display="";renderResTabs();};
+$("clear").onclick=async()=>{if(!await uiConfirm("결과를 모두 지울까요? 이 컴퓨터에 보관된 결과도 함께 지워집니다."+(batchJob?"\n(맡긴 작업의 결과도 받지 않게 됩니다)":"")))return;if(batchJob){batchJob=null;saveBatch();clearInterval(batchTimer);showBatch("");}results=[];unsaved=false;curRes=null;resAreas=[];resHeaders=[];store.del(RES_KEY);$("resSaved").textContent="";$("results").innerHTML="";$("empty").style.display="";renderResTabs();updateResume();};
 
-loadArea();updateGenHelp();restoreResults();receiveDownload();
+loadArea();updateGenHelp();restoreResults();receiveDownload();if(batchJob){showBatch(`<b>맡긴 작업이 있습니다</b> (${PNAME[batchJob.p]}, ${batchAge()}에 보냄). 확인 중…`);startBatchPoll();}updateResume();
 // 팀즈 앱으로 열렸을 때(?teams=1) 팀즈와 연결 신호를 보냄 (같은 폴더의 teams-js.min.js 사용)
 if(/[?&]teams=1/.test(location.search)&&/^https:/.test(location.href)){const sc=document.createElement("script");sc.src="teams-js.min.js";
   sc.onload=()=>{try{microsoftTeams.app.initialize().then(()=>{try{microsoftTeams.app.notifySuccess();}catch(e){}}).catch(()=>{});}catch(e){}};document.head.appendChild(sc);}
