@@ -14,7 +14,8 @@ main{max-width:1150px;margin:0 auto;padding:20px 16px 60px}
 h1{font-size:22px;margin:0 0 4px}
 .titlebar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 dialog#guide{max-width:760px;width:calc(100% - 32px);border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:0}
-dialog#guide::backdrop{background:rgba(0,0,0,.45)}
+dialog#guide::backdrop,dialog.uidlg::backdrop{background:rgba(0,0,0,.45)}
+dialog.uidlg{max-width:520px;width:calc(100% - 32px);border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:18px 20px}
 #guide .gbody{max-height:78vh;overflow:auto;padding:4px 22px 16px}
 #guide .ghead{display:flex;justify-content:space-between;align-items:center;padding:14px 22px;border-bottom:1px solid var(--line)}
 #guide h3{font-size:16px;margin:18px 0 6px;color:var(--accent)}
@@ -105,9 +106,11 @@ pre.ana{white-space:pre-wrap;font:12px/1.5 inherit;color:var(--muted);margin:6px
 </head>
 <body>
 <main>
-<div class="titlebar"><h1>생기부 초안 생성기</h1><button class="sec" id="openGuide">📖 사용 방법</button></div>
+<div class="titlebar"><h1>생기부 초안 생성기</h1><span class="row" style="gap:6px"><a class="fakebtn hidden" id="openTab" target="_blank" rel="noopener">↗ 브라우저 새 창으로 열기</a><button class="sec" id="openGuide">📖 사용 방법</button></span></div>
 <p class="sub">학생 자료를 엑셀에서 붙여넣으면 본인 API 키와 선생님의 지침으로 과세특·창체·행특 초안을 만듭니다. 결과는 반드시 직접 검토하고 고쳐서 쓰세요.</p>
 
+<dialog id="uiDlg" class="uidlg"><p id="uiMsg" style="white-space:pre-wrap;margin:0 0 12px"></p><input id="uiInput" class="hidden"><textarea id="uiCopy" class="hidden" readonly style="min-height:160px;font-size:13px"></textarea>
+  <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="sec hidden" id="uiCancel">취소</button><button id="uiOk">확인</button></div></dialog>
 <dialog id="guide">
   <div class="ghead"><b style="font-size:17px">사용 방법</b><button class="sec sm" id="closeGuide">닫기</button></div>
   <div class="gbody">
@@ -117,7 +120,7 @@ pre.ana{white-space:pre-wrap;font:12px/1.5 inherit;color:var(--muted);margin:6px
   <ul>
     <li><b>API 키</b>: AI 회사 사이트에서 발급받은 열쇠 문자열입니다. 쓴 만큼 요금이 나가니 결제 수단을 등록해 두세요.<br>
       <span class="note">Claude: console.anthropic.com · GPT: platform.openai.com · Gemini: aistudio.google.com</span></li>
-    <li><b>열기</b>: 팀즈 채널 위쪽 탭을 누르면 <b>크롬이나 엣지</b>에서 열립니다. 이 주소를 즐겨찾기해 두고 바로 열어도 됩니다. 같은 주소를 여러 선생님이 써도 키·지침·결과는 <b>각자 브라우저에만</b> 저장되어 서로 보이지 않습니다.</li>
+    <li><b>열기</b>: 팀즈 채널 위쪽 탭을 누르거나 이 주소를 즐겨찾기해 두고 여세요. 같은 주소를 여러 선생님이 써도 키·지침·결과는 <b>각자 브라우저에만</b> 저장되어 서로 보이지 않습니다. 팀즈 안에서 내려받기 등이 잘 안 되면 오른쪽 위 <b>↗ 브라우저 새 창으로 열기</b>를 누르세요(새 창에서는 키와 지침을 한 번 다시 넣어야 합니다).</li>
   </ul>
 
   <h3>따라 하기</h3>
@@ -644,6 +647,29 @@ OTT, 넷플릭스: 인터넷 방송 서비스
 <script>
 const $ = id => document.getElementById(id);
 const store = {get(k){try{return localStorage.getItem(k)}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,v)}catch(e){}}, del(k){try{localStorage.removeItem(k)}catch(e){}}};
+// ----- 팀즈 탭 등 iframe 안에서도 되는 확인 창·복사 (브라우저 기본 alert/confirm/prompt·클립보드 API는 팀즈에서 막힘) -----
+function uiDialog(msg,{input=null,cancel=false,copyText=null}={}){return new Promise(res=>{
+  const d=$("uiDlg"),inp=$("uiInput"),ct=$("uiCopy");$("uiMsg").textContent=msg;
+  inp.classList.toggle("hidden",input===null);inp.value=input??"";
+  ct.classList.toggle("hidden",copyText===null);ct.value=copyText??"";
+  $("uiCancel").classList.toggle("hidden",!cancel);
+  const done=v=>{d.close();$("uiOk").onclick=$("uiCancel").onclick=null;d.oncancel=null;inp.onkeydown=null;res(v);};
+  $("uiOk").onclick=()=>done(input!==null?inp.value:true);$("uiCancel").onclick=()=>done(input!==null?null:false);
+  d.oncancel=e=>{e.preventDefault();done(input!==null?null:(cancel?false:true));};
+  inp.onkeydown=e=>{if(e.key==="Enter"&&!e.isComposing){e.preventDefault();done(inp.value);}};
+  d.showModal();if(input!==null){inp.focus();inp.select();}else if(copyText!==null){ct.focus();ct.select();}else $("uiOk").focus();});}
+const uiAlert=m=>uiDialog(m);
+const uiConfirm=m=>uiDialog(m,{cancel:true});
+const uiPrompt=(m,v="")=>uiDialog(m,{input:v,cancel:true});
+function execCopy(text,html){const box=document.createElement("div");box.contentEditable="true";
+  box.style.cssText="position:fixed;left:-9999px;top:0;white-space:pre";if(html)box.innerHTML=html;else box.textContent=text;
+  document.body.appendChild(box);const sel=getSelection(),rg=document.createRange();rg.selectNodeContents(box);sel.removeAllRanges();sel.addRange(rg);
+  let ok=false;try{ok=document.execCommand("copy");}catch(e){}sel.removeAllRanges();box.remove();return ok;}
+async function copyText(text,html){
+  if(execCopy(text,html))return true;
+  try{if(html&&window.ClipboardItem)await navigator.clipboard.write([new ClipboardItem({"text/html":new Blob([html],{type:"text/html"}),"text/plain":new Blob([text],{type:"text/plain"})})]);
+    else await navigator.clipboard.writeText(text);return true;}catch(e){}
+  await uiDialog("자동 복사가 막혀 있습니다. 아래 내용이 선택되어 있으니 Ctrl+C(맥은 ⌘+C)를 눌러 복사하세요.",{copyText:text});return false;}
 const DEF = k => $("def-"+k).textContent.replace(/^\s+|\s+$/g,"");
 function flash(id,msg){$(id).textContent=msg;clearTimeout(flash[id]);flash[id]=setTimeout(()=>$(id).textContent="",2500);}
 
@@ -741,7 +767,7 @@ $("checkKey").onclick=loadModels;$("loadModels").onclick=loadModels;
 $("apiKey").oninput=()=>{verifiedKey=null;showKeyState();};
 $("apiKey").onkeydown=e=>{if(e.key==="Enter")loadModels();};
 $("saveKey").onclick=()=>{const p=$("provider").value,key=$("apiKey").value.trim(); if(verifiedKey!==key)return; store.set("sgb_key_"+p,key); showKeyState();};
-$("delKey").onclick=()=>{const p=$("provider").value; if(!confirm("이 컴퓨터에 저장된 키를 삭제할까요?"))return;
+$("delKey").onclick=async()=>{const p=$("provider").value; if(!await uiConfirm("이 컴퓨터에 저장된 키를 삭제할까요?"))return;
   store.del("sgb_key_"+p); $("apiKey").value=""; verifiedKey=null; showKeyState();};
 
 // ======================= 작성 영역·설정·지침 =======================
@@ -815,7 +841,7 @@ function renderChips(){
   AREA_KEYS.forEach(a=>{const l=document.createElement("label");l.className=selAreas.includes(a)?"on":"";
     l.innerHTML='<input type="checkbox"><span></span>';const cb=l.querySelector("input");cb.checked=selAreas.includes(a);l.querySelector("span").textContent=AREAS[a].label;
     cb.onchange=()=>{if(cb.checked){if(!selAreas.includes(a))selAreas.push(a);editArea=a;}
-      else{if(selAreas.length===1){cb.checked=true;return alert("영역을 하나 이상 골라야 해요.");}selAreas=selAreas.filter(x=>x!==a);if(editArea===a)editArea=selAreas[0];}
+      else{if(selAreas.length===1){cb.checked=true;return uiAlert("영역을 하나 이상 골라야 해요.");}selAreas=selAreas.filter(x=>x!==a);if(editArea===a)editArea=selAreas[0];}
       selAreas.sort((x,y)=>AREA_KEYS.indexOf(x)-AREA_KEYS.indexOf(y));store.set("sgb_areas",JSON.stringify(selAreas));store.set("sgb_area",editArea);loadArea();if(sheet.rows.length)renderCols();};
     box.appendChild(l);});
   // 영역 탭: 2번 작성 설정, 3번 참고 자료, 4번 프롬프트 틀에 똑같이 표시 (어디서 바꿔도 함께 바뀜)
@@ -840,14 +866,14 @@ function renderTabs(){const t=$("refTabs");t.innerHTML="";
   custom.forEach(c=>{const b=mk(c.id,c.name+(c.id===curRef?" ✕":""));b.title="한 번 더 누르면 삭제";
     b.onclick=()=>{if(curRef===c.id){deleteCustom(c);return;}showRef(c.id);};});
   const add=mk("","+ 자료 추가","add");
-  add.onclick=()=>{const n=prompt("추가할 참고 자료 이름을 입력하세요 (예: 성취기준, 수업 내용 요약)");if(!n||!n.trim())return;
-    const name=n.trim().replace(/[{}<>]/g,"");if(custom.some(x=>x.name===name)||BUILTIN.some(b=>b[1]===name))return alert("같은 이름의 자료가 이미 있어요.");
+  add.onclick=async()=>{const n=await uiPrompt("추가할 참고 자료 이름을 입력하세요 (예: 성취기준, 수업 내용 요약)");if(!n||!n.trim())return;
+    const name=n.trim().replace(/[{}<>]/g,"");if(custom.some(x=>x.name===name)||BUILTIN.some(b=>b[1]===name))return uiAlert("같은 이름의 자료가 이미 있어요.");
     const c={id:"c"+Date.now(),name,text:""};custom.push(c);saveCustom();showRef(c.id);
-    alert(`'${name}' 자료를 추가했어요.\n\n주의: 이 자료가 AI에게 전달되려면 4번 '전체 프롬프트 틀'에 {${name}}을(를) 직접 넣어야 해요.\n자료 아래의 "프롬프트에 자리 넣기" 버튼을 누르면 프롬프트 끝에 자동으로 넣어줘요.`);$("refText").focus();};
+    uiAlert(`'${name}' 자료를 추가했어요.\n\n주의: 이 자료가 AI에게 전달되려면 4번 '전체 프롬프트 틀'에 {${name}}을(를) 직접 넣어야 해요.\n자료 아래의 "프롬프트에 자리 넣기" 버튼을 누르면 프롬프트 끝에 자동으로 넣어줘요.`);$("refText").focus();};
   t.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.k===curRef));}
 const AI_OK=["forbidden","guide","competency"];
 function inPrompt(c){return ref.template.includes(`{${c.name}}`)||ref.template.includes("{추가자료}");}
-function deleteCustom(c){if(!confirm(`'${c.name}' 자료를 삭제할까요?${ref.template.includes(`{${c.name}}`)?`\n(프롬프트 틀의 {${c.name}} 자리는 직접 지워주세요.)`:""}`))return;
+async function deleteCustom(c){if(!await uiConfirm(`'${c.name}' 자료를 삭제할까요?${ref.template.includes(`{${c.name}}`)?`\n(프롬프트 틀의 {${c.name}} 자리는 직접 지워주세요.)`:""}`))return;
   custom=custom.filter(x=>x!==c);saveCustom();curRef="forbidden";renderTabs();showRef("forbidden");}
 function showRef(k){curRef=k;const c=custom.find(x=>x.id===k);undoBuf=null;$("undoRef").classList.add("hidden");
   $("refText").value=c?c.text:ref[k];
@@ -866,21 +892,21 @@ function setRefText(v){const c=custom.find(x=>x.id===curRef);
   if(c){c.text=v;saveCustom();}else{ref[curRef]=v;store.set(K(editArea,"ref_"+curRef),v);}}
 $("refText").oninput=()=>setRefText($("refText").value);
 $("saveDefRef").onclick=()=>{store.set(K(editArea,"userdef_"+curRef),ref[curRef]);flash("refStatus","지금 내용을 이 칸의 기본값으로 저장했습니다.");};
-$("resetRef").onclick=()=>{if(!confirm("이 칸을 기본값으로 되돌릴까요?"))return;const v=defRef(editArea,curRef);$("refText").value=v;setRefText(v);flash("refStatus","기본값으로 되돌렸습니다.");};
-$("factoryRef").onclick=()=>{if(!confirm("이 칸을 처음 상태로 되돌리고, 저장해 둔 기본값도 지울까요?"))return;
+$("resetRef").onclick=async()=>{if(!await uiConfirm("이 칸을 기본값으로 되돌릴까요?"))return;const v=defRef(editArea,curRef);$("refText").value=v;setRefText(v);flash("refStatus","기본값으로 되돌렸습니다.");};
+$("factoryRef").onclick=async()=>{if(!await uiConfirm("이 칸을 처음 상태로 되돌리고, 저장해 둔 기본값도 지울까요?"))return;
   store.del(K(editArea,"userdef_"+curRef));const v=factoryRef(editArea,curRef);if(!custom.find(x=>x.id===curRef)){$("refText").value=v;setRefText(v);}flash("refStatus","처음 상태로 되돌렸습니다.");};
 $("delRef").onclick=()=>{const c=custom.find(x=>x.id===curRef);if(c)deleteCustom(c);};
 $("addToTpl").onclick=()=>{const c=custom.find(x=>x.id===curRef);if(!c)return;
   ref.template=ref.template.replace(/\s*$/,"")+`\n\n<${c.name}>\n{${c.name}}\n</${c.name}>`;$("tplText").value=ref.template;store.set(K(editArea,"ref_template"),ref.template);
   showRef(c.id);flash("refStatus",`프롬프트 틀 끝에 {${c.name}} 자리를 넣었어요. 4번에서 위치를 옮길 수 있어요.`);};
-$("renameRef").onclick=()=>{const c=custom.find(x=>x.id===curRef);if(!c)return;const n=prompt("새 이름",c.name);if(!n||!n.trim())return;
+$("renameRef").onclick=async()=>{const c=custom.find(x=>x.id===curRef);if(!c)return;const n=await uiPrompt("새 이름",c.name);if(!n||!n.trim())return;
   const old=c.name;c.name=n.trim().replace(/[{}<>]/g,"");saveCustom();
-  if(ref.template.includes(`{${old}}`)&&confirm(`프롬프트 틀의 {${old}}도 {${c.name}}(으)로 바꿀까요?`)){ref.template=ref.template.split(`{${old}}`).join(`{${c.name}}`);$("tplText").value=ref.template;store.set(K(editArea,"ref_template"),ref.template);}
+  if(ref.template.includes(`{${old}}`)&&await uiConfirm(`프롬프트 틀의 {${old}}도 {${c.name}}(으)로 바꿀까요?`)){ref.template=ref.template.split(`{${old}}`).join(`{${c.name}}`);$("tplText").value=ref.template;store.set(K(editArea,"ref_template"),ref.template);}
   showRef(c.id);};
 $("tplText").oninput=()=>{ref.template=$("tplText").value;if(custom.some(x=>x.id===curRef))showRef(curRef);store.set(K(editArea,"ref_template"),ref.template);$("tagHelp").textContent=`<${tagOf(editArea,ref.template)}>`;};
 $("saveDefTpl").onclick=()=>{store.set(K(editArea,"userdef_template"),ref.template);flash("tplStatus","지금 프롬프트를 기본값으로 저장했습니다.");};
-$("resetTpl").onclick=()=>{if(!confirm("프롬프트 틀을 기본값으로 되돌릴까요?"))return;$("tplText").value=defRef(editArea,"template");$("tplText").oninput();flash("tplStatus","기본값으로 되돌렸습니다.");};
-$("factoryTpl").onclick=()=>{if(!confirm("프롬프트 틀을 처음 상태로 되돌리고, 저장해 둔 기본값도 지울까요?"))return;
+$("resetTpl").onclick=async()=>{if(!await uiConfirm("프롬프트 틀을 기본값으로 되돌릴까요?"))return;$("tplText").value=defRef(editArea,"template");$("tplText").oninput();flash("tplStatus","기본값으로 되돌렸습니다.");};
+$("factoryTpl").onclick=async()=>{if(!await uiConfirm("프롬프트 틀을 처음 상태로 되돌리고, 저장해 둔 기본값도 지울까요?"))return;
   store.del(K(editArea,"userdef_template"));$("tplText").value=factoryRef(editArea,"template");$("tplText").oninput();flash("tplStatus","처음 상태로 되돌렸습니다.");};
 SETTINGS.forEach(id=>{const f=()=>store.set(K(editArea,"set_"+id),$(id).value);$(id).addEventListener("input",f);$(id).addEventListener("change",f);});
 
@@ -891,9 +917,9 @@ const AI_SPEC={
   competency:"초안에서 찾아 드러내야 할 핵심 역량 목록. 역량마다 이름과 괄호 속 짧은 설명, 그 아래 '- 하위 요소: 관찰 가능한 행동 설명' 형식으로 3~5개씩 씁니다."
 };
 $("aiRef").onclick=async()=>{
-  if(!$("apiKey").value.trim())return alert("1번 API 설정에서 키를 먼저 넣어주세요.");
+  if(!$("apiKey").value.trim())return uiAlert("1번 API 설정에서 키를 먼저 넣어주세요.");
   const k=curRef,A=AREAS[editArea],name=BUILTIN.find(b=>b[0]===k)[1].replace(" (공통)","");
-  const extra=prompt(`AI가 '${A.label}'의 '${name}'을(를) 작성합니다.\n추가로 바라는 점이 있으면 적어주세요. (비워두면 지금 내용을 바탕으로 보완합니다)`,"");
+  const extra=await uiPrompt(`AI가 '${A.label}'의 '${name}'을(를) 작성합니다.\n추가로 바라는 점이 있으면 적어주세요. (비워두면 지금 내용을 바탕으로 보완합니다)`,"");
   if(extra===null)return;
   const cur=$("refText").value.trim();
   const sys="당신은 대한민국 고등학교 학교생활기록부 기재요령과 2022 개정 교육과정에 밝은 교사 연수 강사입니다. 교사가 AI로 생기부 초안을 만들 때 쓸 참고 자료를 작성합니다. 정확하지 않은 규정은 지어내지 말고, 일반적으로 통용되는 기재 원칙 안에서 씁니다. 결과 본문만 출력하고 머리말이나 맺음말은 쓰지 않습니다. '#' 기호와 마크다운 굵은 글씨는 쓰지 않습니다.";
@@ -909,7 +935,7 @@ ${cur?"지금 내용의 좋은 부분은 살리고 빠진 부분을 보완해 �
     if(!out.trim())throw new Error("빈 응답");
     undoBuf={k,text:$("refText").value};$("refText").value=out.trim();setRefText(out.trim());
     $("undoRef").classList.remove("hidden");flash("refStatus","AI가 작성했습니다. 확인하고 필요하면 고쳐주세요.");}
-  catch(e){alert("AI 작성에 실패했습니다: "+explainError(e,$("provider").value));}
+  catch(e){uiAlert("AI 작성에 실패했습니다: "+explainError(e,$("provider").value));}
   btn.disabled=false;btn.textContent="AI로 작성·보완";};
 $("undoRef").onclick=()=>{if(!undoBuf||undoBuf.k!==curRef)return;$("refText").value=undoBuf.text;setRefText(undoBuf.text);undoBuf=null;$("undoRef").classList.add("hidden");};
 
@@ -921,7 +947,7 @@ $("importSet").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new F
     REF_KEYS.forEach(k=>{if(typeof d.ref?.[k]==="string")store.set(K(a,"ref_"+k),d.ref[k]);});
     if(Array.isArray(d.custom))store.set(K(a,"custom"),JSON.stringify(d.custom));
     SETTINGS.forEach(id=>{if(d.settings?.[id]!==undefined)store.set(K(a,"set_"+id),d.settings[id]);});
-    editArea=a;store.set("sgb_area",a);loadArea();alert(`${AREAS[a].label} 지침을 불러왔습니다.`);}catch(err){alert("지침 파일을 읽지 못했습니다.");}};
+    editArea=a;store.set("sgb_area",a);loadArea();uiAlert(`${AREAS[a].label} 지침을 불러왔습니다.`);}catch(err){uiAlert("지침 파일을 읽지 못했습니다.");}};
   r.readAsText(f,"utf-8");e.target.value="";};
 
 // ======================= 바이트·검사 =======================
@@ -965,7 +991,7 @@ function guessRole(h){if(ID_RE.test(h))return "id";
   return "content";}
 function setSheet(aoa,quiet){
   aoa=aoa.filter(r=>r.some(c=>String(c??"").trim()!==""));
-  if(aoa.length<2){if(quiet){$("colBox").classList.add("hidden");sheet={headers:[],rows:[],roles:[]};}else alert("제목 줄과 학생 데이터가 한 줄 이상 있어야 합니다.");return;}
+  if(aoa.length<2){if(quiet){$("colBox").classList.add("hidden");sheet={headers:[],rows:[],roles:[]};}else uiAlert("제목 줄과 학생 데이터가 한 줄 이상 있어야 합니다.");return;}
   let noHead=false;
   if(/^\d+$/.test(String(aoa[0][0]??"").trim())&&aoa[0].some(c=>String(c??"").length>15)){noHead=true;aoa=[aoa[0].map((_,i)=>`열${i+1}`),...aoa];}
   const headers=aoa[0].map((h,i)=>String(h??"").trim()||`열${i+1}`);
@@ -1005,9 +1031,9 @@ function updatePreview(){if(!sheet.rows.length){$("preview").textContent="";retu
 $("repaste").onclick=()=>{$("tabPaste").click();$("pasteBox").classList.remove("hidden");$("pasteText").value="";$("colBox").classList.add("hidden");sheet={headers:[],rows:[],roles:[]};$("pasteText").focus();};
 $("xlsFile").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
   if(/\.csv$/i.test(f.name)){r.onload=()=>setSheet(parseCSV(r.result.replace(/^﻿/,"")));r.readAsText(f,"utf-8");return;}
-  if(!window.XLSX){alert("엑셀 읽기 도구를 불러오지 못했습니다(인터넷 연결 확인). 엑셀에서 복사해 붙여넣어 주세요.");return;}
+  if(!window.XLSX){uiAlert("엑셀 읽기 도구를 불러오지 못했습니다(인터넷 연결 확인). 엑셀에서 복사해 붙여넣어 주세요.");return;}
   r.onload=()=>{try{const wb=XLSX.read(r.result,{type:"array"});const ws=wb.Sheets[wb.SheetNames[0]];
-    setSheet(XLSX.utils.sheet_to_json(ws,{header:1,defval:"",raw:false}));}catch(err){alert("엑셀 파일을 읽지 못했습니다: "+err.message);}};
+    setSheet(XLSX.utils.sheet_to_json(ws,{header:1,defval:"",raw:false}));}catch(err){uiAlert("엑셀 파일을 읽지 못했습니다: "+err.message);}};
   r.readAsArrayBuffer(f);};
 let pasteTimer=null;
 $("pasteText").oninput=()=>{clearTimeout(pasteTimer);pasteTimer=setTimeout(()=>setSheet(parseCSV($("pasteText").value.replace(/^﻿/,"").replace(/\s+$/,"")),true),250);};
@@ -1150,8 +1176,8 @@ function addRow(item){
   eb.onclick=()=>{const editing=!ta.classList.contains("hidden");
     if(editing){r.out=ta.value.trim();ta.classList.add("hidden");dv.classList.remove("hidden");eb.textContent="수정";r.update();}
     else{ta.value=r.out;ta.classList.remove("hidden");dv.classList.add("hidden");eb.textContent="수정 완료";ta.focus();}};
-  tr.querySelector(".copy1").onclick=async e=>{try{await navigator.clipboard.writeText(r.out);e.target.textContent="복사됨";setTimeout(()=>e.target.textContent="복사",1200);}catch(err){alert("복사가 막혔습니다. 글자를 드래그해 복사해 주세요.");}};
-  tr.querySelector(".regen").onclick=async()=>{if(!$("apiKey").value.trim())return alert("API 키를 먼저 넣어주세요.");
+  tr.querySelector(".copy1").onclick=async e=>{if(await copyText(r.out)){e.target.textContent="복사됨";setTimeout(()=>e.target.textContent="복사",1200);}};
+  tr.querySelector(".regen").onclick=async()=>{if(!$("apiKey").value.trim())return uiAlert("API 키를 먼저 넣어주세요.");
     r.state="생성 중…";r.prev=resMode==="seq"?prevDrafts(r,false):null;r.update();
     try{await generate(r,new AbortController().signal);r.state="완료";}catch(e){r.state="오류: "+explainError(e,$("provider").value);}r.update();};
   $("results").appendChild(tr);$("empty").style.display="none";r.update();return r;
@@ -1172,9 +1198,9 @@ function checkReady(){
   return true;}
 function busy(on){running=on;$("run").disabled=on;$("runSplit").disabled=on;$("stop").classList.toggle("hidden",!on);if(!on)renderDup();}
 async function startGen(mode,areas,contentOf){
-  if(results.length&&!confirm("이전 결과를 지우고 새로 생성할까요? (필요하면 먼저 엑셀로 내려받으세요)"))return;
+  if(results.length&&!await uiConfirm("이전 결과를 지우고 새로 생성할까요? (필요하면 먼저 엑셀로 내려받으세요)"))return;
   const total=sheet.rows.length*areas.length;
-  if(total>=30&&!confirm(`학생 ${sheet.rows.length}명 × 영역 ${areas.length}개 = 초안 ${total}건을 만듭니다.\n건마다 API 요금이 나가요. 진행할까요?\n(처음이라면 학생 2~3명으로 먼저 시험해 보는 것을 권해요.)`))return;
+  if(total>=30&&!await uiConfirm(`학생 ${sheet.rows.length}명 × 영역 ${areas.length}개 = 초안 ${total}건을 만듭니다.\n건마다 API 요금이 나가요. 진행할까요?\n(처음이라면 학생 2~3명으로 먼저 시험해 보는 것을 권해요.)`))return;
   results=[];$("onlyFlag").checked=false;unsaved=true;$("results").innerHTML="";resAreas=[...areas];resMode=mode;resHeaders=[...sheet.headers];$("resSaved").textContent="";
   resAreas.forEach(a=>sheet.rows.forEach((row,idx)=>addRow({idx,row,area:a,id:studentId(row)||`${idx+1}번째 줄`,content:contentOf(row,idx,a)})));
   showRes(resAreas[0]);$("prog").classList.remove("hidden");$("prog").firstElementChild.style.width="0";
@@ -1245,7 +1271,7 @@ function renderSplitRow(i){const tr=$("splitBody").children[i],al=alloc.rows[i],
   const ex=document.createElement("td");ex.className="excl";ex.textContent=al["제외"]||"-";tr.appendChild(ex);}
 async function startSplit(){
   const n=sheet.rows.length,areas=[...selAreas];
-  if(n>=30&&!confirm(`학생 ${n}명의 자료를 먼저 영역별로 나눕니다(학생마다 1번 호출). 진행할까요?`))return;
+  if(n>=30&&!await uiConfirm(`학생 ${n}명의 자료를 먼저 영역별로 나눕니다(학생마다 1번 호출). 진행할까요?`))return;
   alloc={areas,rows:sheet.rows.map(()=>null),sheetRows:sheet.rows};
   $("splitBox").classList.remove("hidden");renderSplitGrid();$("splitBox").scrollIntoView({behavior:"smooth",block:"start"});
   ctrl=new AbortController();busy(true);$("splitStatus").textContent="";
@@ -1261,10 +1287,10 @@ async function startSplit(){
   const bad=alloc.rows.filter(x=>x&&x.err).length;
   $("status").textContent=`자료 나누기 완료${bad?` (실패·중지 ${bad}명)`:""}. 아래 표를 확인·수정한 뒤 '이 배분으로 초안 생성'을 누르세요.`;
 }
-$("runSplit").onclick=()=>{if(!alloc)return;if(!checkReady())return;
-  if(alloc.sheetRows!==sheet.rows)return alert("학생 데이터가 바뀌었습니다. '자료 나누기 시작'으로 다시 나눠주세요.");
+$("runSplit").onclick=async()=>{if(!alloc)return;if(!checkReady())return;
+  if(alloc.sheetRows!==sheet.rows)return uiAlert("학생 데이터가 바뀌었습니다. '자료 나누기 시작'으로 다시 나눠주세요.");
   const bad=alloc.rows.filter(x=>!x||x.err).length;
-  if(bad&&!confirm(`${bad}명은 나누기에 실패해 원래 자료를 모든 영역에 보냅니다. 진행할까요?`))return;
+  if(bad&&!await uiConfirm(`${bad}명은 나누기에 실패해 원래 자료를 모든 영역에 보냅니다. 진행할까요?`))return;
   startGen("split",alloc.areas,(row,idx,a)=>{const al=alloc.rows[idx];const part=al&&!al.err?(al[a]||""):sharedContent(row);
     return [part.trim(),onlyContent(row,a)].filter(Boolean).join("\n");});};
 $("cancelSplit").onclick=()=>{alloc=null;$("splitBox").classList.add("hidden");$("status").textContent="";};
@@ -1274,7 +1300,7 @@ function today(){const d=new Date();return `${d.getFullYear()}${String(d.getMont
 function download(blob,name){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();}
 function byStudent(){const m=new Map();results.forEach(r=>{if(!m.has(r.idx))m.set(r.idx,{row:r.row,id:r.id,a:{}});m.get(r.idx).a[r.area]=r;});return [...m.values()];}
 $("download").onclick=()=>{
-  if(!results.length)return alert("내려받을 결과가 없습니다.");
+  if(!results.length)return uiAlert("내려받을 결과가 없습니다.");
   const head=[...(resHeaders.length?resHeaders:sheet.headers)];resAreas.forEach(a=>{const s=AREAS[a].short;head.push(s+" 초안",s+" 바이트",s+" 확인 필요",s+" 정보 분석");});
   const aoa=[head,...byStudent().map(s=>{const row=[...s.row];resAreas.forEach(a=>{const r=s.a[a]||{out:"",flags:[],state:"",analysis:""};
     row.push(r.out,neisBytes(r.out),(r.flags||[]).join(" / ")||(String(r.state).startsWith("오류")?r.state:""),r.analysis);});return row;})];
@@ -1288,8 +1314,7 @@ const escH=t=>String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,
 async function copyGrid(rows){
   const html="<table>"+rows.map((r,i)=>"<tr>"+r.map(c=>i?`<td>${escH(c)}</td>`:`<th>${escH(c)}</th>`).join("")+"</tr>").join("")+"</table>";
   const tsv=rows.map(r=>r.map(c=>String(c).replace(/\t|\n/g," ")).join("\t")).join("\n");
-  try{await navigator.clipboard.write([new ClipboardItem({"text/html":new Blob([html],{type:"text/html"}),"text/plain":new Blob([tsv],{type:"text/plain"})})]);return true;}
-  catch(e){try{await navigator.clipboard.writeText(tsv);return true;}catch(e2){alert("복사가 막혔습니다. 표를 드래그해 복사해 주세요.");return false;}}}
+  return copyText(tsv,html);}
 $("copyTable").onclick=async()=>{if(!results.length)return;const a=curRes;
   const rows=[["학생",AREAS[a].short+" 초안","바이트"],...results.filter(r=>r.area===a).map(r=>[r.id,r.out,neisBytes(r.out)])];
   if(!await copyGrid(rows))return;unsaved=false;flash("resStatus","복사했습니다. 엑셀에 붙여넣으면 학생·초안·바이트 세 열로 들어갑니다.");};
@@ -1297,11 +1322,13 @@ $("copyAllAreas").onclick=async()=>{if(!results.length)return;
   const head=["학생"];resAreas.forEach(a=>head.push(AREAS[a].short+" 초안",AREAS[a].short+" 바이트"));
   const rows=[head,...byStudent().map(s=>{const row=[s.id];resAreas.forEach(a=>{const o=s.a[a]?.out||"";row.push(o,neisBytes(o));});return row;})];
   if(!await copyGrid(rows))return;unsaved=false;flash("resStatus","모든 영역을 한 표로 복사했습니다.");};
-$("copyAll").onclick=async()=>{try{await navigator.clipboard.writeText(results.filter(r=>r.area===curRes).map(r=>r.out.replace(/\t|\n/g," ")).join("\n"));
-  flash("resStatus","이 영역 초안을 학생 순서대로 복사했습니다.");}catch(e){flash("resStatus","복사가 막혔습니다. 엑셀로 내려받기를 써주세요.");}};
-$("clear").onclick=()=>{if(!confirm("결과를 모두 지울까요? 이 컴퓨터에 보관된 결과도 함께 지워집니다."))return;results=[];unsaved=false;curRes=null;resAreas=[];resHeaders=[];store.del(RES_KEY);$("resSaved").textContent="";$("results").innerHTML="";$("empty").style.display="";renderResTabs();};
+$("copyAll").onclick=async()=>{if(await copyText(results.filter(r=>r.area===curRes).map(r=>r.out.replace(/\t|\n/g," ")).join("\n")))
+  flash("resStatus","이 영역 초안을 학생 순서대로 복사했습니다.");};
+$("clear").onclick=async()=>{if(!await uiConfirm("결과를 모두 지울까요? 이 컴퓨터에 보관된 결과도 함께 지워집니다."))return;results=[];unsaved=false;curRes=null;resAreas=[];resHeaders=[];store.del(RES_KEY);$("resSaved").textContent="";$("results").innerHTML="";$("empty").style.display="";renderResTabs();};
 
 loadArea();updateGenHelp();restoreResults();
+// 팀즈 탭처럼 다른 화면 안에 들어가 있으면 '새 창으로 열기' 버튼 표시
+try{if(window.self!==window.top&&/^https?:/.test(location.href)){$("openTab").href=location.href;$("openTab").classList.remove("hidden");}}catch(e){$("openTab").href=location.href;$("openTab").classList.remove("hidden");}
 $("openGuide").onclick=()=>$("guide").showModal();$("closeGuide").onclick=()=>$("guide").close();
 $("guide").addEventListener("click",e=>{if(e.target===$("guide"))$("guide").close();});
 if(!store.get("sgb_seenGuide")){store.set("sgb_seenGuide","1");$("guide").showModal();}
