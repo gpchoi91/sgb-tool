@@ -991,8 +991,10 @@ function tagOf(a,tpl){const s=AREAS[a].short;tpl=tpl??getRef(a,"template");
 
 let editArea=store.get("sgb_area")||"setuek";
 let selAreas;try{selAreas=JSON.parse(store.get("sgb_areas")||"null");}catch(e){}
-if(!Array.isArray(selAreas)||!selAreas.length)selAreas=[editArea];
-if(!selAreas.includes(editArea))editArea=selAreas[0];
+if(!Array.isArray(selAreas))selAreas=[editArea]; // 처음 쓰는 사람은 과세특 체크. 0개도 허용(사용자 요청)
+selAreas=selAreas.filter(a=>AREA_KEYS.includes(a));
+if(!AREA_KEYS.includes(editArea))editArea="setuek";
+if(selAreas.length&&!selAreas.includes(editArea))editArea=selAreas[0];
 let ref={},custom=[],curRef="forbidden",undoBuf=null;
 // ----- 여러 영역 중복 방지 -----
 const AREA_DESC={setuek:"해당 교과 수업 시간의 탐구·발표·보고서·과제 등 교과 학습 활동",
@@ -1027,12 +1029,13 @@ function renderChips(){
   AREA_KEYS.forEach(a=>{const l=document.createElement("label");l.className=selAreas.includes(a)?"on":"";
     l.innerHTML='<input type="checkbox"><span></span>';const cb=l.querySelector("input");cb.checked=selAreas.includes(a);l.querySelector("span").textContent=AREAS[a].label;
     cb.onchange=()=>{if(cb.checked){if(!selAreas.includes(a))selAreas.push(a);editArea=a;}
-      else{if(selAreas.length===1){cb.checked=true;return uiAlert("영역을 하나 이상 골라야 해요.");}selAreas=selAreas.filter(x=>x!==a);if(editArea===a)editArea=selAreas[0];}
+      else{selAreas=selAreas.filter(x=>x!==a);if(editArea===a)editArea=selAreas[0]||a;}
       selAreas.sort((x,y)=>AREA_KEYS.indexOf(x)-AREA_KEYS.indexOf(y));store.set("sgb_areas",JSON.stringify(selAreas));store.set("sgb_area",editArea);loadArea();if(sheet.rows.length)renderCols();};
     box.appendChild(l);});
+  if(!selAreas.length){const w=document.createElement("span");w.className="warn";w.id="noArea";w.style.alignSelf="center";w.textContent="← 만들 영역을 골라 주세요";box.appendChild(w);}
   // 영역 탭: 2번 작성 설정, 3번 참고 자료, 4번 프롬프트 틀에 똑같이 표시 (어디서 바꿔도 함께 바뀜)
   [$("areaTabs"),...document.querySelectorAll(".areaSel")].forEach(t=>{t.innerHTML="";
-    selAreas.forEach(a=>{const bt=document.createElement("button");bt.textContent=AREAS[a].label;bt.classList.toggle("on",a===editArea);
+    (selAreas.length?selAreas:AREA_KEYS).forEach(a=>{const bt=document.createElement("button");bt.textContent=AREAS[a].label;bt.classList.toggle("on",a===editArea);
       bt.onclick=()=>{editArea=a;store.set("sgb_area",a);loadArea();};t.appendChild(bt);});});
   renderDup();
 }
@@ -1261,7 +1264,7 @@ function studentId(r){return sheet.headers.map((h,i)=>sheet.roles[i]==="id"?r[i]
 function studentContent(r,a){return sheet.headers.map((h,i)=>{const v=r[i],role=sheet.roles[i];
   if(!(role==="content"||role==="only:"+a)||!v||/^(없음|없다|x|-)$/i.test(v))return "";return `${h}: ${v}`;}).filter(Boolean).join("\n");}
 function updatePreview(){if(!sheet.rows.length){$("preview").textContent="";return;}
-  $("preview").textContent=selAreas.map(a=>`[${AREAS[a].short}]\n`+(studentContent(sheet.rows[0],a)||"(보낼 내용이 없습니다)")).join("\n\n");}
+  $("preview").textContent=selAreas.length?"":"(2번 작성 설정에서 만들 영역을 먼저 체크해 주세요)";if(selAreas.length)$("preview").textContent=selAreas.map(a=>`[${AREAS[a].short}]\n`+(studentContent(sheet.rows[0],a)||"(보낼 내용이 없습니다)")).join("\n\n");}
 $("repaste").onclick=()=>{$("tabPaste").click();$("pasteBox").classList.remove("hidden");$("pasteText").value="";$("colBox").classList.add("hidden");sheet={headers:[],rows:[],roles:[]};$("pasteText").focus();};
 $("xlsFile").onchange=e=>{const f=e.target.files[0];if(f)loadFile(f);e.target.value="";};
 function loadFile(f){if(!/\.(xlsx|xls|csv)$/i.test(f.name)){uiAlert("엑셀 파일(.xlsx, .xls)이나 .csv 파일만 넣을 수 있습니다.");return;}
@@ -1546,6 +1549,7 @@ function colsContent(r,test){return sheet.headers.map((h,i)=>{const v=r[i];if(!t
 const sharedContent=r=>colsContent(r,x=>x==="content");
 const onlyContent=(r,a)=>colsContent(r,x=>x==="only:"+a);
 function checkReady(){
+  if(!selAreas.length){$("status").innerHTML='<span class="warn">2번 작성 설정에서 만들 영역을 먼저 체크해 주세요.</span>';$("areaChecks").scrollIntoView({behavior:"smooth",block:"center"});return false;}
   if(!$("apiKey").value.trim()){$("status").innerHTML='<span class="warn">1번 API 설정에서 키를 먼저 넣어주세요.</span>';return false;}
   if(!sheet.rows.length){$("status").innerHTML='<span class="warn">학생 데이터를 먼저 붙여넣거나 첨부해 주세요.</span>';return false;}
   if(!sheet.roles.some(r=>r==="content"||r.startsWith("only:"))){$("status").innerHTML='<span class="warn">AI에 보낼 내용 열을 하나 이상 정해주세요.</span>';return false;}
