@@ -13,7 +13,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 -apple-system,
 main{max-width:1150px;margin:0 auto;padding:20px 16px 60px}
 h1{font-size:22px;margin:0 0 4px}
 .titlebar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-dialog#guide{max-width:760px;width:calc(100% - 32px);border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:0}
+dialog#guide{max-width:900px;width:calc(100% - 32px);border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:0}
 dialog#guide::backdrop,dialog.uidlg::backdrop{background:rgba(0,0,0,.45)}
 .calcnums{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:10px}
 .calcnums>div{background:var(--soft);border-radius:8px;padding:8px 10px;display:flex;flex-direction:column;gap:2px}
@@ -24,6 +24,17 @@ dialog.uidlg{max-width:520px;width:calc(100% - 32px);border:1px solid var(--line
 #guide .ghead{display:flex;justify-content:space-between;align-items:center;padding:14px 22px;border-bottom:1px solid var(--line)}
 #guide h3{font-size:16px;margin:18px 0 6px;color:var(--accent)}
 #guide ol,#guide ul{margin:4px 0;padding-left:22px}#guide li{margin:3px 0}
+#guide .gtabs{display:flex;gap:6px;flex-wrap:wrap}
+#guide .easy{font-size:18px;line-height:1.65}
+#guide .easy .lead{font-size:19px;margin:12px 0 4px}
+#guide .gstep{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:16px 0}
+#guide .gstep h4{margin:0 0 6px;font-size:21px;display:flex;gap:10px;align-items:center}
+#guide .gstep .gnum{flex:none;display:inline-flex;width:38px;height:38px;border-radius:50%;background:var(--accent);color:#fff;justify-content:center;align-items:center;font-weight:800;font-size:20px}
+#guide .gstep p{margin:4px 0}
+#guide .gstep img{width:100%;height:auto;border:1px solid var(--line);border-radius:8px;margin-top:10px;display:block;background:#fff}
+#guide .easy .big{font-size:20px;font-weight:700}
+#guide .easy .warnbox{background:#fff1f2;color:#9f1239;border-radius:10px;padding:12px 14px;margin:16px 0}
+@media (prefers-color-scheme:dark){#guide .easy .warnbox{background:#3b1a22;color:#fecdd3}}
 #guide .tip{background:var(--soft);border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px}
 #guide table{border-collapse:collapse;width:100%;font-size:14px}#guide td{border-top:1px solid var(--line);padding:6px 4px;vertical-align:top}#guide td:first-child{white-space:nowrap;font-weight:600;padding-right:12px}
 @media (max-width:640px){#guide tr{display:block;border-top:1px solid var(--line);padding:6px 0}#guide td{display:block;border:0;padding:2px 0}#guide .gbody{padding:4px 16px 14px}#guide .ghead{padding:12px 16px}}
@@ -129,8 +140,50 @@ pre.ana{white-space:pre-wrap;font:12px/1.5 inherit;color:var(--muted);margin:6px
   <p class="note" style="margin:8px 0 0">한글 3바이트, 영어·숫자·특수문자·띄어쓰기 1바이트, 줄바꿈 2바이트로 셉니다. 여기 쓴 글은 저장되지 않습니다.</p>
 </dialog>
 <dialog id="guide">
-  <div class="ghead"><b style="font-size:17px">사용 방법</b><button class="sec sm" id="closeGuide">닫기</button></div>
-  <div class="gbody">
+  <div class="ghead"><span class="gtabs"><button class="sm" id="gEasy">🖼 그림으로 쉽게</button><button class="sec sm" id="gFull">📄 자세한 설명</button></span><button class="sec sm" id="closeGuide">닫기</button></div>
+  <div class="gbody easy" id="gEasyBody">
+  <p class="lead">그림의 <b style="color:#e11d48">빨간 숫자</b> 순서대로 따라 하시면 됩니다. 화면 위에서부터 아래로 차례차례 내려가며 채웁니다. 그림을 누르면 크게 볼 수 있어요.</p>
+
+  <div class="gstep"><h4><span class="gnum">0</span>준비물: AI 키</h4>
+  <p>AI를 쓰려면 <b>키</b>(긴 영어·숫자 글자)가 있어야 합니다. AI 회사 누리집에서 받아 두세요. 쓴 만큼 요금이 나갑니다.</p>
+  <p class="note" style="font-size:15px">Claude: console.anthropic.com · GPT: platform.openai.com · Gemini: aistudio.google.com</p></div>
+
+  <div class="gstep"><h4><span class="gnum">1</span>키 넣기 <span class="note" style="font-size:15px">(화면의 1번 칸)</span></h4>
+  <p>① AI 회사를 고르고 ② 키를 붙여넣은 뒤 ③ <b>키 확인</b>을 누릅니다. ④ 내 컴퓨터라면 <b>이 컴퓨터에 저장</b>을 누르면 다음부터는 넣지 않아도 됩니다.</p>
+  <a href="https://gpchoi91.github.io/sgb-tool/guide/s1.jpg" target="_blank" rel="noopener" title="누르면 크게 보기"><img src="https://gpchoi91.github.io/sgb-tool/guide/s1.jpg" alt="1번 API 설정 화면: 회사 고르기, 키 붙여넣기, 키 확인, 저장" loading="lazy"></a></div>
+
+  <div class="gstep"><h4><span class="gnum">2</span>무엇을 쓸지 정하기 <span class="note" style="font-size:15px">(2번 칸)</span></h4>
+  <p>① 만들 영역에 체크합니다. ② 과세특이면 과목 이름을 적고 ③ 이번 활동이 무엇이었는지 한두 줄로 적습니다.</p>
+  <a href="https://gpchoi91.github.io/sgb-tool/guide/s2.jpg" target="_blank" rel="noopener" title="누르면 크게 보기"><img src="https://gpchoi91.github.io/sgb-tool/guide/s2.jpg" alt="2번 작성 설정 화면: 영역 체크, 과목 이름, 활동 안내" loading="lazy"></a></div>
+
+  <div class="gstep"><h4><span class="gnum">3</span>3번·4번 칸은 그냥 넘어가기</h4>
+  <p>3번 <b>참고 자료</b>와 4번 <b>프롬프트 틀</b>은 기본 내용이 이미 들어 있습니다. <span class="big">처음에는 손대지 않아도 됩니다.</span></p></div>
+
+  <div class="gstep"><h4><span class="gnum">4</span>엑셀에서 학생 자료 복사하기</h4>
+  <p>① <b>맨 윗줄 제목(번호·이름·활동 기록)부터</b> 마지막 학생까지 마우스로 끌어서 고르고 ② 키보드에서 <b>Ctrl</b>을 누른 채 <b>C</b>를 누릅니다.</p>
+  <a href="https://gpchoi91.github.io/sgb-tool/guide/s3.jpg" target="_blank" rel="noopener" title="누르면 크게 보기"><img src="https://gpchoi91.github.io/sgb-tool/guide/s3.jpg" alt="엑셀에서 제목 줄부터 학생 자료를 선택하고 Ctrl+C로 복사하는 그림" loading="lazy"></a></div>
+
+  <div class="gstep"><h4><span class="gnum">5</span>붙여넣기 <span class="note" style="font-size:15px">(5번 칸)</span></h4>
+  <p>① 회색 칸을 한 번 누르고 키보드에서 <b>Ctrl</b>을 누른 채 <b>V</b>를 누릅니다. 학생 표가 나타납니다.</p>
+  <a href="https://gpchoi91.github.io/sgb-tool/guide/s4.jpg" target="_blank" rel="noopener" title="누르면 크게 보기"><img src="https://gpchoi91.github.io/sgb-tool/guide/s4.jpg" alt="5번 학생 데이터 칸에 Ctrl+V로 붙여넣는 화면" loading="lazy"></a></div>
+
+  <div class="gstep"><h4><span class="gnum">6</span>확인하고 초안 생성 누르기</h4>
+  <p>① 제목 아래 고르는 칸을 확인합니다. 이름·번호는 <b>학생 구분</b>(AI에 보내지 않음), 활동 기록은 <b>내용</b>이면 됩니다. ② <b>초안 생성</b>을 누르고 기다립니다.</p>
+  <p class="big">만드는 동안에는 창을 닫지 마세요.</p>
+  <a href="https://gpchoi91.github.io/sgb-tool/guide/s5.jpg" target="_blank" rel="noopener" title="누르면 크게 보기"><img src="https://gpchoi91.github.io/sgb-tool/guide/s5.jpg" alt="붙여넣은 학생 표에서 열마다 쓰임을 고르고 초안 생성을 누르는 화면" loading="lazy"></a></div>
+
+  <div class="gstep"><h4><span class="gnum">7</span>결과 가져가기 <span class="note" style="font-size:15px">(6번 칸)</span></h4>
+  <p>① 초안 글자를 마우스로 끌어서 복사하거나 ② <b>엑셀로 내려받기</b>로 파일을 저장합니다. ③ <b style="color:#e11d48">빨간 글씨</b>가 있으면 그 초안을 확인하고 <b>수정</b>하거나 <b>다시 생성</b>을 누릅니다.</p>
+  <a href="https://gpchoi91.github.io/sgb-tool/guide/s6.jpg" target="_blank" rel="noopener" title="누르면 크게 보기"><img src="https://gpchoi91.github.io/sgb-tool/guide/s6.jpg" alt="6번 결과 화면: 초안 복사, 엑셀로 내려받기, 빨간 글씨 확인" loading="lazy"></a></div>
+
+  <div class="gstep"><h4><span class="gnum">+</span>맨 위 버튼</h4>
+  <p>① <b>NEIS 글자수 계산기</b>: 글을 붙여넣으면 NEIS 바이트를 세어 줍니다. ② <b>사용 방법</b>: 이 설명을 언제든 다시 엽니다.</p>
+  <a href="https://gpchoi91.github.io/sgb-tool/guide/s0.jpg" target="_blank" rel="noopener" title="누르면 크게 보기"><img src="https://gpchoi91.github.io/sgb-tool/guide/s0.jpg" alt="맨 위의 NEIS 글자수 계산기와 사용 방법 버튼" loading="lazy"></a></div>
+
+  <div class="warnbox"><b>꼭 지켜 주세요</b><br>· 처음에는 <b>학생 2~3명만</b> 넣어 연습해 보세요.<br>· AI 초안은 출발점입니다. <b>반드시 읽고 고쳐서</b> 쓰세요.<br>· 여러 사람이 같이 쓰는 컴퓨터에서는 키를 저장하지 말고, 다 쓴 뒤 <b>결과 비우기</b>를 누르세요.<br>· 활동 기록 안에는 학생 이름을 쓰지 마세요.</div>
+  <p class="note" style="font-size:15px">더 많은 기능(여러 영역 함께 쓰기, 지침 고치기, 팀즈에서 쓸 때 등)은 위의 <b>📄 자세한 설명</b>을 눌러 보세요.</p>
+  </div>
+  <div class="gbody hidden" id="gFullBody">
   <p>학생 자료를 넣으면 AI가 생기부 초안을 써 주는 도구입니다. 위에서부터 <b>1번 → 5번</b> 순서로 채우고 <b>초안 생성</b>을 누르면 6번에 결과가 나옵니다. 처음이라면 3번·4번은 그대로 두셔도 됩니다.</p>
 
   <h3>시작 전 준비</h3>
@@ -1553,7 +1606,9 @@ $("closeCalc").onclick=()=>$("calc").close();
 $("calc").addEventListener("click",e=>{if(e.target===$("calc"))$("calc").close();});
 $("calcCopy").onclick=async()=>{if(!$("calcText").value)return;if(await copyText($("calcText").value))flash("calcStatus","복사했습니다.");};
 $("calcClear").onclick=()=>{$("calcText").value="";calcUpdate();$("calcText").focus();};
-$("openGuide").onclick=()=>$("guide").showModal();$("closeGuide").onclick=()=>$("guide").close();
+const guideTab=t=>{const e=t==="easy";$("gEasyBody").classList.toggle("hidden",!e);$("gFullBody").classList.toggle("hidden",e);$("gEasy").classList.toggle("sec",!e);$("gFull").classList.toggle("sec",e);$(e?"gEasyBody":"gFullBody").scrollTop=0;};
+$("gEasy").onclick=()=>guideTab("easy");$("gFull").onclick=()=>guideTab("full");
+$("openGuide").onclick=()=>{guideTab("easy");$("guide").showModal();};$("closeGuide").onclick=()=>$("guide").close();
 $("guide").addEventListener("click",e=>{if(e.target===$("guide"))$("guide").close();});
 if(!store.get("sgb_seenGuide")){store.set("sgb_seenGuide","1");$("guide").showModal();}
 </script>
