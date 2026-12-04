@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude 잔액 확인</title>
+<style>
+  :root{--bg:#f6f7f9;--card:#fff;--soft:#f6f7f9;--ink:#1d2330;--sub:#5f6b7a;--line:#e3e7ec;--accent:#c96442;--hero:#fff4ef;--heroLine:#f1d3c6;--ok:#1f8a5b;--warn:#c0392b;}
+  @media (prefers-color-scheme: dark){:root{--bg:#16181d;--card:#1f2228;--soft:#272a31;--ink:#e8eaee;--sub:#a0a8b4;--line:#33373f;--accent:#e0805e;--hero:#2d231f;--heroLine:#5a3a2e;--ok:#4cc38a;--warn:#ff7a6b;}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+  main{max-width:860px;margin:0 auto;padding:20px 16px 48px}
+  h1{font-size:22px;margin:4px 0}
+  h2{font-size:17px;margin:0 0 12px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+  .hero{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+  .stat{background:var(--soft);border-radius:10px;padding:14px}
+  .stat .lab{font-size:13px;color:var(--sub)}
+  .stat .val{font-size:26px;font-weight:700;margin-top:2px}
+  .stat .krw{font-size:13px;color:var(--sub)}
+  .stat.main{background:var(--hero);border:1px solid var(--heroLine)}
+  .stat.main .val{color:var(--accent);font-size:32px}
+  .low .val{color:var(--warn)!important}
+  .stat .val.sm{font-size:19px}
+  .lbar{background:var(--soft);border-radius:4px;height:8px;margin:0 10px}
+  .lbar div{background:var(--accent);border-radius:4px;height:8px}
+  button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:7px 14px;cursor:pointer}
+  button.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+  button:disabled{opacity:.5;cursor:default}
+  input,textarea{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:7px 10px;min-width:0}
+  textarea{width:100%;height:160px;font:12px/1.4 ui-monospace,Consolas,monospace}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .muted{color:var(--sub);font-size:13px}
+  .msg{margin-top:8px;font-size:14px}
+  .msg.err{color:var(--warn)} .msg.ok{color:var(--ok)}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:right}
+  th:first-child,td:first-child{text-align:left}
+  th{color:var(--sub);font-weight:600}
+  .bars{display:flex;align-items:flex-end;gap:3px;height:140px;padding-top:8px;border-bottom:1px solid var(--line)}
+  .bar{flex:1;background:var(--accent);border-radius:3px 3px 0 0;min-height:1px;position:relative;opacity:.85}
+  .bar:hover{opacity:1}
+  .bar span{display:none;position:absolute;bottom:100%;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--card);font-size:12px;padding:3px 6px;border-radius:5px;white-space:nowrap;margin-bottom:4px;z-index:2}
+  .bar:hover span{display:block}
+  .axis{display:flex;justify-content:space-between;font-size:12px;color:var(--sub);margin-top:4px}
+  a{color:var(--accent)}
+  details summary{cursor:pointer;font-weight:600}
+  ol{padding-left:20px;margin:6px 0} li{margin:4px 0}
+  .x{border:none;background:none;color:var(--warn);padding:2px 6px}
+  @media (max-width:520px){.stat .val{font-size:22px}.stat.main .val{font-size:26px}}
+</style>
+</head>
+<body>
+<main>
+  <div class="row" style="justify-content:space-between;margin-bottom:12px">
+    <h1>💳 Claude API 잔액 확인</h1>
+    <button id="refresh" class="pri">새로고침</button>
+  </div>
+
+  <section class="card">
+    <div class="hero">
+      <div class="stat main" id="remainBox"><div class="lab">남은 금액(추정)</div><div class="val" id="remain">–</div><div class="krw" id="remainKrw"></div></div>
+      <div class="stat"><div class="lab">충전 합계</div><div class="val" id="charged">–</div><div class="krw" id="chargedKrw"></div></div>
+      <div class="stat"><div class="lab" id="spentLab">첫 충전일 이후 사용</div><div class="val" id="spent">–</div><div class="krw" id="spentKrw"></div></div>
+      <div class="stat"><div class="lab">이번 달 사용</div><div class="val" id="month">–</div><div class="krw" id="monthKrw"></div></div>
+    </div>
+    <div class="msg muted" id="status"></div>
+  </section>
+
+  <section class="card">
+    <h2>하루 사용 금액</h2>
+    <div class="hero" style="margin-bottom:14px">
+      <div class="stat"><div class="lab">최근 7일 평균</div><div class="val sm" id="avg7">–</div></div>
+      <div class="stat"><div class="lab">예상 소진</div><div class="val sm" id="forecast">–</div></div>
+      <div class="stat"><div class="lab">사용량 반영 기준</div><div class="val sm" id="covered">–</div></div>
+    </div>
+    <div class="bars" id="bars"></div>
+    <div class="axis"><span id="axL"></span><span id="axR"></span></div>
+    <p class="muted">완료된 날짜만 집계합니다. 오늘 쓴 금액은 다음 날 오전 9시(한국 시간) 이후 반영됩니다. 날짜는 UTC 기준입니다.</p>
+    <details><summary>날짜별 목록 보기</summary>
+      <div style="max-height:420px;overflow-y:auto;margin-top:8px"><table id="dailyList"><tbody></tbody></table></div>
+    </details>
+  </section>
+
+  <section class="card" id="modelCard">
+    <h2>이번 달 모델별 사용</h2>
+    <div style="overflow-x:auto"><table id="models"><thead><tr><th>모델</th><th>금액</th><th>입력 토큰</th><th>캐시 읽기</th><th>캐시 쓰기</th><th>출력 토큰</th></tr></thead><tbody></tbody></table></div>
+    <div class="msg err" id="usageErr"></div>
+  </section>
+
+  <section class="card">
+    <details id="setup">
+      <summary>⚙️ 설정 (연결 방식 · 주소 · 환율)</summary>
+      <div style="margin-top:14px">
+        <h2>0. 연결 방식</h2>
+        <div class="row" style="margin-bottom:6px">
+          <label><input type="radio" name="mode" value="sheet"> 지금 쓰는 잔액 스프레드시트와 연결</label>
+          <label><input type="radio" name="mode" value="direct"> 사이트에서 직접 조회(관리자 키 입력)</label>
+        </div>
+        <div class="sheetOnly">
+          <h2 style="margin-top:18px">1. 스프레드시트 연결 주소</h2>
+          <p class="muted">기존 잔액 스프레드시트(v5 스크립트)의 잔액현황·일별사용량을 그대로 보여 줍니다. 충전 기록과 잔액 부족 메일, 자동 동기화도 지금처럼 시트에서 돌아갑니다. 키는 사이트로 오지 않습니다.</p>
+          <div class="row"><input id="sheetUrl" placeholder="https://script.google.com/macros/s/…/exec" style="flex:1;min-width:220px"><button id="saveSheet" class="pri">저장</button></div>
+          <div class="msg muted" id="sheetMsg"></div>
+          <details style="margin-top:10px"><summary>연결 방법 (처음 한 번)</summary>
+            <ol>
+              <li>잔액 스프레드시트에서 <b>확장 프로그램 → Apps Script</b></li>
+              <li>코드 맨 아래에 아래 코드를 붙여 넣고 저장(Ctrl+S)</li>
+              <li>(처음이면) 함수 목록에서 <b>setupWebApp</b>을 한 번 실행</li>
+              <li><b>배포 → 새 배포 → 웹 앱</b>, 실행 사용자 <b>나</b>, 액세스 권한 <b>모든 사용자</b> → 배포</li>
+              <li>나온 주소(…/exec)를 위 칸에 붙여 넣고 저장</li>
+            </ol>
+            <p class="muted">학교 계정에서 "모든 사용자"가 안 보이면 시트를 개인 Gmail 드라이브로 복사해서 진행해 주세요. 이 주소를 아는 사람은 잔액 숫자를 볼 수 있으니 공유하지 마세요.</p>
+            <textarea id="sheetCode" readonly>/* =========================================
+ * 잔액 확인 사이트 연결용 (기존 v5 코드 맨 아래에 추가)
+ * - 사이트가 이 주소로 요청하면 잔액현황·일별사용량을 돌려줍니다.
+ * - action &#x27;sync&#x27; 이면 동기화 후 돌려줍니다(1분 쿨다운은 기존 syncForWeb 그대로).
+ * - 키는 지금처럼 스크립트 속성에만 있고 사이트로 보내지 않습니다.
+ * ========================================= */
+function doPost(e) {
+  var req = {};
+  try { req = JSON.parse((e &amp;&amp; e.postData &amp;&amp; e.postData.contents) || &#x27;{}&#x27;); } catch (err) {}
+  try {
+    var res = req.action === &#x27;sync&#x27; ? syncForWeb() : { throttled: false, summary: getSummaryForWeb() };
+    res.daily = getDailyForWeb();
+    res.ok = true;
+    return ContentService.createTextOutput(JSON.stringify(res)).setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({ ok: false, error: String(err &amp;&amp; err.message || err) }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}
+</textarea>
+            <div class="row"><button class="copyBtn" data-t="sheetCode">코드 복사</button><span class="muted copyMsg"></span></div>
+          </details>
+        </div>
+        <div class="directOnly">
+        <h2 style="margin-top:18px">1. 중계 주소 (Apps Script 웹 앱 URL)</h2>
+        <p class="muted">Claude 사용 금액 조회는 브라우저에서 직접 부를 수 없게 막혀 있어서, 내 구글 계정의 Apps Script가 대신 불러 줍니다. 아래 "중계 스크립트 만드는 법"을 따라 만든 주소(…/exec)를 붙여 넣으세요.</p>
+        <div class="row"><input id="relay" placeholder="https://script.google.com/macros/s/…/exec" style="flex:1;min-width:220px"><button id="saveRelay" class="pri">저장</button><button id="testRelay">연결 확인</button></div>
+        <div class="msg muted" id="relayMsg"></div>
+        <details style="margin-top:10px"><summary>중계 스크립트 만드는 법 (처음 한 번, 5분)</summary>
+          <ol>
+            <li><b>개인 Gmail 계정</b>으로 <a href="https://script.google.com" target="_blank" rel="noopener">script.google.com</a> 접속 → <b>새 프로젝트</b> (학교 계정은 "모든 사용자" 공개가 막혀 있을 수 있어요)</li>
+            <li>편집기의 내용을 모두 지우고 아래 코드를 붙여 넣은 뒤 저장(Ctrl+S)</li>
+            <li>오른쪽 위 <b>배포 → 새 배포</b> → 톱니바퀴에서 <b>웹 앱</b></li>
+            <li>실행 사용자: <b>나</b> / 액세스 권한: <b>모든 사용자</b> → <b>배포</b> → 권한 승인(고급 → 이동 → 허용)</li>
+            <li>나온 <b>웹 앱 URL</b>을 위 칸에 붙여 넣고 저장 → <b>연결 확인</b></li>
+          </ol>
+          <p class="muted">이 스크립트는 키를 저장하지 않고, Claude 사용 금액·토큰 조회 두 가지만 전달합니다.</p>
+          <textarea id="relayCode" readonly>/**
+ * Claude 잔액 확인 사이트용 &quot;중계&quot; Apps Script
+ * 브라우저에서는 Claude 관리자용 조회 주소를 직접 부를 수 없어서(CORS 차단),
+ * 이 스크립트가 대신 불러서 결과만 돌려줍니다.
+ * - 키는 여기에 저장하지 않습니다. 사이트가 요청할 때마다 보내고, 바로 Claude로 넘깁니다.
+ * - 사용 금액·토큰 조회 2가지 주소만 허용합니다(다른 용도로 쓰이지 않게).
+ */
+var ALLOWED = {
+  &#x27;cost_report&#x27;: true,
+  &#x27;usage_report/messages&#x27;: true
+};
+
+function doPost(e) {
+  try {
+    var req = JSON.parse(e.postData.contents);
+    var path = String(req.path || &#x27;&#x27;);
+    var key = String(req.key || &#x27;&#x27;);
+    if (!ALLOWED[path]) return out_({ status: 400, body: { error: { message: &#x27;허용되지 않은 요청입니다.&#x27; } } });
+    if (key.indexOf(&#x27;sk-ant-admin&#x27;) !== 0) return out_({ status: 400, body: { error: { message: &#x27;관리자 키(sk-ant-admin…)가 필요합니다.&#x27; } } });
+    var query = String(req.query || &#x27;&#x27;).replace(/[^A-Za-z0-9_\-.%=&amp;:!~*&#x27;()]/g, &#x27;&#x27;);
+    var res = UrlFetchApp.fetch(&#x27;https://api.anthropic.com/v1/organizations/&#x27; + path + &#x27;?&#x27; + query, {
+      method: &#x27;get&#x27;,
+      headers: { &#x27;x-api-key&#x27;: key, &#x27;anthropic-version&#x27;: &#x27;2023-06-01&#x27; },
+      muteHttpExceptions: true
+    });
+    var body;
+    try { body = JSON.parse(res.getContentText()); } catch (err) { body = { error: { message: res.getContentText().slice(0, 300) } }; }
+    return out_({ status: res.getResponseCode(), body: body });
+  } catch (err) {
+    return out_({ status: 500, body: { error: { message: String(err &amp;&amp; err.message || err) } } });
+  }
+}
+
+function doGet() {
+  return out_({ status: 200, body: { ok: true, message: &#x27;중계 스크립트가 작동 중입니다. 이 주소를 잔액 사이트 설정에 붙여 넣으세요.&#x27; } });
+}
+
+function out_(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
+</textarea>
+          <div class="row"><button class="copyBtn" data-t="relayCode">코드 복사</button><span class="muted copyMsg"></span></div>
+        </details>
+
+        <h2 style="margin-top:22px">2. 관리자 키</h2>
+        <p class="muted"><a href="https://console.anthropic.com/settings/admin-keys" target="_blank" rel="noopener">Claude 콘솔 → Settings → Admin keys</a>에서 만든 <b>sk-ant-admin…</b> 키가 필요합니다. 일반 키(sk-ant-api…)로는 조회가 안 됩니다. 키는 <b>이 브라우저에만</b> 저장됩니다.</p>
+        <div class="row"><input id="key" type="password" placeholder="sk-ant-admin01-…" style="flex:1;min-width:220px"><button id="saveKey" class="pri">저장</button><button id="delKey">삭제</button></div>
+        <div class="msg muted" id="keyMsg"></div>
+
+        <h2 style="margin-top:22px">3. 충전 내역</h2>
+        <p class="muted">처음에는 콘솔 <b>Billing</b> 화면의 오늘 잔액을 오늘 날짜로 한 줄 넣으세요. 그 뒤 충전할 때마다 한 줄씩 추가합니다. 남은 금액 = 충전 합계 − 첫 줄 날짜부터 쓴 금액.</p>
+        <table id="charges"><thead><tr><th>날짜</th><th>금액(USD)</th><th>메모</th><th></th></tr></thead><tbody></tbody></table>
+        <div class="row" style="margin-top:10px">
+          <input id="cDate" type="date"><input id="cUsd" type="number" step="0.01" placeholder="금액 $" style="width:110px"><input id="cMemo" placeholder="메모(선택)" style="width:140px">
+          <button id="addCharge">추가</button>
+        </div>
+        <div class="msg muted" id="chargeMsg"></div>
+        </div>
+
+        <h2 style="margin-top:22px">환율</h2>
+        <div class="row"><span>1달러 =</span><input id="rate" type="number" step="1" style="width:100px"><span>원</span><button id="saveRate">저장</button></div>
+      </div>
+    </details>
+  </section>
+  <p class="muted" style="text-align:center">콘솔 잔액과 몇 센트 차이가 날 수 있어요(세금·조정 미반영). <a href="../">생기부 초안 생성기로</a></p>
+</main>
+
+<script>
+var LS = {
+  get: function (k, d) { try { var v = localStorage.getItem('cb_' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set: function (k, v) { try { localStorage.setItem('cb_' + k, JSON.stringify(v)); } catch (e) {} }
+};
+var S = { mode: LS.get('mode', 'sheet'), sheetUrl: LS.get('sheetUrl', ''), relay: LS.get('relay', ''), key: LS.get('key', ''), charges: LS.get('charges', []), rate: LS.get('rate', 1450) };
+var R = null;
+
+function $(id) { return document.getElementById(id); }
+function usd(v) { return (v < 0 ? '-$' : '$') + Math.abs(v).toFixed(2); }
+function krw(v) { return '약 ' + Math.round(v * S.rate).toLocaleString('ko-KR') + '원'; }
+function setMsg(id, text, cls) { var el = $(id); el.textContent = text; el.className = 'msg ' + (cls || 'muted'); }
+function dayIso(d) { return d.toISOString().slice(0, 10) + 'T00:00:00Z'; }
+
+/* 중계 스크립트로 한 번 호출 */
+function relayCall(path, query) {
+  if (!S.relay) return Promise.reject(new Error('설정 1번에 중계 주소를 넣어 주세요.'));
+  if (!S.key) return Promise.reject(new Error('설정 2번에 관리자 키를 넣어 주세요.'));
+  return fetch(S.relay, { method: 'POST', body: JSON.stringify({ path: path, query: query, key: S.key }) })
+    .then(function (r) { return r.text(); })
+    .then(function (t) {
+      var j; try { j = JSON.parse(t); } catch (e) { throw new Error('중계 주소 응답을 읽지 못했습니다. 배포 시 액세스 권한을 "모든 사용자"로 했는지 확인해 주세요.'); }
+      if (j.status !== 200) {
+        var m = (j.body && j.body.error && j.body.error.message) || '알 수 없는 오류';
+        if (j.status === 401) m = '키가 올바르지 않습니다. 관리자 키(sk-ant-admin…)인지 확인해 주세요. (' + m + ')';
+        if (j.status === 403) m = '이 키로는 조회 권한이 없습니다. (' + m + ')';
+        throw new Error('Claude 응답 오류 ' + j.status + ': ' + m);
+      }
+      return j.body;
+    }, function (e) {
+      if (e && /JSON|중계|Claude/.test(e.message)) throw e;
+      throw new Error('중계 주소에 연결하지 못했습니다. 주소가 …/exec 로 끝나는지, "모든 사용자"로 배포했는지 확인해 주세요.');
+    });
+}
+/* 여러 쪽으로 나뉜 결과를 모두 모음 */
+function relayAll(path, params) {
+  var all = [];
+  function step(page, n) {
+    var q = params.concat(page ? ['page=' + encodeURIComponent(page)] : []).join('&');
+    return relayCall(path, q).then(function (b) {
+      all = all.concat(b.data || []);
+      if (b.has_more && b.next_page && n < 40) return step(b.next_page, n + 1);
+      return all;
+    });
+  }
+  return step(null, 0);
+}
+
+function getReport() {
+  var now = new Date();
+  var monthStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
+  var start = new Date(now.getTime() - 31 * 864e5);
+  if (monthStart < start) start = monthStart;
+  if (S.charges.length) { var c0 = new Date(S.charges[0].date + 'T00:00:00Z'); if (c0 < start) start = c0; }
+  /* 완료된 날짜(UTC)만 집계: 끝 = 오늘 00:00 UTC */
+  var end = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+  var endQ = 'ending_at=' + encodeURIComponent(dayIso(end));
+  var costP = start < end
+    ? relayAll('cost_report', ['starting_at=' + encodeURIComponent(dayIso(start)), endQ, 'bucket_width=1d', 'limit=31', 'group_by%5B%5D=description'])
+    : Promise.resolve([]);
+  var useP = (monthStart < end
+    ? relayAll('usage_report/messages', ['starting_at=' + encodeURIComponent(dayIso(monthStart)), endQ, 'bucket_width=1d', 'limit=31', 'group_by%5B%5D=model'])
+    : Promise.resolve([]))
+    .then(function (u) { return { data: u, err: '' }; }, function (e) { return { data: [], err: e.message }; });
+  return Promise.all([costP, useP]).then(function (x) {
+    var days = x[0].map(function (b) {
+      var total = 0, byModel = {};
+      (b.results || []).forEach(function (r) {
+        var v = Number(r.amount || 0) / 100; /* 센트 단위 */
+        total += v;
+        var m = r.model || r.description || '기타';
+        byModel[m] = (byModel[m] || 0) + v;
+      });
+      return { date: String(b.starting_at).slice(0, 10), usd: total, byModel: byModel };
+    });
+    var tokens = {};
+    x[1].data.forEach(function (b) {
+      (b.results || []).forEach(function (r) {
+        var m = r.model || '기타', t = tokens[m] || (tokens[m] = { input: 0, cacheRead: 0, cacheWrite: 0, output: 0 }), cc = r.cache_creation || {};
+        t.input += Number(r.uncached_input_tokens || 0);
+        t.cacheRead += Number(r.cache_read_input_tokens || 0);
+        t.cacheWrite += Number(cc.ephemeral_1h_input_tokens || 0) + Number(cc.ephemeral_5m_input_tokens || 0);
+        t.output += Number(r.output_tokens || 0);
+      });
+    });
+    return { fetchedAt: now.toISOString(), days: days, tokens: tokens, usageErr: x[1].err };
+  });
+}
+
+function showSettings() {
+  $('relay').value = S.relay;
+  $('rate').value = S.rate;
+  setMsg('keyMsg', S.key ? '저장된 키: ' + S.key.slice(0, 14) + '…' + S.key.slice(-4) : '아직 저장된 키가 없습니다.');
+  var tb = $('charges').tBodies[0]; tb.innerHTML = '';
+  if (!S.charges.length) tb.innerHTML = '<tr><td colspan="4" class="muted">아직 충전 내역이 없습니다.</td></tr>';
+  S.charges.forEach(function (c, i) {
+    var tr = document.createElement('tr');
+    tr.innerHTML = '<td>' + c.date + '</td><td>' + usd(c.usd) + '</td><td></td><td><button class="x" title="삭제">✕</button></td>';
+    tr.cells[2].textContent = c.memo || '';
+    tr.querySelector('button').onclick = function () { S.charges.splice(i, 1); LS.set('charges', S.charges); showSettings(); render(); };
+    tb.appendChild(tr);
+  });
+}
+
+function render() {
+  if (!R) return;
+  var days = R.days.slice().sort(function (a, b) { return a.date < b.date ? -1 : 1; });
+  var first = S.charges.length ? S.charges[0].date : null;
+  var charged = S.charges.reduce(function (a, c) { return a + c.usd; }, 0);
+  var spent = days.filter(function (d) { return first && d.date >= first; }).reduce(function (a, d) { return a + d.usd; }, 0);
+  var ym = new Date().toISOString().slice(0, 7);
+  var month = days.filter(function (d) { return d.date.slice(0, 7) === ym; }).reduce(function (a, d) { return a + d.usd; }, 0);
+  if (R.sheet) {
+    charged = Number(R.sheet.charged) || 0; spent = Number(R.sheet.used) || 0; first = 'sheet';
+  }
+  if (first) {
+    var remain = R.sheet ? Number(R.sheet.remaining) || 0 : charged - spent;
+    $('remain').textContent = usd(remain); $('remainKrw').textContent = krw(remain);
+    $('remainBox').classList.toggle('low', remain < 5);
+    $('charged').textContent = usd(charged); $('chargedKrw').textContent = krw(charged);
+    $('spent').textContent = usd(spent); $('spentKrw').textContent = krw(spent);
+    $('spentLab').textContent = R.sheet ? '총 사용 금액' : first + ' 이후 사용';
+  } else {
+    $('remain').textContent = '충전 내역 필요'; $('remainKrw').textContent = '설정 3번에 충전 내역을 넣어 주세요';
+    $('charged').textContent = '–'; $('chargedKrw').textContent = ''; $('spent').textContent = '–'; $('spentKrw').textContent = '';
+  }
+  $('month').textContent = usd(month); $('monthKrw').textContent = krw(month);
+
+  var recent = days.slice(-7);
+  var avg = recent.length ? recent.reduce(function (a, d) { return a + d.usd; }, 0) / recent.length : 0;
+  $('avg7').textContent = recent.length ? usd(avg) : '–';
+  var fc = '–';
+  if (first && recent.length) {
+    var rem = R.sheet ? Number(R.sheet.remaining) || 0 : charged - spent;
+    if (rem <= 0) fc = '소진됨';
+    else if (avg <= 0) fc = '사용 없음';
+    else { var dd = rem / avg; fc = dd < 1 ? '1일 이내' : dd > 365 ? '1년 이상' : '약 ' + Math.floor(dd) + '일 후'; }
+  }
+  $('forecast').textContent = fc;
+  $('covered').textContent = days.length ? days[days.length - 1].date + '까지' : '아직 없음';
+
+  var lmax = Math.max.apply(null, days.map(function (d) { return d.usd; }).concat([0.0001]));
+  var lt = $('dailyList').tBodies[0]; lt.innerHTML = '';
+  days.slice().reverse().forEach(function (d) {
+    var tr = document.createElement('tr');
+    var w = d.usd > 0 ? Math.max(d.usd / lmax * 100, 2) : 0;
+    tr.innerHTML = '<td style="width:96px">' + d.date + '</td><td><div class="lbar"><div style="width:' + w + '%"></div></div></td><td style="width:80px">' + (d.usd === 0 ? '$0' : d.usd < 0.01 ? '&lt;$0.01' : usd(d.usd)) + '</td>';
+    lt.appendChild(tr);
+  });
+
+  var last = days.slice(-31), max = Math.max.apply(null, last.map(function (d) { return d.usd; }).concat([0.01]));
+  var bars = $('bars'); bars.innerHTML = '';
+  last.forEach(function (d) {
+    var b = document.createElement('div'); b.className = 'bar';
+    b.style.height = (d.usd / max * 100) + '%';
+    b.innerHTML = '<span>' + d.date.slice(5) + ' · ' + usd(d.usd) + '</span>';
+    bars.appendChild(b);
+  });
+  $('axL').textContent = last.length ? last[0].date.slice(5) : '';
+  $('axR').textContent = last.length ? last[last.length - 1].date.slice(5) : '';
+
+  var costBy = {};
+  days.filter(function (d) { return d.date.slice(0, 7) === ym; }).forEach(function (d) {
+    Object.keys(d.byModel).forEach(function (m) { costBy[m] = (costBy[m] || 0) + d.byModel[m]; });
+  });
+  var names = Object.keys(costBy).concat(Object.keys(R.tokens)).filter(function (m, i, a) { return a.indexOf(m) === i; });
+  names.sort(function (a, b) { return (costBy[b] || 0) - (costBy[a] || 0); });
+  var tb = $('models').tBodies[0]; tb.innerHTML = '';
+  if (!names.length) tb.innerHTML = '<tr><td colspan="6" class="muted">이번 달 사용 기록이 없습니다.</td></tr>';
+  names.forEach(function (m) {
+    var t = R.tokens[m] || {}, f = function (n) { return n ? Number(n).toLocaleString('ko-KR') : '–'; };
+    var tr = document.createElement('tr');
+    tr.innerHTML = '<td></td><td>' + (costBy[m] ? usd(costBy[m]) : '–') + '</td><td>' + f(t.input) + '</td><td>' + f(t.cacheRead) + '</td><td>' + f(t.cacheWrite) + '</td><td>' + f(t.output) + '</td>';
+    tr.cells[0].textContent = m;
+    tb.appendChild(tr);
+  });
+  $('usageErr').textContent = R.usageErr ? '토큰 수를 불러오지 못했습니다: ' + R.usageErr : '';
+}
+
+/* 스프레드시트 연결 모드 */
+function sheetCall(action) {
+  return fetch(S.sheetUrl, { method: 'POST', body: JSON.stringify({ action: action }) })
+    .then(function (r) { return r.text(); }, function () { throw new Error('스프레드시트 주소에 연결하지 못했습니다. "모든 사용자"로 배포했는지 확인해 주세요.'); })
+    .then(function (t) {
+      var j; try { j = JSON.parse(t); } catch (e) { throw new Error('응답을 읽지 못했습니다. 연결용 코드를 붙여 넣고 "새 배포"를 했는지, 액세스가 "모든 사용자"인지 확인해 주세요.'); }
+      if (!j.ok) throw new Error('스프레드시트 오류: ' + (j.error || '알 수 없음'));
+      return j;
+    });
+}
+function loadSheet(action) {
+  if (!S.sheetUrl) { $('setup').open = true; setMsg('status', '아래 설정에서 스프레드시트 연결 주소를 넣어 주세요.'); return; }
+  $('refresh').disabled = true;
+  setMsg('status', action === 'sync' ? '동기화 중… (몇 초 걸릴 수 있어요)' : '불러오는 중…');
+  sheetCall(action).then(function (j) {
+    var days = (j.daily || []).map(function (d) { return { date: d.date, usd: Number(d.amount) || 0, byModel: {} }; });
+    R = { fetchedAt: new Date().toISOString(), days: days, tokens: {}, usageErr: '', sheet: j.summary };
+    render();
+    setMsg('status', (j.throttled ? '⏳ 1분 안에 이미 동기화되어 현재 값을 보여 드려요. ' : action === 'sync' ? '✅ 동기화 완료. ' : '') + '마지막 동기화: ' + j.summary.lastSync);
+  }).catch(function (e) { setMsg('status', e.message, 'err'); })
+    .then(function () { $('refresh').disabled = false; });
+}
+
+function load(sync) {
+  if (S.mode === 'sheet') return loadSheet(sync === true ? 'sync' : 'summary');
+  if (!S.relay || !S.key) { $('setup').open = true; setMsg('status', '처음이시네요. 아래 설정에서 중계 주소와 관리자 키, 충전 내역을 넣어 주세요.'); return; }
+  $('refresh').disabled = true;
+  setMsg('status', '불러오는 중… (10초쯤 걸릴 수 있어요)');
+  getReport().then(function (r) {
+    R = r; render();
+    setMsg('status', '마지막 확인: ' + new Date(r.fetchedAt).toLocaleString('ko-KR'));
+  }).catch(function (e) { setMsg('status', e.message, 'err'); })
+    .then(function () { $('refresh').disabled = false; });
+}
+
+$('refresh').onclick = function () { load(true); };
+$('saveRelay').onclick = function () {
+  var u = $('relay').value.trim();
+  if (u && !/^https:\/\/script\.google(usercontent)?\.com\/.+\/exec$/.test(u)) { setMsg('relayMsg', '주소는 https://script.google.com/… 로 시작하고 /exec 로 끝나야 합니다.', 'err'); return; }
+  S.relay = u; LS.set('relay', u); setMsg('relayMsg', u ? '저장했습니다.' : '주소를 지웠습니다.', 'ok');
+};
+$('testRelay').onclick = function () {
+  var u = $('relay').value.trim(); if (!u) { setMsg('relayMsg', '주소를 먼저 넣어 주세요.', 'err'); return; }
+  setMsg('relayMsg', '확인 중…');
+  fetch(u).then(function (r) { return r.json(); }).then(function (j) {
+    setMsg('relayMsg', j && j.body && j.body.ok ? '연결됐어요. 저장을 눌러 주세요.' : '응답이 예상과 다릅니다. 코드를 다시 확인해 주세요.', j && j.body && j.body.ok ? 'ok' : 'err');
+  }).catch(function () { setMsg('relayMsg', '연결하지 못했습니다. "모든 사용자"로 배포했는지 확인해 주세요.', 'err'); });
+};
+$('saveKey').onclick = function () {
+  var k = $('key').value.trim();
+  if (k.indexOf('sk-ant-admin') !== 0) { setMsg('keyMsg', '관리자 키는 sk-ant-admin 으로 시작합니다. 일반 키(sk-ant-api…)로는 조회가 안 돼요.', 'err'); return; }
+  S.key = k; LS.set('key', k); $('key').value = ''; showSettings(); setMsg('keyMsg', '저장했습니다. ' + k.slice(0, 14) + '…' + k.slice(-4), 'ok'); load();
+};
+$('delKey').onclick = function () { S.key = ''; LS.set('key', ''); showSettings(); setMsg('keyMsg', '키를 삭제했습니다.', 'ok'); };
+$('addCharge').onclick = function () {
+  var c = { date: $('cDate').value, usd: Number($('cUsd').value), memo: $('cMemo').value.slice(0, 40) };
+  if (!c.date || !c.usd) { setMsg('chargeMsg', '날짜와 금액을 모두 넣어 주세요.', 'err'); return; }
+  var earlier = S.charges.length && c.date < S.charges[0].date;
+  S.charges.push(c); S.charges.sort(function (a, b) { return a.date < b.date ? -1 : 1; }); LS.set('charges', S.charges);
+  $('cUsd').value = ''; $('cMemo').value = ''; showSettings();
+  if (earlier || !R) load(); else render();
+  setMsg('chargeMsg', '추가했습니다.', 'ok');
+};
+$('saveRate').onclick = function () { var r = Number($('rate').value); if (r > 0) { S.rate = r; LS.set('rate', r); render(); } };
+Array.prototype.forEach.call(document.querySelectorAll('.copyBtn'), function (b) {
+  b.onclick = function () {
+    var t = $(b.getAttribute('data-t')); t.focus(); t.select();
+    var ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+    b.nextElementSibling.textContent = ok ? '복사했어요. Apps Script 편집기에 붙여 넣으세요.' : '자동 복사가 막혔어요. 코드 칸을 누르고 Ctrl+A, Ctrl+C 해 주세요.';
+  };
+});
+function applyMode() {
+  var sheet = S.mode === 'sheet';
+  Array.prototype.forEach.call(document.querySelectorAll('input[name=mode]'), function (r) { r.checked = r.value === S.mode; });
+  Array.prototype.forEach.call(document.querySelectorAll('.sheetOnly'), function (x) { x.style.display = sheet ? '' : 'none'; });
+  Array.prototype.forEach.call(document.querySelectorAll('.directOnly'), function (x) { x.style.display = sheet ? 'none' : ''; });
+  $('modelCard').style.display = sheet ? 'none' : '';
+  $('refresh').textContent = sheet ? '🔄 동기화' : '새로고침';
+}
+Array.prototype.forEach.call(document.querySelectorAll('input[name=mode]'), function (r) {
+  r.onchange = function () { S.mode = r.value; LS.set('mode', S.mode); R = null; applyMode(); load(); };
+});
+$('saveSheet').onclick = function () {
+  var u = $('sheetUrl').value.trim();
+  if (u && !/^https:\/\/script\.google(usercontent)?\.com\/.+\/exec$/.test(u)) { setMsg('sheetMsg', '주소는 https://script.google.com/… 로 시작하고 /exec 로 끝나야 합니다.', 'err'); return; }
+  S.sheetUrl = u; LS.set('sheetUrl', u); setMsg('sheetMsg', u ? '저장했습니다.' : '주소를 지웠습니다.', 'ok'); if (u) load();
+};
+$('cDate').value = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+showSettings();
+$('sheetUrl').value = S.sheetUrl;
+applyMode();
+load();
+</script>
+</body>
+</html>
