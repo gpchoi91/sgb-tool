@@ -290,7 +290,7 @@ pre.ana{white-space:pre-wrap;font:12px/1.5 inherit;color:var(--muted);margin:6px
 <section class="card ref">
   <h2>4. 전체 프롬프트 틀 <span class="note editTag"></span></h2>
   <div class="areabar"><span class="note">영역</span><div class="tabs areatabs areaSel"></div></div>
-  <p class="note" style="margin-top:-6px">AI에게 보내는 전체 지시문입니다. <b>{금지어} {핵심지침} {초점역량} {예시} {활동안내} {영역} {약칭} {과목} {최소바이트} {최대바이트} {추가자료}</b> 자리에 각 칸의 내용이 들어갑니다. + 버튼으로 추가한 자료는 <b>{자료 이름}</b>을 여기에 직접 넣어야 AI에게 전달됩니다({추가자료}는 추가 자료 전체). 결과는 <b id="tagHelp"></b> 태그 안의 내용만 가져옵니다.</p>
+  <p class="note" style="margin-top:-6px">AI에게 보내는 전체 지시문입니다. <b>{금지어} {핵심지침} {초점역량} {<span class="exName">과세특</span> 예시} {활동안내} {영역} {약칭} {과목} {최소바이트} {최대바이트} {추가자료}</b> 자리에 각 칸의 내용이 들어갑니다. + 버튼으로 추가한 자료는 <b>{자료 이름}</b>을 여기에 직접 넣어야 AI에게 전달됩니다({추가자료}는 추가 자료 전체). 결과는 <b id="tagHelp"></b> 태그 안의 내용만 가져옵니다.</p>
   <p class="note hidden" id="tplAllNote" style="padding:6px 10px;border-radius:8px;background:var(--soft);color:var(--ink)">지금 2번 작성 설정 ③에서 <b>1번 종합 작성</b>이 선택되어 있어, 이 틀은 고른 다른 영역의 틀과 하나로 엮여서 쓰입니다(출력 형식 부분만 공통 형식으로 바뀜).</p>
   <details><summary>펼쳐서 보기·수정</summary>
     <textarea id="tplText" style="margin-top:8px"></textarea>
@@ -373,7 +373,7 @@ pre.ana{white-space:pre-wrap;font:12px/1.5 inherit;color:var(--muted);margin:6px
 : {초점역량}
 
 4. 과세특 예시 (참고용)
-: {예시}
+: {과세특 예시}
 
 5. 최종 보고서 작성 요청
 학생 보고서 내용을 바탕으로, 다음 지침과 주의사항에 따라 과세특을 작성해 주세요.
@@ -847,7 +847,7 @@ const K=(a,k)=>/_forbidden$/.test(k)?`sgb_common_${k}`:`sgb_${a}_${k}`; // 금�
 function factoryRef(a,k){
   if(k==="forbidden")return DEF("forbidden");
   if(a==="setuek")return DEF(k);
-  if(k==="template")return DEF("template-generic");
+  if(k==="template")return DEF("template-generic").replace("4. 예시 (참고용)",`4. ${AREAS[a].label} 예시 (참고용)`).split("{예시}").join(`{${AREAS[a].label} 예시}`);
   if(k==="examples")return "(원하는 문체의 예시를 여기에 붙여넣으세요. 예시가 있으면 결과 문체가 예시와 비슷해집니다.)";
   return DEF(k+"-"+a);}
 function defRef(a,k){return store.get(K(a,"userdef_"+k)) ?? factoryRef(a,k);}
@@ -908,7 +908,10 @@ function renderChips(){
   renderDup();
 }
 function loadArea(){const a=editArea;
-  REF_KEYS.forEach(k=>ref[k]=getRef(a,k));custom=getCustom(a);undoBuf=null;
+  REF_KEYS.forEach(k=>ref[k]=getRef(a,k));
+  // 예전 틀의 {예시}를 영역 이름이 붙은 {OO 예시}로 바꿔 둠(뜻은 같음)
+  if(ref.template.includes("{예시}")){ref.template=ref.template.split("{예시}").join(`{${AREAS[a].label} 예시}`);if(store.get(K(a,"ref_template"))!==null)store.set(K(a,"ref_template"),ref.template);}
+  document.querySelectorAll(".exName").forEach(e=>e.textContent=AREAS[a].label);custom=getCustom(a);undoBuf=null;
   SETTINGS.forEach(id=>$(id).value=getSetting(a,id));
   $("subjectBox").style.display=AREAS[a].subject?"":"none";
   $("editName").textContent=AREAS[a].label;
@@ -1120,7 +1123,7 @@ $("sampleXls").onclick=()=>{
 function buildSystem(c){
   const extra=c.custom.filter(x=>x.text.trim()).map(x=>`<${x.name}>\n${x.text.trim()}\n</${x.name}>`).join("\n\n");
   const named={};c.custom.forEach(x=>named[x.name]=x.text.trim()||"없음");
-  const map={"금지어":c.ref.forbidden,"핵심지침":c.ref.guide,"초점역량":c.ref.competency,"예시":c.ref.examples,"활동안내":(c.activity||"").trim()||"없음",
+  const map={[`${c.A.label} 예시`]:c.ref.examples,[`${c.A.short} 예시`]:c.ref.examples,"금지어":c.ref.forbidden,"핵심지침":c.ref.guide,"초점역량":c.ref.competency,"예시":c.ref.examples,"활동안내":(c.activity||"").trim()||"없음",
     "영역":c.A.name,"약칭":c.A.short,"과목":(c.subject||"").trim()||"해당 과목","최소바이트":c.minB,"최대바이트":c.maxB,"추가자료":extra||"없음"};
   return c.ref.template.replace(/\{([^{}\n]{1,40})\}/g,(m,k)=>k in map?map[k]:k in named?named[k]:m);}
 function genOpts(){const manual=$("genMode").value==="manual";
