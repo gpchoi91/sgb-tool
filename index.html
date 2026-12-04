@@ -1,0 +1,1310 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>생기부 초안 생성기</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';document.head.appendChild(s)"></script>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1d2330;--muted:#667085;--line:#d9dee7;--accent:#2f6fde;--warn:#c2410c;--ok:#15803d;--soft:#eef3fd}
+@media (prefers-color-scheme:dark){:root{--bg:#14171c;--card:#1d2128;--ink:#e6e9ef;--muted:#9aa3b2;--line:#323844;--accent:#6d9ef5;--warn:#fb923c;--ok:#4ade80;--soft:#22293a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 -apple-system,"Malgun Gothic","Apple SD Gothic Neo",sans-serif}
+main{max-width:1150px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:22px;margin:0 0 4px}
+.titlebar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+dialog#guide{max-width:760px;width:calc(100% - 32px);border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:0}
+dialog#guide::backdrop{background:rgba(0,0,0,.45)}
+#guide .gbody{max-height:78vh;overflow:auto;padding:4px 22px 16px}
+#guide .ghead{display:flex;justify-content:space-between;align-items:center;padding:14px 22px;border-bottom:1px solid var(--line)}
+#guide h3{font-size:16px;margin:18px 0 6px;color:var(--accent)}
+#guide ol,#guide ul{margin:4px 0;padding-left:22px}#guide li{margin:3px 0}
+#guide .tip{background:var(--soft);border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px}
+#guide table{border-collapse:collapse;width:100%;font-size:14px}#guide td{border-top:1px solid var(--line);padding:6px 4px;vertical-align:top}#guide td:first-child{white-space:nowrap;font-weight:600;padding-right:12px}
+@media (max-width:640px){#guide tr{display:block;border-top:1px solid var(--line);padding:6px 0}#guide td{display:block;border:0;padding:2px 0}#guide .gbody{padding:4px 16px 14px}#guide .ghead{padding:12px 16px}}
+.sub{color:var(--muted);margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:14px}
+.card h2{font-size:16px;margin:0 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+label{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
+input,select,textarea{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink);font:inherit}
+textarea{min-height:90px;resize:vertical}
+button{padding:9px 16px;border:0;border-radius:7px;background:var(--accent);color:#fff;font:inherit;font-weight:600;cursor:pointer}
+button.sec{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+button.sm{padding:4px 10px;font-size:13px}
+button:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.note{font-size:13px;color:var(--muted)}
+.warn{color:var(--warn)}
+.st-ok{color:var(--ok)}
+.tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.tabs button{background:transparent;color:var(--ink);border:1px solid var(--line);font-weight:500}
+.tabs button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.hidden{display:none!important}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{border-top:1px solid var(--line);padding:8px;vertical-align:top;text-align:left}
+th{color:var(--muted);font-weight:600;font-size:13px}
+td.out textarea{min-height:170px;font-size:14px}
+.draft{white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;user-select:text;line-height:1.7}
+.bytes b{font-size:18px;display:block}
+.bytes.over b{color:var(--warn)}
+.tools .row{gap:4px;margin-top:6px}
+.count{font-size:12px;color:var(--muted)}
+.count.over{color:var(--warn);font-weight:600}
+.flags{font-size:12px;color:var(--warn)}
+.cols{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+.col{border:1px solid var(--line);border-radius:7px;padding:8px;background:var(--soft)}
+.col b{display:block;font-size:13px;margin-bottom:4px;word-break:break-all}
+.ref textarea{min-height:320px;font-size:13px;font-family:inherit}
+.tabs button.add{border-style:dashed;color:var(--accent)}
+.gridwrap{max-height:360px;overflow:auto;border:1px solid var(--line);border-radius:7px}
+table.dgrid{border-collapse:collapse;font-size:13px;width:max-content;min-width:100%}
+table.dgrid th,table.dgrid td{border:1px solid var(--line);padding:5px 8px;max-width:280px;vertical-align:top}
+table.dgrid td{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+table.dgrid thead th{position:sticky;top:0;background:var(--card);z-index:1}
+table.dgrid thead th select{width:auto;padding:2px 4px;font-size:12px;margin-top:3px;display:block}
+table.dgrid th.rn,table.dgrid td.rn{color:var(--muted);text-align:right;width:36px;background:var(--soft)}
+table.dgrid .r-id{background:var(--soft)}
+table.dgrid .r-skip{opacity:.4}
+.pm{display:grid;grid-template-columns:minmax(0,260px) minmax(0,520px);gap:12px}
+@media (max-width:640px){.pm{grid-template-columns:1fr}}
+.step{display:flex;gap:10px;align-items:flex-start;margin-bottom:14px}
+.step .num{font-size:18px;color:var(--accent);line-height:1.4}
+.checks{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:4px}
+.checks label{display:inline-flex;align-items:center;gap:6px;margin:0;color:var(--ink);font-size:15px;cursor:pointer;padding:4px 10px;border:1px solid var(--line);border-radius:7px;background:var(--bg)}
+.checks label.on{border-color:var(--accent);background:var(--soft)}
+.checks input{width:auto;margin:0;accent-color:var(--accent)}
+.areatabs button.on::before{content:"✎ "}
+.areabar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:-4px 0 10px;padding:8px 10px;border-radius:8px;background:var(--soft)}
+.areabar .tabs{margin:0}.areabar .tabs button{padding:5px 12px;font-size:14px;background:var(--card)}.areabar .tabs button.on{background:var(--accent)}
+.ordchips{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center}
+.ochip{display:inline-flex;align-items:center;gap:2px;border:1px solid var(--line);border-radius:999px;padding:3px 10px;background:var(--bg);font-size:13px}
+.ochip button{background:transparent;color:var(--accent);padding:0 4px 0 0;font-size:12px;font-weight:600}
+.oarrow{color:var(--muted);font-size:12px}
+table.dgrid.split td{white-space:normal;max-width:none;min-width:200px;vertical-align:top}
+table.dgrid.split td.sid{min-width:70px}
+table.dgrid.split textarea{min-height:120px;font-size:13px;width:100%}
+table.dgrid.split .excl{font-size:12px;color:var(--muted);white-space:pre-wrap}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:999px;padding:2px 4px 2px 10px;background:var(--bg)}
+.chip input{width:auto;margin:0;accent-color:var(--accent)}
+.chip button{background:transparent;color:var(--ink);padding:5px 10px 5px 4px;font-weight:500;border-radius:999px}
+.chip.sel{border-color:var(--accent);background:var(--soft)}
+.chip.edit{box-shadow:0 0 0 2px var(--accent)}
+.chip.edit button{font-weight:700;color:var(--accent)}
+.fakebtn{cursor:pointer;color:var(--accent);border:1px solid var(--accent);border-radius:7px;padding:4px 10px;display:inline-block;font-size:13px;font-weight:600}
+table.dgrid .r-only{background:#fff7e6}
+@media (prefers-color-scheme:dark){table.dgrid .r-only{background:#3a2f1a}}
+details summary{cursor:pointer;color:var(--muted);font-size:13px}
+pre.ana{white-space:pre-wrap;font:12px/1.5 inherit;color:var(--muted);margin:6px 0 0;background:var(--soft);padding:8px;border-radius:6px}
+@media (max-width:640px){table.res thead{display:none}table.res tr{display:block;border-top:1px solid var(--line);padding:8px 0}table.res td{display:block;border:0;padding:3px 0}table.res td.sid{font-weight:700}table.res td.bytes b{display:inline;margin-right:6px}}
+.progress{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin:4px 0 10px}
+.progress>div{height:100%;background:var(--accent);width:0;transition:width .3s}
+.ressum{font-size:13px;color:var(--muted)}
+</style>
+</head>
+<body>
+<main>
+<div class="titlebar"><h1>생기부 초안 생성기</h1><button class="sec" id="openGuide">📖 사용 방법</button></div>
+<p class="sub">학생 자료를 엑셀에서 붙여넣으면 본인 API 키와 선생님의 지침으로 과세특·창체·행특 초안을 만듭니다. 결과는 반드시 직접 검토하고 고쳐서 쓰세요.</p>
+
+<dialog id="guide">
+  <div class="ghead"><b style="font-size:17px">사용 방법</b><button class="sec sm" id="closeGuide">닫기</button></div>
+  <div class="gbody">
+  <p>학생 자료를 넣으면 AI가 생기부 초안을 써 주는 도구입니다. 위에서부터 <b>1번 → 5번</b> 순서로 채우고 <b>초안 생성</b>을 누르면 6번에 결과가 나옵니다. 처음이라면 3번·4번은 그대로 두셔도 됩니다.</p>
+
+  <h3>시작 전 준비</h3>
+  <ul>
+    <li><b>API 키</b>: AI 회사 사이트에서 발급받은 열쇠 문자열입니다. 쓴 만큼 요금이 나가니 결제 수단을 등록해 두세요.<br>
+      <span class="note">Claude: console.anthropic.com · GPT: platform.openai.com · Gemini: aistudio.google.com</span></li>
+    <li><b>열기</b>: 팀즈 채널 위쪽 탭을 누르면 <b>크롬이나 엣지</b>에서 열립니다. 이 주소를 즐겨찾기해 두고 바로 열어도 됩니다. 같은 주소를 여러 선생님이 써도 키·지침·결과는 <b>각자 브라우저에만</b> 저장되어 서로 보이지 않습니다.</li>
+  </ul>
+
+  <h3>따라 하기</h3>
+  <table>
+    <tr><td>1. API 설정</td><td>제공사를 고르고 키를 붙여넣은 뒤 <b>키 확인</b>. 모델 목록이 채워지면 하나 고릅니다. 내 컴퓨터라면 <b>이 컴퓨터에 저장</b>을 눌러 다음부터 다시 넣지 않아도 됩니다. 노력·토큰은 "기본값"을 권합니다.</td></tr>
+    <tr><td>2. 작성 설정</td><td>① 만들 영역을 체크합니다(여러 개 가능). ② 영역 탭을 눌러 바이트 범위와 활동 안내(이번 활동이 무엇이었는지 한두 줄)를 적습니다. 영역을 2개 이상 골랐다면 ③에서 내용이 겹치지 않게 하는 방식을 고릅니다.</td></tr>
+    <tr><td>3. 참고 자료</td><td>금지어, 작성 지침, 초점 역량, 예시입니다. 기본 내용이 들어 있어 그대로 써도 되고, 고치면 자동 저장됩니다. <b>AI로 작성·보완</b>으로 초안을 받을 수도 있습니다. 예시를 선생님 문체로 바꾸면 결과 문체가 가장 크게 달라집니다.</td></tr>
+    <tr><td>4. 프롬프트 틀</td><td>AI에게 보내는 전체 지시문입니다. 잘 모르면 건드리지 않아도 됩니다.</td></tr>
+    <tr><td>5. 학생 데이터</td><td>엑셀에서 <b>첫 줄 제목까지 포함해</b> 범위를 복사(Ctrl+C)하고 칸에 붙여넣기(Ctrl+V). 표가 나오면 각 열 제목 아래에서 쓰임새를 고릅니다. 이름·번호는 <b>학생 구분</b>(AI에 보내지 않음), 활동 기록은 <b>보냄</b>으로 둡니다.</td></tr>
+    <tr><td>6. 결과</td><td>초안 생성을 누르면 학생별 초안과 바이트가 나옵니다. 빨간 표시는 바이트 범위 밖, 금지어, 다른 영역과 겹침처럼 확인이 필요한 곳입니다. <b>수정</b>으로 고치거나 <b>다시 생성</b>하고, 끝나면 <b>엑셀로 내려받기</b>나 <b>표 복사</b>로 가져가세요.</td></tr>
+  </table>
+
+  <div class="tip">💡 처음에는 <b>학생 2~3명만</b> 붙여넣어 시험해 보고, 결과가 마음에 들 때까지 예시와 지침을 다듬은 다음 반 전체를 돌리세요.</div>
+
+  <h3>꼭 알아둘 점</h3>
+  <ul>
+    <li><b>생성 중에는 창을 닫지 마세요.</b> 다 만든 결과는 이 브라우저에 자동 보관되어 닫았다 열어도 남습니다.</li>
+    <li><b>공용 PC</b>에서는 키를 저장하지 말고, 다 쓴 뒤 <b>결과 비우기</b>를 눌러 학생 내용을 지우세요.</li>
+    <li>학생 구분 열은 AI에 보내지 않지만, 활동 기록 칸 안에 적힌 이름은 그대로 전송됩니다. 기록 안에는 이름을 쓰지 마세요.</li>
+    <li>AI 초안은 출발점일 뿐입니다. <b>자료에 없는 내용이 들어가지 않았는지, 기재 금지 내용이 없는지</b> 반드시 직접 확인하세요.</li>
+    <li>지침을 동료와 나누려면 3번의 <b>이 영역 지침 파일로 내보내기</b>로 파일을 만들어 주고, 받은 사람은 <b>지침 파일 불러오기</b>를 누르면 됩니다.</li>
+  </ul>
+
+  <h3>문제가 생기면</h3>
+  <table>
+    <tr><td>키 확인 실패</td><td>크롬·엣지에서 열었는지, 제공사가 키와 맞는지(Claude 키는 sk-ant-로 시작), 결제 수단이 등록됐는지 확인하세요. 화면에 나오는 안내를 따라 하면 대부분 해결됩니다.</td></tr>
+    <tr><td>엑셀 파일 첨부 안 됨</td><td>인터넷 연결이 필요합니다. 안 되면 엑셀에서 복사해 붙여넣기를 쓰세요.</td></tr>
+    <tr><td>바이트가 안 맞음</td><td>범위를 벗어나면 한 번 자동으로 다시 맞춥니다. 그래도 벗어나면 <b>다시 생성</b>을 누르거나 직접 고치세요.</td></tr>
+    <tr><td>오류: 사용량 초과</td><td>잠시 뒤 실패한 줄만 <b>다시 생성</b>하세요. 결제 한도를 확인해 보세요.</td></tr>
+  </table>
+  <p class="note" style="margin-top:14px">이 창은 오른쪽 위 <b>📖 사용 방법</b> 버튼으로 언제든 다시 열 수 있습니다.</p>
+  </div>
+</dialog>
+
+<!-- 1. API -->
+<section class="card">
+  <h2>1. API 설정</h2>
+  <div class="grid">
+    <div class="pm" style="grid-column:1/-1">
+    <div><label>제공사</label>
+      <select id="provider">
+        <option value="anthropic">Anthropic (Claude)</option>
+        <option value="openai">OpenAI (GPT)</option>
+        <option value="gemini">Google (Gemini)</option>
+      </select></div>
+    <div style="min-width:0"><label>모델</label><div class="row" style="flex-wrap:nowrap"><select id="model" style="flex:1;min-width:0"></select><button class="sec" id="loadModels" style="white-space:nowrap;padding:8px 10px">목록 새로고침</button></div><div class="note" id="modelInfo"></div></div>
+    </div>
+    <div style="grid-column:1/-1"><label>API 키</label><div class="row" style="flex-wrap:nowrap"><input id="apiKey" type="password" autocomplete="off" placeholder="키를 여기에만 붙여넣으세요"><button id="checkKey" style="white-space:nowrap">키 확인</button></div></div>
+  </div>
+  <div class="row" style="margin-top:8px">
+    <span id="keyState" class="note">키를 넣고 "키 확인"을 눌러주세요.</span>
+    <button class="sec sm" id="saveKey" disabled>이 컴퓨터에 저장</button>
+    <button class="sec sm hidden" id="delKey">저장된 키 삭제</button>
+  </div>
+  <div class="grid" style="margin-top:12px;grid-template-columns:repeat(auto-fit,minmax(200px,260px))">
+    <div><label>노력·토큰 설정</label><select id="genMode"><option value="auto">기본값 (모델에 맡김)</option><option value="manual">직접 선택</option></select></div>
+    <div class="manualBox"><label>노력 수준 (생각하는 정도)</label><select id="effort"><option value="low">낮음 (빠르고 저렴)</option><option value="medium">보통</option><option value="high">높음</option><option value="xhigh">매우 높음 (Claude만)</option></select></div>
+    <div class="manualBox"><label>학생 1명당 최대 토큰</label><input id="maxTok" type="number" min="1000" step="1000"></div>
+  </div>
+  <p class="note" id="genHelp" style="margin:6px 0 0"></p>
+  <div class="note" style="margin-top:6px">키는 이 페이지에서 제공사 서버로만 직접 전송되고, 저장하면 이 컴퓨터의 브라우저에만 남습니다. 다른 선생님에게는 보이지 않습니다.</div>
+</section>
+
+<!-- 2. 작성 설정 -->
+<section class="card">
+  <h2>2. 작성 설정</h2>
+  <div class="step"><span class="num">①</span><div style="flex:1"><label style="color:var(--ink);font-weight:600">만들 영역 고르기</label>
+    <div class="checks" id="areaChecks"></div>
+    <p class="note" style="margin:4px 0 0">여러 개를 체크하면 학생마다 영역별 초안이 각각 나옵니다.</p></div></div>
+  <div class="step"><span class="num">②</span><div style="flex:1;min-width:0"><label style="color:var(--ink);font-weight:600">영역별 설정 <span class="note" style="font-weight:400">(탭을 누르면 아래 설정, 3번 참고 자료, 4번 프롬프트가 그 영역 것으로 바뀝니다)</span></label>
+    <div class="tabs areatabs" id="areaTabs" style="margin-bottom:10px"></div>
+    <span id="editName" class="hidden"></span>
+  <div class="grid">
+    <div id="subjectBox"><label>과목명</label><input id="subject" placeholder="예: 통합과학2"></div>
+    <div><label>최소 바이트</label><input id="minB" type="number" min="0" step="50"></div>
+    <div><label>최대 바이트</label><input id="maxB" type="number" min="100" step="50"></div>
+    <div><label>범위를 벗어나면</label><select id="fixLen"><option value="1">한 번 자동으로 다시 맞춤</option><option value="0">그대로 두고 표시만</option></select></div>
+  </div>
+  <p class="note" style="margin:6px 0 0">영역마다 바이트, 참고 자료, 프롬프트 틀이 따로 저장됩니다. 바이트는 NEIS 방식(한글 3, 영어·숫자·특수문자·띄어쓰기 1, 줄바꿈 2)으로 셉니다.</p>
+  <div style="margin-top:12px"><label>활동 안내 (이번 활동이 무엇이었는지)</label>
+    <textarea id="activity" style="min-height:70px" placeholder="예: 1학기 학급 자치회 활동과 학급 캠페인"></textarea></div>
+  </div></div>
+  <div class="step hidden" id="dupStep"><span class="num">③</span><div style="flex:1;min-width:0"><label style="color:var(--ink);font-weight:600">여러 영역 내용 겹치지 않게 하기</label>
+    <select id="dupMode" style="max-width:460px">
+      <option value="seq">1번 방식: 순서대로 쓰고, 앞 영역 초안을 다음 영역에 넘김</option>
+      <option value="split">2번 방식: 자료를 먼저 영역별로 나누고, 확인한 뒤 작성</option>
+      <option value="none">사용 안 함 (영역마다 따로 작성)</option>
+    </select>
+    <div id="dupOrderBox" style="margin-top:8px"><span class="note">작성 순서 (◀ 누르면 앞으로): </span><span class="ordchips" id="dupOrder"></span></div>
+    <p class="note" id="dupHelp" style="margin:6px 0 0"></p>
+    <p class="note" style="margin:4px 0 0">어느 방식이든 결과의 점검 칸에, 같은 학생의 다른 영역 초안과 비슷한 문장이 있으면 "OO과 겹침"으로 표시합니다(API 비용 없음).</p></div></div>
+</section>
+
+<!-- 3. 참고 자료 -->
+<section class="card ref">
+  <h2>3. 참고 자료 <span class="note editTag"></span></h2>
+  <div class="areabar"><span class="note">영역</span><div class="tabs areatabs areaSel"></div></div>
+  <p class="note" style="margin-top:-6px">스프레드시트의 '인공지능 학습 자료'와 '예시' 시트에 해당합니다. 고친 내용은 이 컴퓨터에 자동 저장됩니다. + 버튼으로 자료를 더 넣을 수 있고, 추가한 자료는 4번 프롬프트 틀에 {자료 이름}을 직접 넣어야 AI에게 전달됩니다.</p>
+  <div class="tabs" id="refTabs"></div>
+  <textarea id="refText"></textarea>
+  <p class="note" id="refHelp"></p>
+  <div class="row">
+    <button class="sm" id="aiRef">AI로 작성·보완</button>
+    <button class="sec sm hidden" id="undoRef">AI 작성 전으로 되돌리기</button>
+    <button class="sec sm" id="saveDefRef">기본값으로 저장</button>
+    <button class="sec sm" id="resetRef">기본값으로 되돌리기</button>
+    <button class="sm hidden" id="addToTpl">프롬프트에 자리 넣기</button>
+    <button class="sec sm hidden" id="renameRef">이름 바꾸기</button>
+    <button class="sec sm hidden" id="delRef">이 자료 삭제</button>
+  </div>
+  <div class="row" style="margin-top:8px">
+    <button class="sec sm" id="exportSet">이 영역 지침 파일로 내보내기</button>
+    <label style="margin:0"><span class="fakebtn">지침 파일 불러오기</span><input type="file" id="importSet" accept=".json" class="hidden"></label>
+    <button class="sec sm" id="factoryRef" title="선생님이 저장한 기본값을 지우고 처음 상태로">처음 상태로</button>
+    <span class="note st-ok" id="refStatus"></span>
+  </div>
+</section>
+
+<!-- 4. 전체 프롬프트 틀 -->
+<section class="card ref">
+  <h2>4. 전체 프롬프트 틀 <span class="note editTag"></span></h2>
+  <div class="areabar"><span class="note">영역</span><div class="tabs areatabs areaSel"></div></div>
+  <p class="note" style="margin-top:-6px">AI에게 보내는 전체 지시문입니다. <b>{금지어} {핵심지침} {초점역량} {예시} {활동안내} {영역} {약칭} {과목} {최소바이트} {최대바이트} {추가자료}</b> 자리에 각 칸의 내용이 들어갑니다. + 버튼으로 추가한 자료는 <b>{자료 이름}</b>을 여기에 직접 넣어야 AI에게 전달됩니다({추가자료}는 추가 자료 전체). 결과는 <b id="tagHelp"></b> 태그 안의 내용만 가져옵니다.</p>
+  <details><summary>펼쳐서 보기·수정</summary>
+    <textarea id="tplText" style="margin-top:8px"></textarea>
+    <div class="row" style="margin-top:6px">
+      <button class="sec sm" id="saveDefTpl">기본값으로 저장</button>
+      <button class="sec sm" id="resetTpl">기본값으로 되돌리기</button>
+      <button class="sec sm" id="factoryTpl">처음 상태로</button>
+      <span class="note st-ok" id="tplStatus"></span>
+    </div>
+  </details>
+</section>
+
+<!-- 5. 학생 데이터 -->
+<section class="card">
+  <h2>5. 학생 데이터</h2>
+  <div class="tabs"><button id="tabPaste" class="on">엑셀에서 복사해 붙여넣기</button><button id="tabFile">엑셀 파일 첨부</button></div>
+  <div id="pasteBox">
+    <p class="note" style="margin-top:0">엑셀에서 <b>첫 줄 제목(번호, 이름, 자료 등)까지 포함해</b> 범위를 선택하고 Ctrl+C, 아래 칸에 Ctrl+V 하면 표로 바로 보여줍니다.</p>
+    <textarea id="pasteText" style="min-height:120px" placeholder="여기에 붙여넣기 (Ctrl+V)"></textarea>
+  </div>
+  <div id="fileBox" class="hidden">
+    <div class="row">
+      <input type="file" id="xlsFile" accept=".xlsx,.xls,.csv" style="width:auto;max-width:100%">
+      <button class="sec sm" id="sampleXls">입력 양식 내려받기</button>
+    </div>
+  </div>
+  <div id="colBox" class="hidden" style="margin-top:4px">
+    <div class="row" style="justify-content:space-between;margin-bottom:6px">
+      <span class="note"><b id="rowCount"></b> 제목 아래에서 열마다 쓰임새를 정해주세요. <b>학생 구분</b> 열(이름·번호)은 AI에 보내지 않습니다. 영역을 여러 개 골랐다면 열마다 <b>어느 영역에 쓸지</b>도 고를 수 있습니다. '없음'과 빈 칸은 빼고 보냅니다.</span>
+      <button class="sec sm" id="repaste">다시 붙여넣기</button>
+    </div>
+    <div class="gridwrap"><table class="dgrid" id="dataGrid"></table></div>
+    <details style="margin-top:8px"><summary>첫 학생에게 보낼 내용 미리보기</summary><pre class="ana" id="preview"></pre></details>
+  </div>
+  <div class="row" style="margin-top:14px">
+    <button id="run">초안 생성</button>
+    <button class="sec hidden" id="stop">중지</button>
+    <span class="note" id="status"></span>
+  </div>
+  <div id="splitBox" class="hidden" style="margin-top:14px">
+    <h3 style="margin:0 0 4px;font-size:15px">자료 나누기 결과 <span class="note" style="font-weight:400">(2번 방식)</span></h3>
+    <p class="note" style="margin:0 0 6px">AI가 학생마다 '모든 영역에 보냄' 열의 자료를 영역별로 나눴습니다. 칸을 눌러 직접 고칠 수 있고, 빈 칸이면 그 영역은 'OO에만 보냄' 열 자료만으로 씁니다. 확인한 뒤 아래 버튼을 누르세요.</p>
+    <div class="gridwrap"><table class="dgrid split" id="splitGrid"></table></div>
+    <div class="row" style="margin-top:8px"><button id="runSplit">이 배분으로 초안 생성</button><button class="sec sm" id="cancelSplit">나누기 취소</button><span class="note" id="splitStatus"></span></div>
+  </div>
+</section>
+
+<!-- 6. 결과 -->
+<section class="card">
+  <h2>6. 결과</h2>
+  <p class="note" style="margin-top:-6px">초안 글자를 마우스로 드래그해 바로 복사할 수 있습니다. 바이트는 자동으로 계산되고, 고치면 바로 다시 계산됩니다. 결과는 이 컴퓨터 브라우저에 자동 보관되어 창을 닫았다 열어도 남고, "결과 비우기"를 누르면 지워집니다. 공용 PC라면 다 쓴 뒤 꼭 비워주세요.</p>
+  <div class="tabs" id="resTabs"></div>
+  <div class="progress hidden" id="prog"><div></div></div>
+  <div class="row" style="justify-content:space-between;margin-bottom:6px"><span><span class="ressum" id="resSum"></span> <span class="note" id="resSaved"></span></span>
+    <label style="margin:0;display:flex;gap:6px;align-items:center;color:var(--ink)"><input type="checkbox" id="onlyFlag" style="width:auto"> 확인이 필요한 초안만 보기</label></div>
+  <div class="row" style="margin-bottom:8px">
+    <button id="copyTable">이 영역 표 복사 (학생·초안·바이트)</button>
+    <button class="sec hidden" id="copyAllAreas">모든 영역 한 표로 복사</button>
+    <button class="sec" id="copyAll">초안만 복사</button>
+    <button class="sec" id="download">엑셀로 내려받기</button>
+    <button class="sec" id="clear">결과 비우기</button>
+    <span class="note st-ok" id="resStatus"></span>
+  </div>
+  <table class="res"><thead><tr><th style="width:100px">학생</th><th><span id="resName">초안</span></th><th style="width:90px">바이트</th><th style="width:170px">점검</th></tr></thead><tbody id="results"></tbody></table>
+  <p class="note" id="empty">아직 결과가 없습니다.</p>
+</section>
+<p class="note">자료에 없는 사실이 들어가지 않았는지, 금지어와 기재 금지 내용이 없는지 교사가 최종 확인해야 합니다.</p>
+</main>
+
+<!-- ================= 기본 지침 ================= -->
+<script type="text/plain" id="def-template">당신은 학생들의 자유 탐구 활동과 그 결과를 바탕으로 '과목별 세부능력 및 특기사항(이하 과세특)'을 작성하는 경험이 풍부한 교사입니다. 학생이 제출한 탐구 보고서 내용을 관찰한 교사의 관점에서, 다음 지침에 따라 {과목} 과세특을 작성하세요.
+
+1. 과세특 작성 금지어 및 표현 지침
+: {금지어}
+
+2. 학생 보고서 분석 및 과세특 작성 핵심 지침
+: {핵심지침}
+
+3. 과세특 작성 시 초점 역량
+: {초점역량}
+
+4. 과세특 예시 (참고용)
+: {예시}
+
+5. 최종 보고서 작성 요청
+학생 보고서 내용을 바탕으로, 다음 지침과 주의사항에 따라 과세특을 작성해 주세요.
+
+<보고서_작성_지침>
+1. 각 학생에 대해 공백 포함 {최소바이트}~{최대바이트} Bytes 사이로 과세특을 작성합니다. (만약 활동에 성실하게 대답하지 않은 학생의 보고서는 <과세특> 안을 비워 0bytes로 작성)
+(글자 수 Byte 계산 규칙: 영어, 숫자, 특수문자, 띄어쓰기는 1Byte / 엔터키(줄바꿈)는 2Bytes / 한글은 3Bytes)
+2. 교사의 관점에서 작성하되, 친절하고 명확하며 간결한 어조를 사용합니다.
+3. 학생의 탐구를 제3자의 관점에서 관찰한 것처럼 설명합니다.
+4. 공식적이고 정중한 한국어 끝맺음(음슴체)을 사용합니다.
+(예: ~했습니다 → ~했음, ~알게 됐다 → ~알았음, ~했음 → ~함)
+5. 학생 정보에서 '없음'으로 표시된 필드는 무시합니다.
+6. '과세특 예시(참고용)'을 참고하여 예시와 최대한 비슷한 작성 스타일을 따라서 작성합니다.
+7. '탁월한', '뛰어난', '놀라운' 등 과도하게 과시하는 또는 칭찬하는 표현은 사용하지 않습니다.
+8. 학생 보고서에 없는 사실은 지어내지 않습니다.
+</보고서_작성_지침>
+
+<보고서_작성_주의사항>
+1. 도서명을 적을 때는 반드시 작은따옴표('') 안에 도서명(저자명)을 입력합니다.
+(예시 : '울림과 떨림(김상욱)')
+2. 보고서 시작 시 '학생은'과 같은 문구로 시작하지 말고, 자연스럽게 내용을 시작합니다.
+3. 고등학생을 위한 것이라고 직접적으로 암시하는 내용은 포함하지 않습니다.
+4. 모든 내용은 한국어로 작성하며, 외래어 사용 시 금지어 목록 및 대체어 지침을 따릅니다.
+5. 보고서 작성 전, 반드시 <정보 분석> 태그 안에 학생 보고서의 정보를 다음 항목에 따라 분석하고 주요 포인트를 정리한 후, <과세특> 태그 안에 최종 보고서를 작성하세요.
+</보고서_작성_주의사항>
+
+<정보_분석_항목>
+1. 탐구_주제: 주제의 핵심 내용과 중요성을 1~2개 포인트로 요약합니다.
+2. 연구_방법: 학생이 사용한 주요 연구 방법을 1~2개 포인트로 열거합니다.
+3. 주요_발견: 학생의 탐구에서 도출된 중요한 결과나 발견을 1~2개 포인트로 나열합니다.
+4. 독특한_측면: 학생의 접근 방식이나 결과에서 특별히 주목할 만한 점을 1~2개 포인트로 기술합니다.
+5. 금지어_및_대체어_확인: 학생 보고서 내용 중 금지어 목록에 해당하는 단어가 있는지 확인하고, 있다면 적절한 대체어로 변경할 준비를 합니다. (실제 변경은 최종 보고서 작성 시 적용)
+</정보_분석_항목>
+
+<활동_안내>
+{활동안내}
+</활동_안내>
+
+최종 보고서 출력 형식:
+<정보 분석>
+1. 탐구_주제:
+   - (분석 내용)
+2. 연구_방법:
+   - (분석 내용)
+3. 주요_발견:
+   - (분석 내용)
+4. 독특한_측면:
+   - (분석 내용)
+5. 금지어_및_대체어_확인:
+   - (확인 내용 또는 해당 없음 명시)
+</정보 분석>
+
+<과세특>
+(여기에 최종 과세특 보고서를 작성하시오.)
+</과세특>
+보고서 형식을 구분할 때는 기호 <,>를 반드시 사용하세요(ex : <정보 분석>, <과세특>). '#'은 절대로 사용하지 마세요.</script>
+
+<script type="text/plain" id="def-template-generic">당신은 학교생활기록부의 '{영역}'을(를) 작성하는 경험이 풍부한 교사입니다. 교사가 관찰하고 기록한 학생 자료를 바탕으로, 다음 지침에 따라 {영역} 초안을 작성하세요.
+
+1. 작성 금지어 및 표현 지침
+: {금지어}
+
+2. 학생 자료 분석 및 작성 핵심 지침
+: {핵심지침}
+
+3. 작성 시 초점 역량
+: {초점역량}
+
+4. 예시 (참고용)
+: {예시}
+
+5. 추가 참고 자료
+: {추가자료}
+
+6. 최종 작성 요청
+<작성_지침>
+1. 공백 포함 {최소바이트}~{최대바이트} Bytes 사이로 작성합니다. (자료가 거의 없거나 성의 없는 경우 <{약칭}> 안을 비워 0bytes로 작성)
+(글자 수 Byte 계산 규칙: 영어, 숫자, 특수문자, 띄어쓰기는 1Byte / 엔터키(줄바꿈)는 2Bytes / 한글은 3Bytes)
+2. 교사가 관찰한 제3자의 관점에서 객관적으로 서술합니다.
+3. 공식적이고 정중한 한국어 끝맺음(음슴체)을 사용합니다. (예: ~했습니다 → ~했음, ~함, ~보임)
+4. 학생 자료에 없는 사실은 지어내지 않습니다.
+5. '학생은'이나 학생 이름으로 시작하지 않고 자연스럽게 내용을 시작합니다.
+6. '탁월한', '뛰어난', '놀라운' 등 과도하게 칭찬하는 표현은 사용하지 않습니다.
+7. 학생 정보에서 '없음'으로 표시된 필드는 무시합니다.
+8. 예시가 있으면 예시와 최대한 비슷한 작성 스타일을 따릅니다.
+9. 문단을 나누지 않고 한 문단으로 작성합니다.
+</작성_지침>
+
+<활동_안내>
+{활동안내}
+</활동_안내>
+
+최종 출력 형식:
+<정보 분석>
+1. 핵심_활동:
+   - (분석 내용)
+2. 드러난_역량:
+   - (분석 내용)
+3. 성장과_변화:
+   - (분석 내용)
+4. 금지어_및_대체어_확인:
+   - (확인 내용 또는 해당 없음 명시)
+</정보 분석>
+
+<{약칭}>
+(여기에 최종 {영역} 본문을 작성하시오.)
+</{약칭}>
+형식을 구분할 때는 기호 <,>를 사용하고, '#'은 절대로 사용하지 마세요.</script>
+
+<script type="text/plain" id="def-guide-jayul">자율·자치활동 작성 지침
+- 학급·학교 행사, 학생자치회, 학급 내 역할, 캠페인, 주제 탐구 활동 등에서 학생이 맡은 역할과 실제로 한 일을 구체적으로 씁니다.
+- 활동명만 나열하지 않고, 활동 과정에서 학생이 어떤 문제를 발견하고 어떻게 해결했는지, 공동체 안에서 어떤 태도를 보였는지를 중심으로 씁니다.
+- 참여 전후의 변화와 공동체에 끼친 영향을 드러냅니다.
+- 교사가 직접 관찰한 사실과 학생 자료에 근거해 씁니다.</script>
+<script type="text/plain" id="def-competency-jayul">자율·자치활동에서 드러내야 할 역량
+1. 공동체 역량: 학급·학교 공동체의 문제에 관심을 갖고 해결에 참여함.
+2. 자기주도성: 맡은 역할을 스스로 계획하고 책임 있게 수행함.
+3. 협력적 소통: 의견을 나누고 조율하며 공동의 결과를 만들어 감.
+4. 민주시민성: 규칙을 지키고 다양한 의견을 존중하며 합리적으로 의사결정에 참여함.</script>
+
+<script type="text/plain" id="def-guide-dongari">동아리활동 작성 지침
+- 동아리에서 수행한 활동 내용, 맡은 역할, 탐구·제작·협업 과정을 구체적으로 씁니다.
+- 활동 과정에서 드러난 관심 분야의 지식, 탐구 방법, 문제 해결 과정을 중심으로 씁니다.
+- 동아리명은 학생 자료에 있을 때만 씁니다.
+- 결과보다 과정과 그 과정에서 성장한 점을 드러냅니다.</script>
+<script type="text/plain" id="def-competency-dongari">동아리활동에서 드러내야 할 역량
+1. 탐구 역량: 관심 주제를 정하고 자료를 찾고 분석하여 결론을 이끌어 냄.
+2. 협력적 소통: 동아리원과 역할을 나누고 의견을 조율함.
+3. 문제 해결 능력: 활동 중 생긴 어려움을 스스로 해결하려 노력함.
+4. 지속성과 성장: 꾸준히 참여하며 관심 분야를 깊게 탐색함.</script>
+
+<script type="text/plain" id="def-guide-jinro">진로활동 작성 지침
+- 진로 탐색 활동의 내용과, 학생이 관심 분야를 탐색한 구체적 과정(자료 조사, 체험, 상담, 발표 등)을 씁니다.
+- 단순한 관심 표현보다 어떤 자료를 찾아보고 무엇을 확인했으며 어떤 준비를 했는지를 중심으로 씁니다.
+- 활동을 통해 진로 인식이 어떻게 구체화되거나 변화했는지를 드러냅니다.
+- 희망 진로나 학과는 학생 자료에 있는 내용만 씁니다.</script>
+<script type="text/plain" id="def-competency-jinro">진로활동에서 드러내야 할 역량
+1. 자기 이해: 자신의 흥미, 적성, 가치관을 탐색하고 이해함.
+2. 진로 탐색 능력: 관심 분야의 정보를 찾고 비교·분석함.
+3. 진로 설계와 준비: 탐색 결과를 바탕으로 구체적인 계획과 노력을 보임.
+4. 성찰과 성장: 활동을 되돌아보며 진로 인식을 넓히고 다듬음.</script>
+
+<script type="text/plain" id="def-guide-haengteuk">행동특성 및 종합의견 작성 지침
+- 학교생활 전반에서 교사가 관찰한 학생의 행동 특성을 구체적 사례와 함께 종합적으로 씁니다.
+- 인성(배려, 나눔, 협력, 타인 존중, 갈등 관리, 관계 지향성, 규칙 준수), 자기주도성, 성실성, 책임감, 리더십 등이 드러난 장면을 중심으로 씁니다.
+- 학생을 종합적으로 이해할 수 있도록 여러 측면을 고르게 담되, 근거 없는 칭찬 나열은 피합니다.
+- 보완할 점이 있다면 변화 가능성과 노력의 모습과 함께 긍정적으로 씁니다.
+- 교과 성적이나 특정 활동 기록을 그대로 반복하지 않습니다.</script>
+<script type="text/plain" id="def-competency-haengteuk">행동특성 및 종합의견에서 드러내야 할 역량
+1. 인성과 공동체 역량: 배려, 나눔, 협력, 타인 존중, 갈등 관리, 규칙 준수.
+2. 자기관리 역량: 성실성, 책임감, 꾸준함, 자기조절.
+3. 자기주도성: 스스로 목표를 세우고 실천하며 되돌아보는 태도.
+4. 리더십과 협력적 소통: 구성원을 이끌거나 돕고 의견을 조율하는 모습.
+5. 성장 가능성: 학기 초와 비교한 긍정적 변화.</script>
+
+<script type="text/plain" id="def-activity">학생들이 고등학교 통합과학2와 관련된 도서를 선택하여 독서활동을 하고, 독서 내용을 바탕으로 질문에 대답하는 활동.</script>
+
+<script type="text/plain" id="def-forbidden">다음은 생기부 작성 시 사용이 금지된 단어와 그 대체어 목록입니다. 반드시 준수하여 작성하세요.
+
+<금지어_목록>
+삼성 주니어 SW 아카데미: 소프트웨어 아카데미
+노원 청소년 과학 축제: 학급 특색 자율활동
+java: 프로그래밍 언어
+B2B: 기업 간 거래
+IoT: 사물 인터넷
+Bottom-up식: 상향식
+가이드라인: 지침
+글로벌 경쟁력: 국제 경쟁력
+노하우: 비법, 방법
+네트워크: 관계망, 교류
+헬스케어: 건강 관리
+태스크포스: 전담 팀
+Chat GPT: 생성형 인공지능
+아두이노: 단일 보드 마이크로컨트롤러
+AI: 인공지능
+Big Data: 빅 데이터, 다량의 정보
+ESG 경영: 지속가능경영
+IPCC: 국제 연합 기구
+OTT, 넷플릭스: 인터넷 방송 서비스
+대회: [사용 불가 표현] (구체적인 대회명 언급 불가)
+대학어디가, 워크넷, 커리어넷: 진로 정보 사이트
+유튜브: 동영상 공유 플랫폼
+구글, 네이버, 다음: 포털사이트
+카카오톡, 인스타그램: 소셜 네트워킹 서비스
+네이버 밴드, 온라인 클래스, 구글 클래스룸: 교육 플랫폼
+패들렛, 띵커벨: 온라인 협업 플랫폼
+미리캔버스, 캔바: 온라인 디자인 도구
+유튜버: 개인 미디어 제작자
+크롬북: 휴대용 컴퓨터
+줌: 화상 회의
+</금지어_목록>
+
+<추가_표현_지침>
+구체적인 지역명 언급은 지양합니다.
+장소, 주관기관명, 구체적인 대학명, 상호명은 사용하지 않습니다.
+자격증 명칭 및 취득 사실은 입력하지 않습니다.
+각종 공인어학시험(TOEIC, TOEFL, TEPS 등) 성적 및 참가 사실, 교외 경시대회 수상 실적, 영재교육원 수료 여부 등 외부 활동은 입력하지 않습니다.
+부모(친인척 포함)의 사회·경제적 지위 암시 등 부모 관련 정보는 입력하지 않습니다.
+수식의 거듭제곱은 지수 기호 ^를 사용하여 나타내고, 아래 첨자는 언더바 기호 _를 사용하여 나타낸다.
+수식 사이의 곱하기 기호(*)는 가능하면 생략하여 나타낸다.
+생기부 사용 금지 특수문자 (큰따옴표(", "), 대괄호([, ]), 홑화살괄호(<, >), 홑낫표(｢ , ｣), 도(°), 섭씨(°C), 물결표(~), 가운뎃점(·))는 사용하지 않습니다.
+기타 사용 불가 표현이 필요하다고 판단될 경우, 해당 표현을 언급하고 적절한 대안으로 변경하여 사용합니다.
+</추가_표현_지침></script>
+
+<script type="text/plain" id="def-guide"><2022개정_교육과정_학생_보고서_분석_및_과세특_작성_핵심_지침_전교과용>
+2.1. 학생 보고서 분석 핵심
+2.1.1. 학습 동기 및 문제 인식의 명료화
+학생이 왜 이 주제에 관심을 가지게 되었는지, 어떤 경험·수업·삶의 맥락 속에서 문제를 인식했는지, 그리고 그 문제를 해결하거나 이해하기 위해 어떤 질문을 스스로 만들었는지를 분석합니다. 2022 개정 교육과정은 학습자의 삶과 연결된 주도적 학습과 깊이 있는 학습을 강조하므로, 보고서에 학생의 질문 생성과 탐구의 출발점이 드러나는지가 중요합니다.
+2.1.2. 교과 학습 내용과의 연계성 심층 분석
+보고서 내용이 단순 정보 검색이나 자료 요약에 머무르지 않고, 수업에서 다룬 핵심 개념·원리·주제를 바탕으로 이해를 확장하거나 다른 맥락에 적용하고 있는지 확인합니다. 2022 개정 교육과정은 각 교과의 핵심 내용을 삶과 연결하여 적용하는 깊이 있는 학습을 중시하므로, 학생이 배운 내용을 실제 맥락 속에서 재구성했는지 살펴보는 것이 중요합니다.
+2.1.3. 학습 과정에서의 ‘과정·기능’ 구현 여부 분석
+학생의 활동이 단순 결과 제시에 그치지 않고, 문제 인식 → 계획 수립 → 자료 수집 및 분석 → 해석 및 결론 도출 → 성찰 및 확장의 흐름을 갖추고 있는지 봅니다. 2022 개정 교육과정은 지식 습득만이 아니라 과정·기능 중심의 학습과 평가를 강조하므로, 학생이 어떤 방식으로 사고하고 탐구를 조정했는지가 중요합니다.
+2.1.4. 디지털 도구 및 자료 활용의 적절성 분석
+탐구·조사·표현 과정에서 학생이 디지털 자료, 시각화 도구, 협업 플랫폼, 데이터 정리 도구, 온라인 자료 등을 적절히 활용했는지 확인합니다. 2022 개정 교육과정은 모든 교과에서 디지털 기초소양을 강조하므로, 학생의 디지털 활용이 단순 검색 수준을 넘어 학습의 질을 높였는지 분석합니다.
+2.1.5. 가치·태도 및 사회적 의미까지 드러나는지 분석
+학생의 보고서가 단지 사실이나 개념을 정리하는 데 그치지 않고, 윤리성, 책임감, 협업, 시민성, 지속가능성, 공동체적 관점 등과 연결되는지를 살펴봅니다. 2022 개정 교육과정은 전 교과에서 민주시민교육, 생태전환교육, 공동체적 삶을 강조하므로, 학습 결과가 사회적 의미로 확장되는지 확인하는 것이 필요합니다.
+
+2.2. 과세특 작성 방향
+2.2.1. 성취기준과 핵심 학습 요소를 바탕으로 서술
+학생의 활동이 해당 교과의 성취기준과 어떤 관련이 있는지 드러내되, 단순히 성취기준을 나열하는 방식보다 핵심 개념·원리·주제·기능을 어떻게 이해하고 적용했는지 중심으로 서술합니다. 2022 개정 교육과정은 학습량 적정화와 함께 핵심 내용 중심의 깊이 있는 학습을 강조하므로, “무엇을 했는가”보다 “어떻게 이해하고 활용했는가”를 드러내는 것이 중요합니다.
+2.2.2. ‘지식·이해–과정·기능–가치·태도’를 균형 있게 기록
+과세특에는 학생이 이해한 내용뿐 아니라, 탐구·분석·표현·토론·문제해결 과정, 그리고 학습에 임하는 태도와 가치 인식이 함께 담겨야 합니다. 2022 개정 교육과정은 결과 중심이 아니라 과정 중심 평가와 균형 있는 성장을 강조하므로, 결과만 적는 방식보다 학습의 전반을 드러내는 서술이 더 적절합니다.
+2.2.3. 2022 개정 교육과정의 핵심 가치와 역량을 연결하여 서술
+학생의 활동을 자기주도성, 창의와 혁신, 포용성과 시민성의 관점에서 해석하고, 이를 다시 자기관리 역량, 지식정보처리 역량, 창의적 사고 역량, 심미적 감성 역량, 협력적 소통 역량, 공동체 역량과 연결하여 기술합니다. 특히 2022 개정에서는 ‘의사소통’보다 협력적 소통이 강조되므로, 타인의 의견을 듣고 조정하며 공동의 결과를 만들어 가는 모습이 드러나도록 작성하는 것이 좋습니다.
+2.2.4. 학생의 질문 생성과 성찰 과정을 ‘학생 이야기’로 제시
+단순한 활동 결과 나열이 아니라, 학생이 어떤 질문에서 출발했고, 수행 과정에서 무엇을 수정·보완했으며, 어떤 깨달음을 얻었는지를 학생만의 서사로 드러냅니다. 2022 개정 교육과정은 학습의 결과뿐 아니라 학습 과정에 대한 성찰과 주도성을 중요하게 보므로, 학생의 사고 변화와 의미 형성 과정을 드러내는 서술이 필요합니다.
+2.2.5. 삶과 연계된 학습 경험이 드러나게 서술
+학생의 활동이 실생활 문제, 사회 현상, 진로 관심, 지역사회, 문화적 맥락, 환경 문제 등과 연결되어 있다면 이를 적극 반영합니다. 2022 개정 교육과정은 교과 학습을 학생의 삶과 분리된 지식이 아니라 삶의 맥락에서 의미를 갖는 학습 경험으로 보므로, 실제 적용성과 맥락성을 서술에 담는 것이 중요합니다.
+2.2.6. 교과 간 연계와 통합적 사고를 드러내기
+학생이 하나의 주제를 이해하기 위해 여러 교과의 관점이나 자료를 연결했다면 이를 구체적으로 기록합니다. 2022 개정 교육과정은 교과 간 연계와 통합, 다양한 관점의 연결을 통해 학습의 깊이를 높이는 방향을 제시하므로, 이런 시도는 학생의 사고 확장과 주도성을 보여주는 중요한 근거가 됩니다.
+2.2.7. 언어·수리·디지털 기초소양의 활용을 반영
+학생이 글쓰기, 발표, 토론, 자료 해석, 표·그래프 읽기, 수치 비교, 디지털 도구 활용 등을 통해 학습을 수행했다면 이를 구체적으로 적습니다. 2022 개정 교육과정은 언어, 수리, 디지털 소양을 모든 교과에서 강조하므로, 이를 실제 학습 수행과 연결해 기록하면 학생의 역량이 더 분명하게 드러납니다.
+2.2.8. 과정 중심의 성장과 변화를 부각
+학생의 초기 모습과 현재의 모습을 비교하여, 질문 수준의 변화, 참여 태도의 변화, 분석의 깊이, 표현력, 협업 태도, 자기조절 능력 등이 어떻게 성장했는지 드러냅니다. 2022 개정 교육과정은 학생의 학습 결과보다 성장 과정과 발달을 중시하므로, 변화의 맥락을 구체적으로 적는 것이 중요합니다.
+2.2.9. 개별화되고 차별화된 기록
+학생마다 고유한 관심사, 접근 방식, 자료 해석, 어려움 극복 방식, 표현 방식이 드러나도록 기록합니다. 2022 개정 교육과정은 학습자의 삶과 성장을 지원하는 맞춤형 교육과정을 지향하므로, 다른 학생과 구별되는 학습 경험과 의미를 구체적으로 담는 것이 바람직합니다.
+2.2.10. 객관성 및 신뢰성 확보(근거 기반 서술)
+모든 서술은 학생의 실제 활동과 결과물(보고서, 발표, 토론, 수행평가, 포트폴리오, 관찰 기록 등)에 근거해야 합니다. “~함”, “~보여줌”, “~드러남”과 같은 명사형 종결어미를 활용하여 객관성을 유지하고, 막연한 칭찬보다 구체적인 행동과 변화에 기반한 기록을 작성합니다. 2022 개정 교육과정 역시 다양한 수행 과정과 자료를 바탕으로 한 과정 중심 평가를 강조합니다.
+2.2.11. 진로 연계성은 ‘관심’보다 ‘구체적 탐색과 준비’ 중심으로 서술
+학생의 희망 진로와 관련된 내용이 있다면, 단순한 관심 표현을 넘어서 어떤 자료를 찾아보았는지, 어떤 활동을 통해 확인했는지, 어떤 역량을 기르게 되었는지를 교과 학습과 연결해 씁니다. 2022 개정 교육과정은 진로 연계와 학습자 맞춤형 성장을 강조하므로, 실질적인 탐색 과정이 드러나게 하는 것이 중요합니다.
+2.2.12. 정확하고 간결한 문장으로 핵심 전달
+화려한 수식보다는 학생의 역량, 학습 과정, 성장의 의미가 명확히 드러나는 문장을 사용합니다. 제한된 글자 수 안에서 핵심 개념, 과정, 변화, 의미를 효과적으로 담아내는 것이 바람직하며, 이는 2022 개정 교육과정이 강조하는 핵심 중심 학습의 취지와도 맞닿아 있습니다.
+
+2.2.13. 문장 서술 예시(2022 개정 버전)
+예시 1
+“전자기 유도 현상을 일상 기술과 연결하여 탐구하는 과정에서, 무선충전 장치의 작동 원리를 스스로 문제로 설정하고 관련 자료를 비교·분석하여 에너지 전달 효율에 영향을 주는 조건을 정리함. 탐구 과정에서 시뮬레이션 자료와 그래프 해석을 활용하여 과학적 근거를 바탕으로 설명을 정교화하였으며, 물리 개념을 실제 기술 맥락에 적용하는 깊이 있는 학습과 지식정보처리 역량이 돋보임.”
+→ 핵심 포인트: 학습자 주도성, 디지털 소양, 실제 적용, 깊이 있는 학습.
+예시 2
+“‘파동의 간섭 원리가 소음 저감 기술에 어떻게 적용되는가’라는 질문에서 출발하여 노이즈 캔슬링의 원리를 탐구하고, 주파수 조건에 따른 소음 상쇄의 차이를 자료 기반으로 해석함. 탐구 결과를 발표하는 과정에서 팀원과 역할을 조정하고 서로의 해석을 검토하며 결론을 수정하는 모습을 보여 협력적 소통 역량과 공동체 역량이 드러남.”
+→ 핵심 포인트: 질문 생성, 과정·기능, 협력적 소통, 공동체 역량.
+예시 3
+“에너지 전환 장치의 효율을 조사하며 단순 원리 이해에 그치지 않고, 에너지 손실과 환경적 영향을 함께 고려하여 기술의 유용성과 한계를 균형 있게 설명함. 과학 지식을 사회적·환경적 맥락 속에서 해석하고 지속가능성의 관점으로 확장한 점에서 창의적 사고 역량과 시민성이 돋보임.”
+→ 핵심 포인트: 지속가능성, 시민성, 가치·태도 확장.
+
+2.3. 추가 유의사항
+2.3.1. 학교생활기록부 기재 요령 및 학년별 적용 시기 준수
+과세특 작성 시에는 항상 최신 학교생활기록부 기재 요령을 우선적으로 확인하고 반영합니다. 또한 2022 개정 교육과정은 고등학교에 2025학년도 1학년부터 순차 적용되므로, 학년별 적용 시기와 학교 운영 상황도 함께 고려할 필요가 있습니다.
+2.3.2. 표절·대필·AI 의존 여부보다 ‘학생의 실제 수행 흔적’ 확인
+보고서 문장의 완성도만으로 판단하지 말고, 초안, 수정 과정, 발표 내용, 질의응답, 관찰 기록 등 학생의 실제 수행 흔적을 함께 살핍니다. 2022 개정 교육과정이 강조하는 주도성은 겉으로 보이는 결과보다 학생이 실제로 의미를 구성하고 조정한 흔적에 있습니다.
+2.3.3. 긍정적 측면과 성장 가능성 강조
+학생의 부족한 점만 부각하기보다, 어려움 속에서도 보인 노력, 변화, 발전 가능성, 학습 태도의 개선 등을 중심으로 기술합니다. 이는 2022 개정 교육과정이 지향하는 성장 지원형 평가와 맞춤형 교육의 관점과 부합합니다.
+2.3.4. 결과보다 과정과 의미에 집중
+단순히 “우수한 결과를 냄”이라고 쓰기보다, 어떤 방식으로 접근했고, 무엇을 배우고, 어떤 시각의 변화를 겪었는지를 중심으로 기록합니다. 2022 개정 교육과정은 학습의 전이 가능성과 성찰을 포함한 깊이 있는 학습을 강조하므로, 과정과 의미를 중심으로 쓰는 것이 더욱 적합합니다.
+2.3.5. 어려움 극복 경험은 문제해결력과 회복탄력성을 보여주는 자료가 됨
+학생이 자료 해석의 어려움, 협업 과정의 갈등, 시간 관리 문제, 표현의 한계 등을 어떻게 극복했는지를 구체적으로 드러내면, 학생의 문제해결력과 자기조절 능력을 효과적으로 보여줄 수 있습니다. 이는 자기주도성과 성장의 과정을 드러내는 중요한 소재입니다.
+</2022개정_교육과정_학생_보고서_분석_및_과세특_작성_핵심_지침_전교과용></script>
+
+<script type="text/plain" id="def-competency">다음은 과세특 작성 시 학생에게서 발견하고 기술해야 할 핵심 역량입니다. 학생 보고서에서 이러한 역량이 어떻게 발현되었는지 구체적인 사례를 찾아 기술하세요.
+<과세특_핵심_역량_2022>
+
+1. 자기주도성 (학습의 주인이 되는 능력)
+- 목표 설정 및 계획: 스스로 학습 목표를 설정하고, 이를 달성하기 위한 구체적인 계획을 수립·실천하며, 과정 중 점검과 조정을 수행함.
+- 능동적인 참여: 수업 활동, 토론, 발표, 프로젝트, 수행 과제 등에 적극적으로 참여하고 자신의 의견을 주도적으로 개진함.
+- 성찰과 조정: 학습 과정과 결과를 되돌아보며, 자신의 이해와 수행 방식을 성찰하고 보완함.
+
+2. 지식정보처리 및 깊이 있는 학습 능력 (깊이 있게 이해하고 확장하는 힘)
+- 개념 이해의 깊이: 교과 내용을 단순히 암기하는 것을 넘어 핵심 개념과 원리, 주제를 정확하고 깊이 있게 이해하며 새로운 맥락에 적용함.
+- 정보 탐색 및 분석 능력: 필요한 정보를 다양한 경로를 통해 수집하고, 언어·수리·디지털 도구를 활용하여 비판적으로 분석·해석함.
+- 심화 학습 및 확장: 배운 내용을 바탕으로 관련 주제, 다른 교과, 실제 삶의 문제로 학습을 확장하려는 노력을 보임.
+- 근거 기반 표현: 자료와 근거를 바탕으로 자신의 주장을 정리하고 설명함.
+
+3. 문제 해결 능력 (어려움을 극복하고 의미 있게 적용하는 힘)
+- 문제 인식 및 정의: 주어진 상황에서 문제를 정확하게 인식하고, 해결해야 할 핵심 과제를 명확히 정의함.
+- 창의적 접근: 기존의 해결 방식에 얽매이지 않고, 새롭고 유연한 방법으로 문제에 접근하려 함.
+- 논리적 사고 및 추론: 문제 해결 과정에서 논리적인 사고와 근거를 바탕으로 합리적인 해결 방안을 모색함.
+- 실제 적용과 전이: 학습한 내용을 새로운 상황이나 실제 맥락에 적용하여 해결 방안을 탐색함.
+- 끈기와 도전 정신: 어려운 문제에 직면했을 때 쉽게 포기하지 않고, 끈기 있게 도전하여 해결하려는 의지를 보임.
+
+4. 협력적 소통 및 공동 수행 능력 (함께 성장하는 힘)
+- 경청과 존중: 다른 사람의 의견을 경청하고 존중하며, 다양한 관점을 수용하려는 태도를 보임.
+- 협력적 소통: 자신의 생각과 의견을 명확하고 논리적으로 표현하며, 타인과 조율하면서 공동의 이해를 형성함.
+- 협력과 역할 분담: 모둠 활동 시 자신의 역할을 책임감 있게 수행하고, 다른 구성원들과 적극적으로 협력하여 공동의 목표를 달성함.
+- 갈등 해결 노력: 협업 과정에서 발생할 수 있는 갈등 상황을 원만하게 해결하려 노력함.
+
+5. 성장 가능성 및 발전 과정 (끊임없이 나아가는 모습)
+- 학습 태도의 긍정적 변화: 학기 초와 비교하여 학습에 대한 관심, 참여도, 이해도 등에서 긍정적인 변화를 보임.
+- 노력과 성실성: 꾸준히 노력하고 성실하게 학습에 임하는 모습을 보임.
+- 실패를 통한 배움: 어려움이나 실패를 경험했을 때, 이를 통해 배우고 성장하려는 자세를 가짐.
+- 피드백 수용 및 개선: 교사나 동료의 피드백을 긍정적으로 수용하고, 이를 바탕으로 자신의 학습 방법이나 결과물을 개선하려는 노력을 보임.
+- 자기 성찰에 기반한 성장: 자신의 강점과 한계를 인식하고, 다음 학습으로 연결하려는 태도를 보임.
+
+</과세특_핵심_역량_2022></script>
+
+<script type="text/plain" id="def-examples">다음은 물리학1 과세특 예시입니다. 예시의 작성 스타일, 어투를 학습하고, 학생들 과세특 보고서를 작성하는데 참고하세요. (아래 예시는 문체를 보여주기 위해 만든 가상의 예시입니다. 선생님의 예시로 바꿔 쓰세요.)
+<물리학1_과세특_예시>
+1. 등가속도 운동을 배우고 자유 낙하하는 물체에 공기 저항이 미치는 영향에 의문을 가져 관련 내용을 탐구함. 크기와 질량이 다른 종이컵을 겹쳐 떨어뜨리며 낙하 시간을 측정하고, 속력이 커질수록 공기 저항이 커져 결국 일정한 속력에 도달한다는 종단 속도의 개념을 이해함. 측정값을 그래프로 나타내어 속력과 저항력의 관계를 분석하고, 오차의 원인을 실험 방법과 연결하여 논리적으로 설명함. 실험 조건을 하나씩 바꾸어 가며 변인을 통제하는 과정에서 과학적 탐구 방법을 체계적으로 익히는 모습을 보임.
+
+2. 운동량 보존 법칙을 학습한 뒤 자동차 에어백이 충격을 줄이는 원리에 호기심을 갖고 조사하여 발표함. 충격량이 같을 때 충돌 시간이 길어지면 평균 힘이 작아진다는 점을 그래프의 넓이로 설명하고, 이를 낙법과 운동화 밑창 같은 일상 사례에 적용함. 발표 자료를 만들며 개념을 시각적으로 정리하는 능력이 돋보였고, 친구들의 질문에 식과 그림을 활용하여 차근차근 답변함.
+
+3. 전자기 유도를 배우고 무선 충전기의 작동 원리를 주제로 탐구 보고서를 작성함. 송신 코일에 흐르는 교류 전류가 변하는 자기장을 만들고, 이 자기장이 수신 코일에 유도 전류를 만든다는 과정을 단계별로 정리함. 두 코일 사이 거리가 멀어질수록 충전 효율이 떨어지는 이유를 자기 선속의 변화와 연결하여 설명함. 교과 개념을 실제 기술과 연결하여 이해하려는 태도가 꾸준히 드러남.
+
+4. 열역학 법칙을 학습하고 냉장고와 열펌프가 열을 낮은 온도에서 높은 온도로 옮기는 원리를 조사함. 외부에서 일을 해주어야 열이 이동한다는 점을 열역학 제2법칙과 연결하여 설명하고, 성능 계수의 의미를 계산 예시와 함께 정리함. 에너지 효율 등급표를 분석하여 가전제품 선택에 물리 개념이 어떻게 쓰이는지 탐구하며 생활 속 문제를 과학적으로 바라보는 시각을 넓힘.
+
+5. 빛의 이중성을 배우고 광전 효과 실험이 빛의 입자성을 보여주는 이유를 탐구함. 빛의 세기가 아니라 진동수에 따라 광전자의 방출 여부가 결정된다는 점을 문턱 진동수 개념으로 설명함. 태양 전지가 빛 에너지를 전기 에너지로 바꾸는 과정과 연결하여 신재생 에너지에 대한 관심을 확장함. 어려운 개념도 스스로 질문을 만들어 해결하려는 끈기가 돋보임.
+
+6. 파동의 간섭을 학습하고 소음 제거 헤드폰의 원리를 주제로 조사하여 발표함. 마이크로 측정한 외부 소리와 위상이 반대인 소리를 만들어 상쇄 간섭을 일으킨다는 원리를 파형 그림으로 정리함. 낮은 주파수의 소음이 더 잘 제거되는 이유를 파장과 처리 시간의 관계로 설명하려고 시도함. 탐구 과정에서 생긴 의문을 추가 자료로 확인하며 내용을 보완하는 모습이 인상적임.
+</물리학1_과세특_예시></script>
+
+<script>
+const $ = id => document.getElementById(id);
+const store = {get(k){try{return localStorage.getItem(k)}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,v)}catch(e){}}, del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const DEF = k => $("def-"+k).textContent.replace(/^\s+|\s+$/g,"");
+function flash(id,msg){$(id).textContent=msg;clearTimeout(flash[id]);flash[id]=setTimeout(()=>$(id).textContent="",2500);}
+
+// ======================= API 설정 =======================
+const MODELS = {
+  anthropic: ["claude-sonnet-5-5","claude-opus-5-5","claude-haiku-5-5"],
+  openai: ["gpt-5","gpt-5-mini"],
+  gemini: ["gemini-2.5-pro","gemini-2.5-flash"]
+};
+let verifiedKey=null;
+function setModelOptions(list,info){const p=$("provider").value,sel=$("model");
+  const saved=store.get("sgb_model_"+p);
+  sel.innerHTML=list.map(m=>`<option value="${m.id}">${m.label||m.id}</option>`).join("");
+  if(saved&&list.some(m=>m.id===saved))sel.value=saved;
+  if(info!==undefined)$("modelInfo").textContent=info;}
+function fillModels(){const p=$("provider").value;
+  $("apiKey").value = store.get("sgb_key_"+p) || ""; verifiedKey=null; showKeyState();
+  const cached=store.get("sgb_models_"+p);
+  if(cached){try{setModelOptions(JSON.parse(cached),"내 키로 불러온 목록");}catch(e){}}
+  else setModelOptions(MODELS[p].map(id=>({id})),"기본 목록입니다. 키를 확인하면 쓸 수 있는 모델을 불러옵니다.");
+  updateGenHelp();
+  if($("apiKey").value.trim())loadModels();}
+function normalizeKey(){const v=$("apiKey").value, c=v.replace(/[\s​-‍﻿"'“”‘’]/g,""); if(c!==v)$("apiKey").value=c;}
+function guessProvider(k){k=(k||"").trim();
+  if(/^sk-ant-/.test(k))return "anthropic"; if(/^AIza/.test(k))return "gemini"; if(/^sk-/.test(k))return "openai"; return null;}
+function explainError(e,p){const m=String(e&&e.message||e);
+  if(/Failed to fetch|NetworkError|Load failed/i.test(m))
+    return "제공사 서버에 연결하지 못했습니다. 인터넷 연결을 확인하고 크롬이나 엣지에서 다시 열어주세요. 학교망 방화벽이 막고 있을 수도 있습니다.";
+  if(/invalid x-api-key|Incorrect API key|API key not valid|invalid_api_key|\b401\b/i.test(m))
+    return `키가 맞지 않습니다. 선택한 제공사(${({anthropic:"Anthropic",openai:"OpenAI",gemini:"Google"})[p]})의 키가 맞는지, 키 전체가 복사됐는지 확인해 주세요. (${m})`;
+  if(/credit|billing|quota|insufficient/i.test(m))return `키는 맞지만 결제·크레딧 문제로 쓸 수 없습니다. (${m})`;
+  if(/rate|overloaded|429|529/i.test(m))return `요청이 많아 잠시 막혔습니다. 잠시 후 다시 시도해 주세요. (${m})`;
+  return m;}
+async function loadModels(){
+  normalizeKey();
+  const guess=guessProvider($("apiKey").value);
+  if(guess&&guess!==$("provider").value){const k=$("apiKey").value;$("provider").value=guess;store.set("sgb_provider",guess);
+    const cached=store.get("sgb_models_"+guess);setModelOptions(cached?JSON.parse(cached):MODELS[guess].map(id=>({id})));
+    $("apiKey").value=k;updateGenHelp();}
+  const p=$("provider").value,key=$("apiKey").value.trim();
+  if(!key){$("modelInfo").textContent="API 키를 먼저 넣어주세요.";showKeyState();return false;}
+  showKeyState("checking");
+  try{let list=[];
+    if(p==="anthropic"){
+      const r=await fetch("https://api.anthropic.com/v1/models?limit=100",{headers:{"x-api-key":key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"}});
+      const d=await r.json();if(!r.ok)throw new Error(d.error?.message||r.status);
+      list=d.data.map(m=>({id:m.id,label:m.display_name?`${m.display_name} (${m.id})`:m.id}));
+    }else if(p==="openai"){
+      const r=await fetch("https://api.openai.com/v1/models",{headers:{"authorization":"Bearer "+key}});
+      const d=await r.json();if(!r.ok)throw new Error(d.error?.message||r.status);
+      list=d.data.filter(m=>/^(gpt-|o\d|chatgpt-)/.test(m.id)&&!/(audio|realtime|tts|transcribe|image|search|embedding|instruct|codex|whisper|moderation)/.test(m.id))
+        .sort((a,b)=>(b.created||0)-(a.created||0)).map(m=>({id:m.id}));
+    }else{
+      const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=200",{headers:{"x-goog-api-key":key}});
+      const d=await r.json();if(!r.ok)throw new Error(d.error?.message||r.status);
+      list=(d.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes("generateContent")&&/gemini/.test(m.name)&&!/(embedding|image|tts|audio|live|vision)/.test(m.name))
+        .map(m=>({id:m.name.replace(/^models\//,""),label:m.displayName?`${m.displayName} (${m.name.replace(/^models\//,"")})`:undefined})).reverse();
+    }
+    if(!list.length)throw new Error("쓸 수 있는 모델이 없습니다");
+    store.set("sgb_models_"+p,JSON.stringify(list));
+    setModelOptions(list,`내 키로 쓸 수 있는 모델 ${list.length}개를 불러왔습니다.`);
+    if($("apiKey").value.trim()===key&&$("provider").value===p){verifiedKey=key;showKeyState();}
+    return true;
+  }catch(e){$("modelInfo").innerHTML=`<span class="warn">목록을 불러오지 못했습니다.</span>`;
+    if($("apiKey").value.trim()===key){verifiedKey=null;showKeyState("fail",explainError(e,p));}
+    return false;}
+}
+function showKeyState(mode,msg){
+  const p=$("provider").value,key=$("apiKey").value.trim(),saved=store.get("sgb_key_"+p)||"",el=$("keyState");
+  const isSaved = key && key===saved;
+  $("delKey").classList.toggle("hidden",!saved);
+  $("saveKey").disabled = !(verifiedKey && verifiedKey===key) || isSaved;
+  if(mode==="checking"){el.className="note";el.textContent="키 확인 중…";return;}
+  if(mode==="fail"){el.className="note warn";el.textContent=`작동하지 않는 키입니다: ${msg}`;return;}
+  if(!key){el.className="note";el.textContent=saved?"저장된 키가 있습니다.":"키를 넣고 \"키 확인\"을 눌러주세요.";return;}
+  if(verifiedKey===key){el.className="note st-ok";el.textContent=isSaved?"✓ 정상 작동하는 키이며 이 컴퓨터에 저장되어 있습니다.":"✓ 정상 작동하는 키입니다. 저장하려면 오른쪽 버튼을 누르세요.";return;}
+  el.className="note";el.textContent=isSaved?"저장된 키입니다. 확인 중…":"아직 확인하지 않은 키입니다. \"키 확인\"을 눌러주세요.";
+}
+// 노력·토큰
+$("genMode").value=store.get("sgb_genMode")||"auto";
+$("effort").value=store.get("sgb_effort")||"medium";
+$("maxTok").value=store.get("sgb_maxTok")||"16000";
+function updateGenHelp(){const manual=$("genMode").value==="manual";
+  document.querySelectorAll(".manualBox").forEach(e=>e.classList.toggle("hidden",!manual));
+  $("genHelp").textContent=manual
+    ?"노력이 높을수록 더 오래 생각해서 느리고 비용이 늘어납니다. 모델이 이 설정을 지원하지 않으면 자동으로 빼고 다시 요청합니다. 최대 토큰은 생각과 정보 분석, 초안을 모두 합친 상한입니다."
+    :"노력은 따로 지정하지 않아서 모델마다 기본값으로 작동해요. 과세특 초안은 긴 추론보다 지침을 잘 따르는 글쓰기라서 노력을 높여도 결과는 크게 나아지지 않고, 시간과 비용만 늘어나는 편이에요. 최대 토큰은 넉넉하게 16,000으로 두었고(학생 1명당 보통 1,000~4,000토큰 사용), 쓴 만큼만 요금이 나와요.";}
+["genMode","effort","maxTok"].forEach(id=>$(id).addEventListener("change",()=>{store.set("sgb_"+id,$(id).value);updateGenHelp();}));
+
+$("provider").value = store.get("sgb_provider") || "anthropic";
+fillModels();
+$("provider").onchange=()=>{store.set("sgb_provider",$("provider").value);fillModels();};
+$("model").onchange=()=>store.set("sgb_model_"+$("provider").value,$("model").value);
+$("checkKey").onclick=loadModels;$("loadModels").onclick=loadModels;
+$("apiKey").oninput=()=>{verifiedKey=null;showKeyState();};
+$("apiKey").onkeydown=e=>{if(e.key==="Enter")loadModels();};
+$("saveKey").onclick=()=>{const p=$("provider").value,key=$("apiKey").value.trim(); if(verifiedKey!==key)return; store.set("sgb_key_"+p,key); showKeyState();};
+$("delKey").onclick=()=>{const p=$("provider").value; if(!confirm("이 컴퓨터에 저장된 키를 삭제할까요?"))return;
+  store.del("sgb_key_"+p); $("apiKey").value=""; verifiedKey=null; showKeyState();};
+
+// ======================= 작성 영역·설정·지침 =======================
+const AREAS={
+  setuek:{name:"과목별 세부능력 및 특기사항",short:"과세특",label:"과세특",min:500,max:800,subject:true},
+  jayul:{name:"창의적 체험활동 자율·자치활동 특기사항",short:"자율",label:"자율·자치",min:500,max:1000},
+  dongari:{name:"창의적 체험활동 동아리활동 특기사항",short:"동아리",label:"동아리",min:500,max:1000},
+  jinro:{name:"창의적 체험활동 진로활동 특기사항",short:"진로",label:"진로",min:600,max:1200},
+  haengteuk:{name:"행동특성 및 종합의견",short:"행특",label:"행동특성 및 종합의견",min:600,max:1200}
+};
+const AREA_KEYS=Object.keys(AREAS);
+const REF_KEYS=["forbidden","guide","competency","examples","template"];
+const BUILTIN=[["forbidden","금지어·표현 지침 (공통)"],["guide","분석·작성 핵심 지침"],["competency","초점 역량"],["examples","예시"]];
+const REF_HELP={
+  forbidden:"모든 영역에 똑같이 적용됩니다. 금지어는 '금지어: 대체어' 형식으로 한 줄에 하나씩 쓰면, 결과에 금지어가 남아 있을 때 자동으로 표시됩니다.",
+  guide:"자료를 분석하고 초안을 쓰는 방향입니다.",
+  competency:"초안에서 드러내야 할 역량입니다.",
+  examples:"원하는 문체의 예시입니다. 예시가 좋을수록 결과 문체가 비슷해집니다.",
+  custom:"직접 추가한 참고 자료입니다. 탭을 한 번 더 누르면 삭제할 수 있어요."
+};
+const SETTINGS=["subject","minB","maxB","fixLen","activity"];
+const K=(a,k)=>/_forbidden$/.test(k)?`sgb_common_${k}`:`sgb_${a}_${k}`; // 금지어·표현 지침은 모든 영역 공통
+function factoryRef(a,k){
+  if(k==="forbidden")return DEF("forbidden");
+  if(a==="setuek")return DEF(k);
+  if(k==="template")return DEF("template-generic");
+  if(k==="examples")return "(원하는 문체의 예시를 여기에 붙여넣으세요. 예시가 있으면 결과 문체가 예시와 비슷해집니다.)";
+  return DEF(k+"-"+a);}
+function defRef(a,k){return store.get(K(a,"userdef_"+k)) ?? factoryRef(a,k);}
+function defSetting(a,id){const A=AREAS[a];return {minB:A.min,maxB:A.max,fixLen:"1",subject:"",activity:a==="setuek"?DEF("activity"):""}[id];}
+function getRef(a,k){return store.get(K(a,"ref_"+k)) ?? (k==="forbidden"?(store.get("sgb_setuek_ref_forbidden")??store.get("sgb_ref_forbidden")):null) ?? (a==="setuek"?store.get("sgb_ref_"+k):null) ?? defRef(a,k);}
+function getSetting(a,id){return store.get(K(a,"set_"+id)) ?? (a==="setuek"?store.get("sgb_set_"+id):null) ?? defSetting(a,id);}
+function getCustom(a){try{return JSON.parse(store.get(K(a,"custom"))||"[]");}catch(e){return [];}}
+function cfg(a){const c={area:a,A:AREAS[a],ref:{},custom:getCustom(a)};REF_KEYS.forEach(k=>c.ref[k]=getRef(a,k));
+  SETTINGS.forEach(id=>c[id]=getSetting(a,id));c.minB=+c.minB||0;c.maxB=+c.maxB||99999;return c;}
+function tagOf(a,tpl){const s=AREAS[a].short;tpl=tpl??getRef(a,"template");
+  if(tpl.includes("{약칭}>")||tpl.includes(`<${s}>`))return s;if(tpl.includes("<과세특>"))return "과세특";if(tpl.includes("<초안>"))return "초안";return s;}
+
+let editArea=store.get("sgb_area")||"setuek";
+let selAreas;try{selAreas=JSON.parse(store.get("sgb_areas")||"null");}catch(e){}
+if(!Array.isArray(selAreas)||!selAreas.length)selAreas=[editArea];
+if(!selAreas.includes(editArea))editArea=selAreas[0];
+let ref={},custom=[],curRef="forbidden",undoBuf=null;
+// ----- 여러 영역 중복 방지 -----
+const AREA_DESC={setuek:"해당 교과 수업 시간의 탐구·발표·보고서·과제 등 교과 학습 활동",
+  jayul:"학급·학교 자치활동, 임원·부서 역할, 학교 행사, 캠페인 등 공동체 활동",
+  dongari:"소속 동아리에서 한 탐구·실험·제작·발표 등 동아리 활동",
+  jinro:"희망 진로·전공 탐색, 진로 관련 탐구·독서·체험·상담 활동",
+  haengteuk:"학교생활 전반에서 관찰된 인성·태도·성실성·배려·대인관계·성장 모습(특정 활동 나열보다 행동 특성 중심)"};
+const DUP_HELP={
+  seq:"학생마다 위 순서대로 씁니다. 뒤 영역을 쓸 때 앞에서 쓴 초안을 함께 보내, 이미 쓴 활동과 표현은 빼고 그 영역에 맞는 자료만 쓰게 합니다. 앞 영역이 자료를 먼저 가져가니 자료가 많이 필요한 영역을 앞에 두세요. 앞 초안만큼 입력이 늘어 비용이 조금 늘어납니다.",
+  split:"'자료 나누기 시작'을 누르면 AI가 학생마다 '모든 영역에 보냄' 열의 자료를 영역별로 먼저 나눕니다(학생마다 1번 호출 추가). 나눈 표를 확인·수정한 뒤 '이 배분으로 초안 생성'을 누르면 각 영역은 자기 몫만 받아 씁니다. 'OO에만 보냄' 열은 나누지 않고 그 영역에 그대로 보냅니다.",
+  none:"영역마다 같은 자료를 받아 따로 씁니다. 겹침은 결과 점검 칸에서만 확인합니다."};
+let dupMode=store.get("sgb_dupMode")||"seq";
+let dupOrder;try{dupOrder=JSON.parse(store.get("sgb_dupOrder")||"null");}catch(e){}
+function orderedAreas(){const o=(Array.isArray(dupOrder)?dupOrder:[]).filter(a=>selAreas.includes(a));selAreas.forEach(a=>{if(!o.includes(a))o.push(a);});return o;}
+function effMode(){return selAreas.length>1?dupMode:"none";}
+function renderDup(){const multi=selAreas.length>1;$("dupStep").classList.toggle("hidden",!multi);
+  $("dupMode").value=dupMode;$("dupHelp").textContent=DUP_HELP[dupMode];$("dupOrderBox").classList.toggle("hidden",dupMode!=="seq");
+  const box=$("dupOrder");box.innerHTML="";
+  orderedAreas().forEach((a,i)=>{
+    if(i){const ar=document.createElement("span");ar.className="oarrow";ar.textContent="→";box.appendChild(ar);}
+    const c=document.createElement("span");c.className="ochip";c.append(AREAS[a].short);
+    if(i){const b=document.createElement("button");b.textContent="◀";b.title="앞으로";
+      b.onclick=()=>{const o=orderedAreas();[o[i-1],o[i]]=[o[i],o[i-1]];dupOrder=o;store.set("sgb_dupOrder",JSON.stringify(o));renderDup();};c.prepend(b);}
+    box.appendChild(c);});
+  if(!running)$("run").textContent=multi&&dupMode==="split"?"자료 나누기 시작":"초안 생성";}
+$("dupMode").onchange=()=>{dupMode=$("dupMode").value;store.set("sgb_dupMode",dupMode);renderDup();};
+function renderChips(){
+  const box=$("areaChecks");box.innerHTML="";
+  AREA_KEYS.forEach(a=>{const l=document.createElement("label");l.className=selAreas.includes(a)?"on":"";
+    l.innerHTML='<input type="checkbox"><span></span>';const cb=l.querySelector("input");cb.checked=selAreas.includes(a);l.querySelector("span").textContent=AREAS[a].label;
+    cb.onchange=()=>{if(cb.checked){if(!selAreas.includes(a))selAreas.push(a);editArea=a;}
+      else{if(selAreas.length===1){cb.checked=true;return alert("영역을 하나 이상 골라야 해요.");}selAreas=selAreas.filter(x=>x!==a);if(editArea===a)editArea=selAreas[0];}
+      selAreas.sort((x,y)=>AREA_KEYS.indexOf(x)-AREA_KEYS.indexOf(y));store.set("sgb_areas",JSON.stringify(selAreas));store.set("sgb_area",editArea);loadArea();if(sheet.rows.length)renderCols();};
+    box.appendChild(l);});
+  // 영역 탭: 2번 작성 설정, 3번 참고 자료, 4번 프롬프트 틀에 똑같이 표시 (어디서 바꿔도 함께 바뀜)
+  [$("areaTabs"),...document.querySelectorAll(".areaSel")].forEach(t=>{t.innerHTML="";
+    selAreas.forEach(a=>{const bt=document.createElement("button");bt.textContent=AREAS[a].label;bt.classList.toggle("on",a===editArea);
+      bt.onclick=()=>{editArea=a;store.set("sgb_area",a);loadArea();};t.appendChild(bt);});});
+  renderDup();
+}
+function loadArea(){const a=editArea;
+  REF_KEYS.forEach(k=>ref[k]=getRef(a,k));custom=getCustom(a);undoBuf=null;
+  SETTINGS.forEach(id=>$(id).value=getSetting(a,id));
+  $("subjectBox").style.display=AREAS[a].subject?"":"none";
+  $("editName").textContent=AREAS[a].label;
+  document.querySelectorAll(".editTag").forEach(e=>e.textContent="· "+AREAS[a].label);
+  $("tplText").value=ref.template;$("tagHelp").textContent=`<${tagOf(a,ref.template)}>`;
+  renderChips();renderTabs();showRef(BUILTIN.some(b=>b[0]===curRef)?curRef:"forbidden");
+}
+function saveCustom(){store.set(K(editArea,"custom"),JSON.stringify(custom));}
+function renderTabs(){const t=$("refTabs");t.innerHTML="";
+  const mk=(k,label,cls)=>{const b=document.createElement("button");b.textContent=label;b.dataset.k=k;if(cls)b.className=cls;t.appendChild(b);return b;};
+  BUILTIN.forEach(([k,l])=>mk(k,l).onclick=()=>showRef(k));
+  custom.forEach(c=>{const b=mk(c.id,c.name+(c.id===curRef?" ✕":""));b.title="한 번 더 누르면 삭제";
+    b.onclick=()=>{if(curRef===c.id){deleteCustom(c);return;}showRef(c.id);};});
+  const add=mk("","+ 자료 추가","add");
+  add.onclick=()=>{const n=prompt("추가할 참고 자료 이름을 입력하세요 (예: 성취기준, 수업 내용 요약)");if(!n||!n.trim())return;
+    const name=n.trim().replace(/[{}<>]/g,"");if(custom.some(x=>x.name===name)||BUILTIN.some(b=>b[1]===name))return alert("같은 이름의 자료가 이미 있어요.");
+    const c={id:"c"+Date.now(),name,text:""};custom.push(c);saveCustom();showRef(c.id);
+    alert(`'${name}' 자료를 추가했어요.\n\n주의: 이 자료가 AI에게 전달되려면 4번 '전체 프롬프트 틀'에 {${name}}을(를) 직접 넣어야 해요.\n자료 아래의 "프롬프트에 자리 넣기" 버튼을 누르면 프롬프트 끝에 자동으로 넣어줘요.`);$("refText").focus();};
+  t.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.k===curRef));}
+const AI_OK=["forbidden","guide","competency"];
+function inPrompt(c){return ref.template.includes(`{${c.name}}`)||ref.template.includes("{추가자료}");}
+function deleteCustom(c){if(!confirm(`'${c.name}' 자료를 삭제할까요?${ref.template.includes(`{${c.name}}`)?`\n(프롬프트 틀의 {${c.name}} 자리는 직접 지워주세요.)`:""}`))return;
+  custom=custom.filter(x=>x!==c);saveCustom();curRef="forbidden";renderTabs();showRef("forbidden");}
+function showRef(k){curRef=k;const c=custom.find(x=>x.id===k);undoBuf=null;$("undoRef").classList.add("hidden");
+  $("refText").value=c?c.text:ref[k];
+  if(c){const ok=inPrompt(c);$("refHelp").innerHTML="";const sp=document.createElement("span");
+    sp.className=ok?"st-ok":"warn";sp.textContent=ok?`✓ 프롬프트 틀에 {${c.name}} 자리가 있어서 AI에게 전달돼요. `:`⚠ 프롬프트 틀에 {${c.name}} 자리가 없어서 아직 AI에게 전달되지 않아요. 4번 전체 프롬프트 틀에 직접 넣어주세요. `;
+    $("refHelp").appendChild(sp);$("refHelp").appendChild(document.createTextNode(REF_HELP.custom));}
+  else $("refHelp").textContent=REF_HELP[k];
+  $("addToTpl").classList.toggle("hidden",!c||inPrompt(c));
+  $("refText").placeholder=c?"여기에 참고 자료 내용을 붙여넣으세요.":"";
+  ["resetRef","saveDefRef"].forEach(id=>$(id).classList.toggle("hidden",!!c));
+  ["delRef","renameRef"].forEach(id=>$(id).classList.toggle("hidden",!c));
+  renderTabs();
+  $("aiRef").classList.toggle("hidden",!AI_OK.includes(k));
+  document.querySelectorAll("#refTabs button").forEach(b=>b.classList.toggle("on",b.dataset.k===k));}
+function setRefText(v){const c=custom.find(x=>x.id===curRef);
+  if(c){c.text=v;saveCustom();}else{ref[curRef]=v;store.set(K(editArea,"ref_"+curRef),v);}}
+$("refText").oninput=()=>setRefText($("refText").value);
+$("saveDefRef").onclick=()=>{store.set(K(editArea,"userdef_"+curRef),ref[curRef]);flash("refStatus","지금 내용을 이 칸의 기본값으로 저장했습니다.");};
+$("resetRef").onclick=()=>{if(!confirm("이 칸을 기본값으로 되돌릴까요?"))return;const v=defRef(editArea,curRef);$("refText").value=v;setRefText(v);flash("refStatus","기본값으로 되돌렸습니다.");};
+$("factoryRef").onclick=()=>{if(!confirm("이 칸을 처음 상태로 되돌리고, 저장해 둔 기본값도 지울까요?"))return;
+  store.del(K(editArea,"userdef_"+curRef));const v=factoryRef(editArea,curRef);if(!custom.find(x=>x.id===curRef)){$("refText").value=v;setRefText(v);}flash("refStatus","처음 상태로 되돌렸습니다.");};
+$("delRef").onclick=()=>{const c=custom.find(x=>x.id===curRef);if(c)deleteCustom(c);};
+$("addToTpl").onclick=()=>{const c=custom.find(x=>x.id===curRef);if(!c)return;
+  ref.template=ref.template.replace(/\s*$/,"")+`\n\n<${c.name}>\n{${c.name}}\n</${c.name}>`;$("tplText").value=ref.template;store.set(K(editArea,"ref_template"),ref.template);
+  showRef(c.id);flash("refStatus",`프롬프트 틀 끝에 {${c.name}} 자리를 넣었어요. 4번에서 위치를 옮길 수 있어요.`);};
+$("renameRef").onclick=()=>{const c=custom.find(x=>x.id===curRef);if(!c)return;const n=prompt("새 이름",c.name);if(!n||!n.trim())return;
+  const old=c.name;c.name=n.trim().replace(/[{}<>]/g,"");saveCustom();
+  if(ref.template.includes(`{${old}}`)&&confirm(`프롬프트 틀의 {${old}}도 {${c.name}}(으)로 바꿀까요?`)){ref.template=ref.template.split(`{${old}}`).join(`{${c.name}}`);$("tplText").value=ref.template;store.set(K(editArea,"ref_template"),ref.template);}
+  showRef(c.id);};
+$("tplText").oninput=()=>{ref.template=$("tplText").value;if(custom.some(x=>x.id===curRef))showRef(curRef);store.set(K(editArea,"ref_template"),ref.template);$("tagHelp").textContent=`<${tagOf(editArea,ref.template)}>`;};
+$("saveDefTpl").onclick=()=>{store.set(K(editArea,"userdef_template"),ref.template);flash("tplStatus","지금 프롬프트를 기본값으로 저장했습니다.");};
+$("resetTpl").onclick=()=>{if(!confirm("프롬프트 틀을 기본값으로 되돌릴까요?"))return;$("tplText").value=defRef(editArea,"template");$("tplText").oninput();flash("tplStatus","기본값으로 되돌렸습니다.");};
+$("factoryTpl").onclick=()=>{if(!confirm("프롬프트 틀을 처음 상태로 되돌리고, 저장해 둔 기본값도 지울까요?"))return;
+  store.del(K(editArea,"userdef_template"));$("tplText").value=factoryRef(editArea,"template");$("tplText").oninput();flash("tplStatus","처음 상태로 되돌렸습니다.");};
+SETTINGS.forEach(id=>{const f=()=>store.set(K(editArea,"set_"+id),$(id).value);$(id).addEventListener("input",f);$(id).addEventListener("change",f);});
+
+// AI로 참고 자료 작성
+const AI_SPEC={
+  forbidden:"학교생활기록부 기재 시 쓰면 안 되는 단어와 그 대체어 목록, 그리고 추가 표현 지침. 형식: <금지어_목록> 안에 '금지어: 대체어'를 한 줄에 하나씩 쓰고(외래어·상호명·플랫폼명·영어 약어 등), 이어서 <추가_표현_지침> 안에 기재 금지 사항(교외 수상, 공인어학시험, 부모 정보, 사교육, 대학명·기관명·상호명, 금지 특수문자 등)을 한 줄에 하나씩 씁니다.",
+  guide:"학생 자료를 분석하는 핵심 관점과 초안 작성 방향. 2022 개정 교육과정의 취지(깊이 있는 학습, 과정 중심, 삶과 연계, 디지털 기초소양 등)를 반영해 번호를 매긴 항목으로 쓰고, 항목마다 왜 중요한지 한두 문장으로 설명합니다. 마지막에 좋은 문장 서술 예시 2~3개를 넣습니다.",
+  competency:"초안에서 찾아 드러내야 할 핵심 역량 목록. 역량마다 이름과 괄호 속 짧은 설명, 그 아래 '- 하위 요소: 관찰 가능한 행동 설명' 형식으로 3~5개씩 씁니다."
+};
+$("aiRef").onclick=async()=>{
+  if(!$("apiKey").value.trim())return alert("1번 API 설정에서 키를 먼저 넣어주세요.");
+  const k=curRef,A=AREAS[editArea],name=BUILTIN.find(b=>b[0]===k)[1].replace(" (공통)","");
+  const extra=prompt(`AI가 '${A.label}'의 '${name}'을(를) 작성합니다.\n추가로 바라는 점이 있으면 적어주세요. (비워두면 지금 내용을 바탕으로 보완합니다)`,"");
+  if(extra===null)return;
+  const cur=$("refText").value.trim();
+  const sys="당신은 대한민국 고등학교 학교생활기록부 기재요령과 2022 개정 교육과정에 밝은 교사 연수 강사입니다. 교사가 AI로 생기부 초안을 만들 때 쓸 참고 자료를 작성합니다. 정확하지 않은 규정은 지어내지 말고, 일반적으로 통용되는 기재 원칙 안에서 씁니다. 결과 본문만 출력하고 머리말이나 맺음말은 쓰지 않습니다. '#' 기호와 마크다운 굵은 글씨는 쓰지 않습니다.";
+  const user=`[작성 영역] ${A.name}${A.subject&&$("subject").value?` (과목: ${$("subject").value})`:""}
+[활동 안내] ${$("activity").value.trim()||"없음"}
+[만들 자료] ${name}
+[형식과 내용] ${AI_SPEC[k]}
+${extra.trim()?`[교사의 추가 요청] ${extra.trim()}\n`:""}[지금 내용] ${cur?"\n"+cur:"없음"}
+
+${cur?"지금 내용의 좋은 부분은 살리고 빠진 부분을 보완해 전체를 다시 써주세요.":"새로 작성해 주세요."}`;
+  const btn=$("aiRef");btn.disabled=true;btn.textContent="AI가 작성 중…";
+  try{const out=await callLLM(sys,[{role:"user",content:user}]);
+    if(!out.trim())throw new Error("빈 응답");
+    undoBuf={k,text:$("refText").value};$("refText").value=out.trim();setRefText(out.trim());
+    $("undoRef").classList.remove("hidden");flash("refStatus","AI가 작성했습니다. 확인하고 필요하면 고쳐주세요.");}
+  catch(e){alert("AI 작성에 실패했습니다: "+explainError(e,$("provider").value));}
+  btn.disabled=false;btn.textContent="AI로 작성·보완";};
+$("undoRef").onclick=()=>{if(!undoBuf||undoBuf.k!==curRef)return;$("refText").value=undoBuf.text;setRefText(undoBuf.text);undoBuf=null;$("undoRef").classList.add("hidden");};
+
+$("exportSet").onclick=()=>{
+  const data={version:2,area:editArea,ref:{...ref},custom,settings:Object.fromEntries(SETTINGS.map(id=>[id,$(id).value]))};
+  download(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),`생기부_지침_${AREAS[editArea].short}_${today()}.json`);};
+$("importSet").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
+  r.onload=()=>{try{const d=JSON.parse(r.result);const a=AREAS[d.area]?d.area:editArea;
+    REF_KEYS.forEach(k=>{if(typeof d.ref?.[k]==="string")store.set(K(a,"ref_"+k),d.ref[k]);});
+    if(Array.isArray(d.custom))store.set(K(a,"custom"),JSON.stringify(d.custom));
+    SETTINGS.forEach(id=>{if(d.settings?.[id]!==undefined)store.set(K(a,"set_"+id),d.settings[id]);});
+    editArea=a;store.set("sgb_area",a);loadArea();alert(`${AREAS[a].label} 지침을 불러왔습니다.`);}catch(err){alert("지침 파일을 읽지 못했습니다.");}};
+  r.readAsText(f,"utf-8");e.target.value="";};
+
+// ======================= 바이트·검사 =======================
+function neisBytes(s){let b=0;for(const ch of s){ if(ch==="\n")b+=2; else b+= ch.charCodeAt(0)>127?3:1; }return b;}
+const BAD_CHARS=['"','“','”','[',']','<','>','｢','｣','°','~','·'];
+const SKIP_WORDS=new Set(["다음","줌"]);
+function forbiddenWords(text){const out=[];
+  const m=text.match(/<금지어_목록>([\s\S]*?)<\/금지어_목록>/);const body=m?m[1]:text;
+  body.split("\n").forEach(line=>{const i=line.indexOf(":");if(i<1||i>40)return;
+    line.slice(0,i).replace(/^[-\d.\s]+/,"").split(",").map(w=>w.trim()).filter(w=>w&&!SKIP_WORDS.has(w)).forEach(w=>out.push(w));});
+  return out;}
+function checkText(t,c){const flags=[];if(!t)return flags;
+  const b=neisBytes(t);if(b<c.minB||b>c.maxB)flags.push(`바이트 범위 밖(${b})`);
+  const bc=BAD_CHARS.filter(x=>t.includes(x));if(bc.length)flags.push("금지 특수문자: "+bc.join(" "));
+  const fw=forbiddenWords(c.ref.forbidden).filter(w=>{const e=w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+    return new RegExp(/^[\x00-\x7f]+$/.test(w)?`\\b${e}\\b`:e,"i").test(t);});
+  if(fw.length)flags.push("금지어: "+fw.join(", "));
+  if(/^\s*(이 )?학생은/.test(t))flags.push("'학생은'으로 시작");
+  return flags;}
+// ----- 겹침 점검 (같은 학생의 영역별 초안끼리 비교, 브라우저 안에서만 계산) -----
+const nsp=t=>t.replace(/\s+/g,"");
+function bigr(s){const m=new Map();for(let i=0;i<s.length-1;i++){const g=s.slice(i,i+2);m.set(g,(m.get(g)||0)+1);}return m;}
+function dice(a,b){const A=bigr(a),B=bigr(b);let x=0,na=0,nb=0;A.forEach(v=>na+=v);B.forEach(v=>nb+=v);A.forEach((v,k)=>{if(B.has(k))x+=Math.min(v,B.get(k));});return na+nb?2*x/(na+nb):0;}
+function sentences(t){return t.split(/(?<=[.!?])\s+/).map(s=>s.trim()).filter(s=>nsp(s).length>=12);}
+function lcsub(a,b){let best=0,end=0,prev=new Uint16Array(b.length+1),cur=new Uint16Array(b.length+1);
+  for(let i=1;i<=a.length;i++){for(let j=1;j<=b.length;j++){cur[j]=a[i-1]===b[j-1]?prev[j-1]+1:0;if(cur[j]>best){best=cur[j];end=i;}}[prev,cur]=[cur,prev];cur.fill(0);}
+  return a.slice(end-best,end);}
+const cut=(s,n)=>s.length>n?s.slice(0,n)+"…":s;
+function overlapWith(t,u){
+  for(const s of sentences(t))for(const v of sentences(u))if(dice(nsp(s),nsp(v))>=0.5)return cut(s,30);
+  const l=lcsub(nsp(t),nsp(u));return l.length>=14?cut(l,22):"";}
+const josaWa=w=>{const c=w.charCodeAt(w.length-1)-0xAC00;return c>=0&&c<11172&&c%28?"과":"와";};
+function overlapFlags(r){if(!r.out)return [];
+  return results.filter(x=>x!==r&&x.idx===r.idx&&x.area!==r.area&&x.out).map(x=>{const s=overlapWith(r.out,x.out),n=AREAS[x.area].short;return s?`${n}${josaWa(n)} 겹침: ${s}`:"";}).filter(Boolean);}
+
+// ======================= 학생 데이터 =======================
+let sheet={headers:[],rows:[],roles:[]};
+const ID_RE=/번호|이름|성명|학번|반$|^반|구분|출석|학년|성별|이메일|메일|타임스탬프|시간|날짜/;
+function guessRole(h){if(ID_RE.test(h))return "id";
+  for(const a of AREA_KEYS){const A=AREAS[a];if(selAreas.length>1&&selAreas.includes(a)&&(h.includes(A.short)||(a==="haengteuk"&&/행동|종합의견/.test(h))||(a==="jayul"&&/자치/.test(h))))return "only:"+a;}
+  return "content";}
+function setSheet(aoa,quiet){
+  aoa=aoa.filter(r=>r.some(c=>String(c??"").trim()!==""));
+  if(aoa.length<2){if(quiet){$("colBox").classList.add("hidden");sheet={headers:[],rows:[],roles:[]};}else alert("제목 줄과 학생 데이터가 한 줄 이상 있어야 합니다.");return;}
+  let noHead=false;
+  if(/^\d+$/.test(String(aoa[0][0]??"").trim())&&aoa[0].some(c=>String(c??"").length>15)){noHead=true;aoa=[aoa[0].map((_,i)=>`열${i+1}`),...aoa];}
+  const headers=aoa[0].map((h,i)=>String(h??"").trim()||`열${i+1}`);
+  sheet.noHead=noHead;
+  const rows=aoa.slice(1).map(r=>headers.map((_,i)=>String(r[i]??"").trim()));
+  const roles=headers.map(guessRole);
+  const savedRoles=store.get("sgb_roles_"+headers.join("|"));if(savedRoles)try{JSON.parse(savedRoles).forEach((r,i)=>roles[i]=r);}catch(e){}
+  sheet={headers,rows,roles,noHead};renderCols();
+}
+function roleOptions(){let o='<option value="id">학생 구분</option><option value="content">'+(selAreas.length>1?"모든 영역에 보냄":"내용 (AI에 보냄)")+'</option>';
+  if(selAreas.length>1)selAreas.forEach(a=>o+=`<option value="only:${a}">${AREAS[a].short}에만 보냄</option>`);
+  return o+'<option value="skip">사용 안 함</option>';}
+function renderCols(){
+  $("colBox").classList.remove("hidden");$("rowCount").textContent=`학생 ${sheet.rows.length}명을 읽었습니다.`+(sheet.noHead?" (첫 줄에 제목이 없어 보여서 '열1, 열2…'로 이름을 붙였어요.)":"");
+  if($("tabPaste").classList.contains("on"))$("pasteBox").classList.add("hidden");
+  const g=$("dataGrid");g.innerHTML="";
+  const thead=document.createElement("thead"),hr=document.createElement("tr");
+  hr.innerHTML='<th class="rn"></th>';
+  sheet.headers.forEach((h,i)=>{const th=document.createElement("th");th.textContent=h;
+    const sel=document.createElement("select");sel.innerHTML=roleOptions();
+    if(sheet.roles[i].startsWith("only:")&&!selAreas.includes(sheet.roles[i].slice(5)))sheet.roles[i]="content";
+    sel.value=sheet.roles[i];sel.onchange=()=>{sheet.roles[i]=sel.value;store.set("sgb_roles_"+sheet.headers.join("|"),JSON.stringify(sheet.roles));paintRoles();updatePreview();};
+    th.appendChild(sel);hr.appendChild(th);});
+  thead.appendChild(hr);g.appendChild(thead);
+  const tb=document.createElement("tbody");
+  sheet.rows.forEach((r,ri)=>{const tr=document.createElement("tr");const rn=document.createElement("td");rn.className="rn";rn.textContent=ri+1;tr.appendChild(rn);
+    r.forEach(v=>{const td=document.createElement("td");td.textContent=v;td.title=v;tr.appendChild(td);});tb.appendChild(tr);});
+  g.appendChild(tb);paintRoles();updatePreview();
+}
+function paintRoles(){$("dataGrid").querySelectorAll("tr").forEach(tr=>[...tr.children].slice(1).forEach((c,i)=>{
+  c.classList.toggle("r-id",sheet.roles[i]==="id");c.classList.toggle("r-skip",sheet.roles[i]==="skip");c.classList.toggle("r-only",sheet.roles[i].startsWith("only:"));}));}
+function studentId(r){return sheet.headers.map((h,i)=>sheet.roles[i]==="id"?r[i]:"").filter(Boolean).join(" ");}
+function studentContent(r,a){return sheet.headers.map((h,i)=>{const v=r[i],role=sheet.roles[i];
+  if(!(role==="content"||role==="only:"+a)||!v||/^(없음|없다|x|-)$/i.test(v))return "";return `${h}: ${v}`;}).filter(Boolean).join("\n");}
+function updatePreview(){if(!sheet.rows.length){$("preview").textContent="";return;}
+  $("preview").textContent=selAreas.map(a=>`[${AREAS[a].short}]\n`+(studentContent(sheet.rows[0],a)||"(보낼 내용이 없습니다)")).join("\n\n");}
+$("repaste").onclick=()=>{$("tabPaste").click();$("pasteBox").classList.remove("hidden");$("pasteText").value="";$("colBox").classList.add("hidden");sheet={headers:[],rows:[],roles:[]};$("pasteText").focus();};
+$("xlsFile").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
+  if(/\.csv$/i.test(f.name)){r.onload=()=>setSheet(parseCSV(r.result.replace(/^﻿/,"")));r.readAsText(f,"utf-8");return;}
+  if(!window.XLSX){alert("엑셀 읽기 도구를 불러오지 못했습니다(인터넷 연결 확인). 엑셀에서 복사해 붙여넣어 주세요.");return;}
+  r.onload=()=>{try{const wb=XLSX.read(r.result,{type:"array"});const ws=wb.Sheets[wb.SheetNames[0]];
+    setSheet(XLSX.utils.sheet_to_json(ws,{header:1,defval:"",raw:false}));}catch(err){alert("엑셀 파일을 읽지 못했습니다: "+err.message);}};
+  r.readAsArrayBuffer(f);};
+let pasteTimer=null;
+$("pasteText").oninput=()=>{clearTimeout(pasteTimer);pasteTimer=setTimeout(()=>setSheet(parseCSV($("pasteText").value.replace(/^﻿/,"").replace(/\s+$/,"")),true),250);};
+$("tabPaste").onclick=()=>{$("tabPaste").classList.add("on");$("tabFile").classList.remove("on");if(!sheet.rows.length)$("pasteBox").classList.remove("hidden");$("fileBox").classList.add("hidden");};
+$("tabFile").onclick=()=>{$("tabFile").classList.add("on");$("tabPaste").classList.remove("on");$("fileBox").classList.remove("hidden");$("pasteBox").classList.add("hidden");};
+function parseCSV(text){const delim=text.includes("\t")?"\t":",";const rows=[];let row=[],cur="",q=false;
+  for(let i=0;i<text.length;i++){const c=text[i];
+    if(q){if(c==='"'){if(text[i+1]==='"'){cur+='"';i++;}else q=false;}else cur+=c;}
+    else if(c==='"'&&cur==="")q=true;
+    else if(c===delim){row.push(cur);cur="";}
+    else if(c==="\n"||c==="\r"){if(c==="\r"&&text[i+1]==="\n")i++;row.push(cur);rows.push(row);row=[];cur="";}
+    else cur+=c;}
+  if(cur!==""||row.length){row.push(cur);rows.push(row);}return rows;}
+const XLSX_TYPE="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+$("sampleXls").onclick=()=>{
+  const aoa=[["번호","이름","자율 활동 기록","진로 활동 기록","행특 관찰 기록"],["10101","홍길동","학급 자치회 서기","생명과학 진로 탐색 보고서","모둠 활동에서 친구를 도움"]];
+  if(!window.XLSX){download(new Blob(["﻿"+aoa.map(r=>r.map(c=>`"${c.replace(/"/g,'""')}"`).join(",")).join("\r\n")],{type:"text/csv"}),"학생데이터_양식.csv");return;}
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(aoa),"학생데이터");download(new Blob([XLSX.write(wb,{bookType:"xlsx",type:"array"})],{type:XLSX_TYPE}),"학생데이터_양식.xlsx");};
+
+// ======================= 프롬프트·호출 =======================
+function buildSystem(c){
+  const extra=c.custom.filter(x=>x.text.trim()).map(x=>`<${x.name}>\n${x.text.trim()}\n</${x.name}>`).join("\n\n");
+  const named={};c.custom.forEach(x=>named[x.name]=x.text.trim()||"없음");
+  const map={"금지어":c.ref.forbidden,"핵심지침":c.ref.guide,"초점역량":c.ref.competency,"예시":c.ref.examples,"활동안내":(c.activity||"").trim()||"없음",
+    "영역":c.A.name,"약칭":c.A.short,"과목":(c.subject||"").trim()||"해당 과목","최소바이트":c.minB,"최대바이트":c.maxB,"추가자료":extra||"없음"};
+  return c.ref.template.replace(/\{([^{}\n]{1,40})\}/g,(m,k)=>k in map?map[k]:k in named?named[k]:m);}
+function genOpts(){const manual=$("genMode").value==="manual";
+  return {manual,effort:$("effort").value,maxTok:Math.max(1000,+$("maxTok").value||16000)};}
+let noEffort={};  // 노력 설정을 거부한 모델 기억
+async function callLLM(sys,messages,signal){
+  const p=$("provider").value,key=$("apiKey").value.trim(),model=$("model").value,o=genOpts();
+  const useEffort=o.manual&&!noEffort[p+model];
+  const maxTok=o.manual?o.maxTok:16000;
+  let res,data,body;
+  try{
+  if(p==="anthropic"){
+    body={model,max_tokens:maxTok,system:[{type:"text",text:sys,cache_control:{type:"ephemeral"}}],messages};
+    if(useEffort)body.output_config={effort:o.effort};
+    res=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",signal,headers:{"content-type":"application/json","x-api-key":key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},body:JSON.stringify(body)});
+    data=await res.json(); if(!res.ok) throw new Error(data.error?.message||res.status);
+    if(data.stop_reason==="refusal")throw new Error("모델이 이 요청에 답하지 않았습니다(안전 정책).");
+    const txt=data.content.filter(c=>c.type==="text").map(c=>c.text).join("").trim();
+    if(data.stop_reason==="max_tokens"&&!/<\/(과세특|초안|자율|동아리|진로|행특)>/.test(txt)&&!txt)throw new Error("최대 토큰이 부족해 답이 잘렸습니다. 노력·토큰 설정에서 최대 토큰을 늘려주세요.");
+    return txt;
+  }
+  if(p==="openai"){
+    body={model,messages:[{role:"system",content:sys},...messages]};
+    if(o.manual)body.max_completion_tokens=maxTok;
+    if(useEffort)body.reasoning_effort=o.effort==="xhigh"?"high":o.effort;
+    res=await fetch("https://api.openai.com/v1/chat/completions",{method:"POST",signal,headers:{"content-type":"application/json","authorization":"Bearer "+key},body:JSON.stringify(body)});
+    data=await res.json(); if(!res.ok) throw new Error(data.error?.message||res.status);
+    return (data.choices?.[0]?.message?.content||"").trim();
+  }
+  body={systemInstruction:{parts:[{text:sys}]},contents:messages.map(m=>({role:m.role==="assistant"?"model":"user",parts:[{text:m.content}]}))};
+  if(o.manual){body.generationConfig={maxOutputTokens:maxTok};
+    if(useEffort)body.generationConfig.thinkingConfig={thinkingBudget:{low:1024,medium:4096,high:12000,xhigh:24000}[o.effort]};}
+  res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,{method:"POST",signal,headers:{"content-type":"application/json","x-goog-api-key":key},body:JSON.stringify(body)});
+  data=await res.json(); if(!res.ok) throw new Error(data.error?.message||res.status);
+  return (data.candidates?.[0]?.content?.parts||[]).filter(x=>!x.thought).map(x=>x.text||"").join("").trim();
+  }catch(e){
+    // 모델이 노력 설정을 지원하지 않으면 빼고 다시 요청
+    if(useEffort&&res&&res.status===400&&/effort|reasoning|thinking|output_config|budget/i.test(String(e.message))){noEffort[p+model]=true;return callLLM(sys,messages,signal);}
+    throw e;}
+}
+async function withRetry(fn){for(let i=0;;i++){try{return await fn();}catch(e){
+  if(e.name==="AbortError"||i>=2||!/rate|overloaded|429|529|500|503/i.test(String(e.message)))throw e;
+  await new Promise(r=>setTimeout(r,3000*(i+1)));}}}
+function parseOut(t,a){
+  const tags=[AREAS[a].short,"과세특","초안"].map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|");
+  const g=t.match(new RegExp(`<(${tags})>([\\s\\S]*?)(</\\1>|$)`));
+  const an=t.match(/<정보[ _]분석>([\s\S]*?)<\/정보[ _]분석>/);
+  let body=g?g[2]:t.replace(/<정보[ _]분석>[\s\S]*?<\/정보[ _]분석>/,"");
+  body=body.replace(/\(여기에[^)]*\)/,"").replace(/\s*\n+\s*/g," ").replace(/^["“']|["”']$/g,"").trim();
+  return {body,analysis:an?an[1].trim():""};}
+async function generate(r,signal){
+  const c=cfg(r.area),sys=buildSystem(c),tag=tagOf(r.area,c.ref.template);
+  const prevTxt=r.prev&&r.prev.length?"\n\n[이미 작성된 다른 영역 초안]\n"+r.prev.map(p=>`<${p.short} 초안>\n${p.out}\n</${p.short} 초안>`).join("\n")+
+    `\n\n위 초안에 이미 쓴 활동·사례·표현은 이번 ${c.A.short}에서 다시 쓰지 마세요. 남은 자료 가운데 ${c.A.name}에 어울리는 내용만 골라 쓰고, 자료에 없는 내용은 지어내지 마세요.`:"";
+  const msgs=[{role:"user",content:(r.area==="setuek"?"다음은 학생보고서 내용입니다.":"다음은 학생 자료입니다.")+"\n\n"+r.content+prevTxt}];
+  const raw=await withRetry(()=>callLLM(sys,msgs,signal));
+  const out=parseOut(raw,r.area);r.analysis=out.analysis;r.out=out.body;
+  const b=neisBytes(r.out);
+  if(c.fixLen==="1"&&b>0&&(b<c.minB||b>c.maxB)){
+    r.state="분량 맞추는 중…";r.update();
+    const fix=`방금 작성한 ${c.A.short}은(는) ${b}바이트입니다. 내용과 문체는 유지하면서 ${b<c.minB?"근거가 되는 자료 내용을 더 구체적으로 풀어":"덜 중요한 문장을 줄여"} 공백 포함 ${c.minB}~${c.maxB}바이트가 되도록 다시 작성하세요. 자료에 없는 내용은 추가하지 마세요. <${tag}>과 </${tag}> 사이에 본문만 출력하세요.`;
+    const raw2=await withRetry(()=>callLLM(sys,[...msgs,{role:"assistant",content:raw},{role:"user",content:fix}],signal));
+    const o2=parseOut(raw2,r.area);if(o2.body){const b2=neisBytes(o2.body),d=x=>x<c.minB?c.minB-x:x>c.maxB?x-c.maxB:0;if(d(b2)<d(b))r.out=o2.body;}
+  }
+}
+
+// ======================= 결과 =======================
+let results=[],resAreas=[],curRes=null,unsaved=false,resHeaders=[],running=false,resMode="none";
+window.addEventListener("beforeunload",e=>{if(running){e.preventDefault();e.returnValue="";}});
+// 결과 자동 보관: 이 컴퓨터 브라우저에 저장 → 닫았다 열어도 남음
+const RES_KEY="sgb_results";let saveT=null;
+function saveResults(){clearTimeout(saveT);saveT=setTimeout(()=>{
+  if(!results.length){store.del(RES_KEY);return;}
+  store.set(RES_KEY,JSON.stringify({at:Date.now(),resAreas,resHeaders,resMode,items:results.map(r=>({idx:r.idx,row:r.row,area:r.area,id:r.id,content:r.content,out:r.out,analysis:r.analysis,
+    state:r.state==="생성 중…"||r.state==="대기"?"중지됨":r.state}))}));},300);}
+function restoreResults(){let d;try{d=JSON.parse(store.get(RES_KEY)||"null");}catch(e){}
+  if(!d||!d.items||!d.items.length)return;resAreas=d.resAreas.filter(a=>AREAS[a]);resHeaders=d.resHeaders||[];resMode=d.resMode||"none";
+  d.items.filter(it=>AREAS[it.area]).forEach(it=>{const r=addRow(it);r.out=it.out||"";r.analysis=it.analysis||"";r.state=it.state||"완료";r.update();});
+  if(!resAreas.length)return;showRes(resAreas[0]);const t=new Date(d.at);
+  $("resSaved").textContent=`${t.getMonth()+1}월 ${t.getDate()}일 ${t.getHours()}:${String(t.getMinutes()).padStart(2,"0")}에 만든 결과를 불러왔습니다.`;}
+function areaStat(a){const rs=results.filter(r=>r.area===a);return {n:rs.length,done:rs.filter(r=>r.state==="완료").length,
+  flag:rs.filter(r=>r.out&&(r.flags||[]).length).length,err:rs.filter(r=>String(r.state).startsWith("오류")).length};}
+function updateSummary(){if(!curRes){$("resSum").textContent="";return;}const s=areaStat(curRes);
+  $("resSum").textContent=`${AREAS[curRes].short}: ${s.n}명 중 완료 ${s.done}명`+(s.flag?` · 확인 필요 ${s.flag}개`:"")+(s.err?` · 오류 ${s.err}개`:"");
+  document.querySelectorAll("#resTabs button").forEach(b=>{const a=b.dataset.a,st=areaStat(a);b.textContent=AREAS[a].label+(st.flag||st.err?` (${st.flag+st.err})`:"");});}
+function applyFilter(){const only=$("onlyFlag").checked;
+  results.forEach(r=>r.tr.classList.toggle("hidden",r.area!==curRes||(only&&!((r.flags||[]).length&&r.out)&&!String(r.state).startsWith("오류"))));}
+$("onlyFlag").onchange=applyFilter;
+function renderResTabs(){const t=$("resTabs");t.innerHTML="";t.classList.toggle("hidden",resAreas.length<2);
+  resAreas.forEach(a=>{const b=document.createElement("button");b.dataset.a=a;b.textContent=AREAS[a].label;b.classList.toggle("on",a===curRes);b.onclick=()=>showRes(a);t.appendChild(b);});
+  $("copyAllAreas").classList.toggle("hidden",resAreas.length<2);updateSummary();}
+function showRes(a){curRes=a;applyFilter();
+  $("resName").textContent=AREAS[a].short+" 초안";renderResTabs();}
+function addRow(item){
+  const r={...item,out:"",analysis:"",state:"대기"};results.push(r);
+  const tr=document.createElement("tr");r.tr=tr;
+  tr.innerHTML=`<td class="sid"></td><td class="out"><div class="draft"></div><textarea class="hidden"></textarea></td>
+    <td class="bytes"><b></b><span class="note cnt"></span></td>
+    <td class="tools"><span class="note st"></span><div class="flags"></div>
+      <div class="row"><button class="sec sm edit">수정</button><button class="sec sm copy1">복사</button><button class="sec sm regen">다시 생성</button></div>
+      <details><summary>정보 분석·보낸 자료</summary><pre class="ana"></pre></details></td>`;
+  tr.querySelector(".sid").textContent=item.id||"-";
+  const dv=tr.querySelector(".draft"),ta=tr.querySelector("textarea"),bt=tr.querySelector(".bytes"),st=tr.querySelector(".st"),fl=tr.querySelector(".flags"),ana=tr.querySelector(".ana"),eb=tr.querySelector(".edit");
+  const refresh=(prop=true)=>{const c=cfg(r.area),b=neisBytes(r.out);
+    bt.querySelector("b").textContent=(r.out||r.state==="완료")?b:"";
+    bt.querySelector(".cnt").textContent=r.out?`${[...r.out].length}자`:(r.state==="완료"?"빈칸":"");
+    bt.classList.toggle("over",!!r.out&&(b<c.minB||b>c.maxB));
+    r.flags=checkText(r.out,c).concat(overlapFlags(r));fl.textContent=r.flags.join(" / ");
+    if(prop)results.forEach(x=>{if(x!==r&&x.idx===r.idx&&x.refresh)x.refresh(false);});
+    if(r.area===curRes)updateSummary();saveResults();};
+  r.refresh=refresh;
+  r.update=()=>{dv.textContent=r.out;if(ta.classList.contains("hidden"))ta.value=r.out;
+    st.textContent=r.state;st.className="note st "+(r.state==="완료"?"st-ok":r.state.startsWith("오류")?"warn":"");
+    ana.textContent=(r.analysis?"[정보 분석]\n"+r.analysis+"\n\n":"")+"[보낸 자료]\n"+(r.content||"(없음)")+(r.prev&&r.prev.length?`\n\n[함께 보낸 다른 영역 초안: ${r.prev.map(p=>p.short).join(", ")}]`:"");refresh();};
+  ta.oninput=()=>{r.out=ta.value;dv.textContent=r.out;refresh();};
+  eb.onclick=()=>{const editing=!ta.classList.contains("hidden");
+    if(editing){r.out=ta.value.trim();ta.classList.add("hidden");dv.classList.remove("hidden");eb.textContent="수정";r.update();}
+    else{ta.value=r.out;ta.classList.remove("hidden");dv.classList.add("hidden");eb.textContent="수정 완료";ta.focus();}};
+  tr.querySelector(".copy1").onclick=async e=>{try{await navigator.clipboard.writeText(r.out);e.target.textContent="복사됨";setTimeout(()=>e.target.textContent="복사",1200);}catch(err){alert("복사가 막혔습니다. 글자를 드래그해 복사해 주세요.");}};
+  tr.querySelector(".regen").onclick=async()=>{if(!$("apiKey").value.trim())return alert("API 키를 먼저 넣어주세요.");
+    r.state="생성 중…";r.prev=resMode==="seq"?prevDrafts(r,false):null;r.update();
+    try{await generate(r,new AbortController().signal);r.state="완료";}catch(e){r.state="오류: "+explainError(e,$("provider").value);}r.update();};
+  $("results").appendChild(tr);$("empty").style.display="none";r.update();return r;
+}
+
+let ctrl=null;
+function prevDrafts(r,onlyBefore){const i=resAreas.indexOf(r.area);
+  return results.filter(x=>x.idx===r.idx&&x.area!==r.area&&x.out&&(!onlyBefore||resAreas.indexOf(x.area)<i))
+    .sort((p,q)=>resAreas.indexOf(p.area)-resAreas.indexOf(q.area)).map(x=>({short:AREAS[x.area].short,out:x.out}));}
+const EMPTY_RE=/^(없음|없다|x|-)$/i;
+function colsContent(r,test){return sheet.headers.map((h,i)=>{const v=r[i];if(!test(sheet.roles[i])||!v||EMPTY_RE.test(v))return "";return `${h}: ${v}`;}).filter(Boolean).join("\n");}
+const sharedContent=r=>colsContent(r,x=>x==="content");
+const onlyContent=(r,a)=>colsContent(r,x=>x==="only:"+a);
+function checkReady(){
+  if(!$("apiKey").value.trim()){$("status").innerHTML='<span class="warn">1번 API 설정에서 키를 먼저 넣어주세요.</span>';return false;}
+  if(!sheet.rows.length){$("status").innerHTML='<span class="warn">학생 데이터를 먼저 붙여넣거나 첨부해 주세요.</span>';return false;}
+  if(!sheet.roles.some(r=>r==="content"||r.startsWith("only:"))){$("status").innerHTML='<span class="warn">AI에 보낼 내용 열을 하나 이상 정해주세요.</span>';return false;}
+  return true;}
+function busy(on){running=on;$("run").disabled=on;$("runSplit").disabled=on;$("stop").classList.toggle("hidden",!on);if(!on)renderDup();}
+async function startGen(mode,areas,contentOf){
+  if(results.length&&!confirm("이전 결과를 지우고 새로 생성할까요? (필요하면 먼저 엑셀로 내려받으세요)"))return;
+  const total=sheet.rows.length*areas.length;
+  if(total>=30&&!confirm(`학생 ${sheet.rows.length}명 × 영역 ${areas.length}개 = 초안 ${total}건을 만듭니다.\n건마다 API 요금이 나가요. 진행할까요?\n(처음이라면 학생 2~3명으로 먼저 시험해 보는 것을 권해요.)`))return;
+  results=[];$("onlyFlag").checked=false;unsaved=true;$("results").innerHTML="";resAreas=[...areas];resMode=mode;resHeaders=[...sheet.headers];$("resSaved").textContent="";
+  resAreas.forEach(a=>sheet.rows.forEach((row,idx)=>addRow({idx,row,area:a,id:studentId(row)||`${idx+1}번째 줄`,content:contentOf(row,idx,a)})));
+  showRes(resAreas[0]);$("prog").classList.remove("hidden");$("prog").firstElementChild.style.width="0";
+  $("resTabs").closest("section").scrollIntoView({behavior:"smooth",block:"start"});
+  ctrl=new AbortController();busy(true);
+  const rowsOf=i=>resAreas.map(a=>results.find(t=>t.idx===i&&t.area===a));
+  // 1번 방식은 학생 한 명의 영역을 순서대로(앞 초안을 넘겨야 하므로), 나머지는 한 건씩
+  const units=[];sheet.rows.forEach((_,i)=>{if(mode==="seq")units.push(rowsOf(i));else rowsOf(i).forEach(r=>units.push([r]));});
+  const N=results.length;let done=0,fail=0,next=0;
+  const worker=async()=>{while(next<units.length){for(const r of units[next++]){
+    if(ctrl.signal.aborted){r.state="중지됨";r.update();continue;}
+    if(!r.content){r.state="완료";r.out="";r.update();done++;continue;}
+    r.prev=mode==="seq"?prevDrafts(r,true):null;r.state="생성 중…";r.update();
+    try{await generate(r,ctrl.signal);r.state="완료";done++;}
+    catch(e){r.state=e.name==="AbortError"?"중지됨":"오류: "+explainError(e,$("provider").value);fail++;}
+    r.update();$("status").textContent=`${done+fail} / ${N} 처리됨`;$("prog").firstElementChild.style.width=((done+fail)/N*100)+"%";}}};
+  $("status").textContent=`0 / ${N} 처리 중… (학생 ${sheet.rows.length}명 × 영역 ${resAreas.length}개${mode==="seq"?", 1번 방식":mode==="split"?", 2번 방식":""})`;
+  await Promise.all([worker(),worker(),worker()]);
+  const flagged=results.filter(r=>r.out&&(r.flags||[]).length).length,ov=results.filter(r=>(r.flags||[]).some(f=>f.includes("겹침:"))).length;
+  $("status").textContent=`완료 ${done}건${fail?`, 실패·중지 ${fail}건`:""}${flagged?` · 확인이 필요한 초안 ${flagged}개(빨간 표시)`:""}${ov?`, 그중 겹침 ${ov}개`:""}`;
+  busy(false);saveResults();setTimeout(()=>$("prog").classList.add("hidden"),800);updateSummary();
+}
+$("run").onclick=async()=>{
+  if(!checkReady())return;
+  const mode=effMode();
+  if(mode==="split"){
+    if(!sheet.roles.includes("content")){$("status").textContent="'모든 영역에 보냄' 열이 없어 나눌 자료가 없습니다. 'OO에만 보냄' 열 그대로 바로 작성합니다.";return startGen("none",[...selAreas],(row,idx,a)=>studentContent(row,a));}
+    return startSplit();}
+  startGen(mode,mode==="seq"?orderedAreas():[...selAreas],(row,idx,a)=>studentContent(row,a));
+};
+// ----- 2번 방식: 자료 먼저 나누기 -----
+let alloc=null;
+function splitSystem(areas){return `당신은 고등학교 학교생활기록부 작성을 돕는 교사입니다. 한 학생의 자료를 읽고, 자료 속 활동·사례를 아래 영역에 나누어 배정하세요.
+
+<영역>
+${areas.map(a=>`- ${AREAS[a].short} (${AREAS[a].name}): ${AREA_DESC[a]}`).join("\n")}
+</영역>
+
+<규칙>
+1. 같은 활동·사례·문장은 반드시 한 영역에만 넣습니다. 두 영역에 같은 내용을 넣지 마세요.
+2. 각 활동은 성격이 가장 잘 맞는 영역 하나에 넣습니다. 여러 영역에 걸치는 활동이면 더 잘 드러나는 쪽을 고릅니다.
+3. 한 영역에 자료가 지나치게 몰리지 않게 나누되, 맞지 않는 영역에 억지로 넣지는 마세요.
+4. 자료의 문장을 고치거나 요약하지 말고 원문 그대로 옮기세요. 자료에 없는 내용은 쓰지 마세요.
+5. 어느 영역에도 맞지 않는 내용은 <제외>에 넣습니다.
+6. 배정할 내용이 없는 영역은 '없음'이라고 씁니다.
+</규칙>
+
+<출력 형식>
+${areas.map(a=>`<${AREAS[a].short}>\n(이 영역에 넣을 자료 원문)\n</${AREAS[a].short}>`).join("\n")}
+<제외>
+(어느 영역에도 맞지 않는 자료)
+</제외>
+</출력 형식>
+위 형식 외에 다른 말은 쓰지 마세요.`;}
+function parseSplit(t,areas){const o={};
+  [...areas,"제외"].forEach(a=>{const s=a==="제외"?"제외":AREAS[a].short;const m=t.match(new RegExp(`<${s}>([\\s\\S]*?)</${s}>`));
+    let v=m?m[1].trim():"";if(/^\(?없음\)?\.?$/.test(v)||/^\(이 영역에|^\(어느 영역에/.test(v))v="";o[a]=v;});return o;}
+function renderSplitGrid(){const g=$("splitGrid");g.innerHTML="";
+  const hr=document.createElement("tr");["학생",...alloc.areas.map(a=>AREAS[a].short+"에 배정"),"제외"].forEach(h=>{const th=document.createElement("th");th.textContent=h;hr.appendChild(th);});
+  const th=document.createElement("thead");th.appendChild(hr);g.appendChild(th);const tb=document.createElement("tbody");tb.id="splitBody";g.appendChild(tb);
+  alloc.rows.forEach((_,i)=>{const tr=document.createElement("tr");tb.appendChild(tr);renderSplitRow(i);});}
+function renderSplitRow(i){const tr=$("splitBody").children[i],al=alloc.rows[i],row=sheet.rows[i];tr.innerHTML="";
+  const sid=document.createElement("td");sid.className="sid";sid.textContent=studentId(row)||`${i+1}번째 줄`;tr.appendChild(sid);
+  if(!al||al.err){const td=document.createElement("td");td.colSpan=alloc.areas.length+1;td.className=al&&al.err?"warn":"note";
+    td.textContent=al&&al.err?al.err+" (이 학생은 원래 자료를 모든 영역에 보냅니다)":"나누는 중…";tr.appendChild(td);return;}
+  alloc.areas.forEach(a=>{const td=document.createElement("td");const ta=document.createElement("textarea");ta.value=al[a]||"";ta.placeholder="(배정된 자료 없음)";
+    ta.oninput=()=>{al[a]=ta.value;};td.appendChild(ta);tr.appendChild(td);});
+  const ex=document.createElement("td");ex.className="excl";ex.textContent=al["제외"]||"-";tr.appendChild(ex);}
+async function startSplit(){
+  const n=sheet.rows.length,areas=[...selAreas];
+  if(n>=30&&!confirm(`학생 ${n}명의 자료를 먼저 영역별로 나눕니다(학생마다 1번 호출). 진행할까요?`))return;
+  alloc={areas,rows:sheet.rows.map(()=>null),sheetRows:sheet.rows};
+  $("splitBox").classList.remove("hidden");renderSplitGrid();$("splitBox").scrollIntoView({behavior:"smooth",block:"start"});
+  ctrl=new AbortController();busy(true);$("splitStatus").textContent="";
+  const sys=splitSystem(areas);let next=0,done=0;
+  const worker=async()=>{while(next<n){const i=next++;const sc=sharedContent(sheet.rows[i]);
+    if(!sc)alloc.rows[i]=Object.fromEntries(areas.map(a=>[a,""]));
+    else if(ctrl.signal.aborted)alloc.rows[i]={err:"중지됨"};
+    else try{const raw=await withRetry(()=>callLLM(sys,[{role:"user",content:"다음은 학생 자료입니다.\n\n"+sc}],ctrl.signal));alloc.rows[i]=parseSplit(raw,areas);}
+    catch(e){alloc.rows[i]={err:e.name==="AbortError"?"중지됨":"오류: "+explainError(e,$("provider").value)};}
+    done++;renderSplitRow(i);$("status").textContent=`자료 나누기 ${done} / ${n}`;}};
+  $("status").textContent=`자료 나누기 0 / ${n}…`;
+  await Promise.all([worker(),worker(),worker()]);busy(false);
+  const bad=alloc.rows.filter(x=>x&&x.err).length;
+  $("status").textContent=`자료 나누기 완료${bad?` (실패·중지 ${bad}명)`:""}. 아래 표를 확인·수정한 뒤 '이 배분으로 초안 생성'을 누르세요.`;
+}
+$("runSplit").onclick=()=>{if(!alloc)return;if(!checkReady())return;
+  if(alloc.sheetRows!==sheet.rows)return alert("학생 데이터가 바뀌었습니다. '자료 나누기 시작'으로 다시 나눠주세요.");
+  const bad=alloc.rows.filter(x=>!x||x.err).length;
+  if(bad&&!confirm(`${bad}명은 나누기에 실패해 원래 자료를 모든 영역에 보냅니다. 진행할까요?`))return;
+  startGen("split",alloc.areas,(row,idx,a)=>{const al=alloc.rows[idx];const part=al&&!al.err?(al[a]||""):sharedContent(row);
+    return [part.trim(),onlyContent(row,a)].filter(Boolean).join("\n");});};
+$("cancelSplit").onclick=()=>{alloc=null;$("splitBox").classList.add("hidden");$("status").textContent="";};
+$("stop").onclick=()=>ctrl&&ctrl.abort();
+
+function today(){const d=new Date();return `${d.getFullYear()}${String(d.getMonth()+1).padStart(2,"0")}${String(d.getDate()).padStart(2,"0")}`;}
+function download(blob,name){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();}
+function byStudent(){const m=new Map();results.forEach(r=>{if(!m.has(r.idx))m.set(r.idx,{row:r.row,id:r.id,a:{}});m.get(r.idx).a[r.area]=r;});return [...m.values()];}
+$("download").onclick=()=>{
+  if(!results.length)return alert("내려받을 결과가 없습니다.");
+  const head=[...(resHeaders.length?resHeaders:sheet.headers)];resAreas.forEach(a=>{const s=AREAS[a].short;head.push(s+" 초안",s+" 바이트",s+" 확인 필요",s+" 정보 분석");});
+  const aoa=[head,...byStudent().map(s=>{const row=[...s.row];resAreas.forEach(a=>{const r=s.a[a]||{out:"",flags:[],state:"",analysis:""};
+    row.push(r.out,neisBytes(r.out),(r.flags||[]).join(" / ")||(String(r.state).startsWith("오류")?r.state:""),r.analysis);});return row;})];
+  const name=`생기부_초안_${resAreas.map(a=>AREAS[a].short).join("_")}_${today()}`;
+  if(!window.XLSX){download(new Blob(["﻿"+aoa.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(",")).join("\r\n")],{type:"text/csv"}),name+".csv");return;}
+  const ws=XLSX.utils.aoa_to_sheet(aoa);
+  ws["!cols"]=head.map(h=>({wch:/ 초안$/.test(h)?70:/정보 분석$/.test(h)?50:/확인 필요$/.test(h)?24:12}));
+  unsaved=false;const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"초안");download(new Blob([XLSX.write(wb,{bookType:"xlsx",type:"array"})],{type:XLSX_TYPE}),name+".xlsx");
+};
+const escH=t=>String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+async function copyGrid(rows){
+  const html="<table>"+rows.map((r,i)=>"<tr>"+r.map(c=>i?`<td>${escH(c)}</td>`:`<th>${escH(c)}</th>`).join("")+"</tr>").join("")+"</table>";
+  const tsv=rows.map(r=>r.map(c=>String(c).replace(/\t|\n/g," ")).join("\t")).join("\n");
+  try{await navigator.clipboard.write([new ClipboardItem({"text/html":new Blob([html],{type:"text/html"}),"text/plain":new Blob([tsv],{type:"text/plain"})})]);return true;}
+  catch(e){try{await navigator.clipboard.writeText(tsv);return true;}catch(e2){alert("복사가 막혔습니다. 표를 드래그해 복사해 주세요.");return false;}}}
+$("copyTable").onclick=async()=>{if(!results.length)return;const a=curRes;
+  const rows=[["학생",AREAS[a].short+" 초안","바이트"],...results.filter(r=>r.area===a).map(r=>[r.id,r.out,neisBytes(r.out)])];
+  if(!await copyGrid(rows))return;unsaved=false;flash("resStatus","복사했습니다. 엑셀에 붙여넣으면 학생·초안·바이트 세 열로 들어갑니다.");};
+$("copyAllAreas").onclick=async()=>{if(!results.length)return;
+  const head=["학생"];resAreas.forEach(a=>head.push(AREAS[a].short+" 초안",AREAS[a].short+" 바이트"));
+  const rows=[head,...byStudent().map(s=>{const row=[s.id];resAreas.forEach(a=>{const o=s.a[a]?.out||"";row.push(o,neisBytes(o));});return row;})];
+  if(!await copyGrid(rows))return;unsaved=false;flash("resStatus","모든 영역을 한 표로 복사했습니다.");};
+$("copyAll").onclick=async()=>{try{await navigator.clipboard.writeText(results.filter(r=>r.area===curRes).map(r=>r.out.replace(/\t|\n/g," ")).join("\n"));
+  flash("resStatus","이 영역 초안을 학생 순서대로 복사했습니다.");}catch(e){flash("resStatus","복사가 막혔습니다. 엑셀로 내려받기를 써주세요.");}};
+$("clear").onclick=()=>{if(!confirm("결과를 모두 지울까요? 이 컴퓨터에 보관된 결과도 함께 지워집니다."))return;results=[];unsaved=false;curRes=null;resAreas=[];resHeaders=[];store.del(RES_KEY);$("resSaved").textContent="";$("results").innerHTML="";$("empty").style.display="";renderResTabs();};
+
+loadArea();updateGenHelp();restoreResults();
+$("openGuide").onclick=()=>$("guide").showModal();$("closeGuide").onclick=()=>$("guide").close();
+$("guide").addEventListener("click",e=>{if(e.target===$("guide"))$("guide").close();});
+if(!store.get("sgb_seenGuide")){store.set("sgb_seenGuide","1");$("guide").showModal();}
+</script>
+</body>
+</html>
