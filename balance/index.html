@@ -21,6 +21,9 @@
   .stat.main{background:var(--hero);border:1px solid var(--heroLine)}
   .stat.main .val{color:var(--accent);font-size:32px}
   .low .val{color:var(--warn)!important}
+  .stat .val.sm{font-size:19px}
+  .lbar{background:var(--soft);border-radius:4px;height:8px;margin:0 10px}
+  .lbar div{background:var(--accent);border-radius:4px;height:8px}
   button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:7px 14px;cursor:pointer}
   button.pri{background:var(--accent);border-color:var(--accent);color:#fff}
   button:disabled{opacity:.5;cursor:default}
@@ -65,10 +68,18 @@
   </section>
 
   <section class="card">
-    <h2>최근 31일 하루 사용 금액</h2>
+    <h2>하루 사용 금액</h2>
+    <div class="hero" style="margin-bottom:14px">
+      <div class="stat"><div class="lab">최근 7일 평균</div><div class="val sm" id="avg7">–</div></div>
+      <div class="stat"><div class="lab">예상 소진</div><div class="val sm" id="forecast">–</div></div>
+      <div class="stat"><div class="lab">사용량 반영 기준</div><div class="val sm" id="covered">–</div></div>
+    </div>
     <div class="bars" id="bars"></div>
     <div class="axis"><span id="axL"></span><span id="axR"></span></div>
-    <p class="muted">오늘 쓴 금액은 하루가 끝난 뒤(한국 시간 오전 9시) 반영됩니다. 날짜는 UTC 기준입니다.</p>
+    <p class="muted">완료된 날짜만 집계합니다. 오늘 쓴 금액은 다음 날 오전 9시(한국 시간) 이후 반영됩니다. 날짜는 UTC 기준입니다.</p>
+    <details><summary>날짜별 목록 보기</summary>
+      <div style="max-height:420px;overflow-y:auto;margin-top:8px"><table id="dailyList"><tbody></tbody></table></div>
+    </details>
   </section>
 
   <section class="card">
@@ -214,8 +225,15 @@ function getReport() {
   var start = new Date(now.getTime() - 31 * 864e5);
   if (monthStart < start) start = monthStart;
   if (S.charges.length) { var c0 = new Date(S.charges[0].date + 'T00:00:00Z'); if (c0 < start) start = c0; }
-  var costP = relayAll('cost_report', ['starting_at=' + encodeURIComponent(dayIso(start)), 'limit=31', 'group_by%5B%5D=description']);
-  var useP = relayAll('usage_report/messages', ['starting_at=' + encodeURIComponent(dayIso(monthStart)), 'bucket_width=1d', 'limit=31', 'group_by%5B%5D=model'])
+  /* 완료된 날짜(UTC)만 집계: 끝 = 오늘 00:00 UTC */
+  var end = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+  var endQ = 'ending_at=' + encodeURIComponent(dayIso(end));
+  var costP = start < end
+    ? relayAll('cost_report', ['starting_at=' + encodeURIComponent(dayIso(start)), endQ, 'bucket_width=1d', 'limit=31', 'group_by%5B%5D=description'])
+    : Promise.resolve([]);
+  var useP = (monthStart < end
+    ? relayAll('usage_report/messages', ['starting_at=' + encodeURIComponent(dayIso(monthStart)), endQ, 'bucket_width=1d', 'limit=31', 'group_by%5B%5D=model'])
+    : Promise.resolve([]))
     .then(function (u) { return { data: u, err: '' }; }, function (e) { return { data: [], err: e.message }; });
   return Promise.all([costP, useP]).then(function (x) {
     var days = x[0].map(function (b) {
@@ -277,6 +295,28 @@ function render() {
     $('charged').textContent = '–'; $('chargedKrw').textContent = ''; $('spent').textContent = '–'; $('spentKrw').textContent = '';
   }
   $('month').textContent = usd(month); $('monthKrw').textContent = krw(month);
+
+  var recent = days.slice(-7);
+  var avg = recent.length ? recent.reduce(function (a, d) { return a + d.usd; }, 0) / recent.length : 0;
+  $('avg7').textContent = recent.length ? usd(avg) : '–';
+  var fc = '–';
+  if (first && recent.length) {
+    var rem = charged - spent;
+    if (rem <= 0) fc = '소진됨';
+    else if (avg <= 0) fc = '사용 없음';
+    else { var dd = rem / avg; fc = dd < 1 ? '1일 이내' : dd > 365 ? '1년 이상' : '약 ' + Math.floor(dd) + '일 후'; }
+  }
+  $('forecast').textContent = fc;
+  $('covered').textContent = days.length ? days[days.length - 1].date + '까지' : '아직 없음';
+
+  var lmax = Math.max.apply(null, days.map(function (d) { return d.usd; }).concat([0.0001]));
+  var lt = $('dailyList').tBodies[0]; lt.innerHTML = '';
+  days.slice().reverse().forEach(function (d) {
+    var tr = document.createElement('tr');
+    var w = d.usd > 0 ? Math.max(d.usd / lmax * 100, 2) : 0;
+    tr.innerHTML = '<td style="width:96px">' + d.date + '</td><td><div class="lbar"><div style="width:' + w + '%"></div></div></td><td style="width:80px">' + (d.usd === 0 ? '$0' : d.usd < 0.01 ? '&lt;$0.01' : usd(d.usd)) + '</td>';
+    lt.appendChild(tr);
+  });
 
   var last = days.slice(-31), max = Math.max.apply(null, last.map(function (d) { return d.usd; }).concat([0.01]));
   var bars = $('bars'); bars.innerHTML = '';
