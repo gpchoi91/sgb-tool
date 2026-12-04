@@ -126,22 +126,37 @@ pre.ana{white-space:pre-wrap;font:12px/1.5 inherit;color:var(--muted);margin:6px
   <h3>따라 하기</h3>
   <table>
     <tr><td>1. API 설정</td><td>제공사를 고르고 키를 붙여넣은 뒤 <b>키 확인</b>. 모델 목록이 채워지면 하나 고릅니다. 내 컴퓨터라면 <b>이 컴퓨터에 저장</b>을 눌러 다음부터 다시 넣지 않아도 됩니다. 노력·토큰은 "기본값"을 권합니다.</td></tr>
-    <tr><td>2. 작성 설정</td><td>① 만들 영역을 체크합니다(여러 개 가능). ② 영역 탭을 눌러 바이트 범위와 활동 안내(이번 활동이 무엇이었는지 한두 줄)를 적습니다. 영역을 2개 이상 골랐다면 ③에서 내용이 겹치지 않게 하는 방식을 고릅니다.</td></tr>
-    <tr><td>3. 참고 자료</td><td>금지어, 작성 지침, 초점 역량, 예시입니다. 기본 내용이 들어 있어 그대로 써도 되고, 고치면 자동 저장됩니다. <b>AI로 작성·보완</b>으로 초안을 받을 수도 있습니다. 예시를 선생님 문체로 바꾸면 결과 문체가 가장 크게 달라집니다.</td></tr>
-    <tr><td>4. 프롬프트 틀</td><td>AI에게 보내는 전체 지시문입니다. 잘 모르면 건드리지 않아도 됩니다.</td></tr>
-    <tr><td>5. 학생 데이터</td><td>엑셀에서 <b>첫 줄 제목까지 포함해</b> 범위를 복사(Ctrl+C)하고 칸에 붙여넣기(Ctrl+V). 표가 나오면 각 열 제목 아래에서 쓰임새를 고릅니다. 이름·번호는 <b>학생 구분</b>(AI에 보내지 않음), 활동 기록은 <b>보냄</b>으로 둡니다.</td></tr>
-    <tr><td>6. 결과</td><td>초안 생성을 누르면 학생별 초안과 바이트가 나옵니다. 빨간 표시는 바이트 범위 밖, 금지어, 다른 영역과 겹침처럼 확인이 필요한 곳입니다. <b>수정</b>으로 고치거나 <b>다시 생성</b>하고, 끝나면 <b>엑셀로 내려받기</b>나 <b>표 복사</b>로 가져가세요.</td></tr>
+    <tr><td>2. 작성 설정</td><td>① <b>만들 영역</b>을 체크합니다(과세특·동아리·자율·진로·행특 중 여러 개 가능, 학생마다 영역별 초안이 따로 나옴).<br>② <b>영역 탭</b>을 눌러 그 영역의 바이트 범위와 활동 안내(이번 활동이 무엇이었는지 한두 줄)를 적습니다. 영역 탭은 3번·4번 위에도 있고 서로 연결되어, 어디서 바꿔도 같은 영역으로 바뀝니다.<br>③ 영역을 2개 이상 고르면 <b>내용이 겹치지 않게 하는 방식</b>을 고릅니다(아래 설명).</td></tr>
+    <tr><td>3. 참고 자료</td><td>금지어·표현 지침, 분석·작성 핵심 지침, 초점 역량, 예시입니다. 기본 내용이 들어 있어 그대로 써도 되고, 고치면 자동 저장됩니다. <b>금지어·표현 지침은 모든 영역 공통</b>이고 나머지는 영역마다 따로입니다. <b>AI로 작성·보완</b>으로 초안을 받을 수 있고, <b>기본값으로 저장</b>하면 내 기본값이 됩니다. <b>+ 자료 추가</b>로 넣은 자료는 4번 틀에 {자료 이름}을 직접 넣어야 AI에게 전달됩니다(탭을 한 번 더 누르면 삭제). 예시를 선생님 문체로 바꾸면 결과 문체가 가장 크게 달라집니다.</td></tr>
+    <tr><td>4. 프롬프트 틀</td><td>AI에게 보내는 전체 지시문입니다. 잘 모르면 건드리지 않아도 됩니다. 고친 틀은 <b>기본값으로 저장</b>할 수 있습니다.</td></tr>
+    <tr><td>5. 학생 데이터</td><td>엑셀에서 <b>첫 줄 제목까지 포함해</b> 범위를 복사(Ctrl+C)하고 칸에 붙여넣기(Ctrl+V). 표가 나오면 각 열 제목 아래에서 쓰임새를 고릅니다. 이름·번호는 <b>학생 구분</b>(AI에 보내지 않음), 활동 기록은 <b>모든 영역에 보냄</b>, 특정 영역 자료는 <b>OO에만 보냄</b>, 필요 없는 열은 <b>사용 안 함</b>. 엑셀 파일을 직접 첨부해도 됩니다.</td></tr>
+    <tr><td>6. 결과</td><td>초안 생성을 누르면 진행 막대와 함께 학생별 초안과 바이트(NEIS 기준)가 나옵니다. 영역을 여러 개 골랐다면 위쪽 영역 탭으로 바꿔 봅니다. 점검 칸의 빨간 글씨는 바이트 범위 밖, 금지어·특수문자, <b>다른 영역과 겹침</b>처럼 확인이 필요한 곳이고, <b>확인이 필요한 초안만 보기</b>로 그것만 모아 볼 수 있습니다. <b>수정</b>으로 고치거나 <b>다시 생성</b>하고, 끝나면 <b>엑셀로 내려받기</b>나 <b>표 복사</b>로 가져가세요.</td></tr>
   </table>
+
+  <h3>여러 영역을 함께 쓸 때 (2번 작성 설정 ③)</h3>
+  <table>
+    <tr><td>1번 (기본)<br>종합 작성</td><td>학생마다 AI가 자료 전체를 읽고 어떤 활동을 어느 영역에 쓸지 <b>스스로 판단해</b> 고른 영역을 한 번에 씁니다. 영역마다 4번 프롬프트 틀(3번 참고 자료·바이트가 채워진 것)을 하나로 엮고, 겹침 금지 규칙과 공통 출력 형식을 덧붙여 보냅니다. 학생마다 1번 호출이라 가장 저렴하고, 어떤 자료를 어느 영역에 배정했는지는 결과의 '정보 분석'에 나옵니다.</td></tr>
+    <tr><td>2번<br>먼저 나누기</td><td>'자료 나누기 시작'을 누르면 AI가 학생마다 자료를 영역별로 먼저 나눈 표를 보여줍니다. 선생님이 표를 확인·수정한 뒤 '이 배분으로 초안 생성'을 누르면 각 영역은 자기 몫만 받아 씁니다. 가장 확실하지만 호출이 1번 더 듭니다.</td></tr>
+    <tr><td>3번<br>순서대로</td><td>정한 순서대로 영역을 쓰면서 앞 영역 초안을 다음 영역에 넘겨, 이미 쓴 활동은 빼게 합니다. ◀ 버튼으로 순서를 바꿀 수 있습니다.</td></tr>
+  </table>
+  <p class="note" style="margin:4px 0 0">어느 방식이든 같은 학생의 영역별 초안끼리 비슷한 문장이 있으면 점검 칸에 "OO과 겹침"으로 표시됩니다. 문장을 기계적으로 비교하므로 참고용으로 보세요.</p>
 
   <div class="tip">💡 처음에는 <b>학생 2~3명만</b> 붙여넣어 시험해 보고, 결과가 마음에 들 때까지 예시와 지침을 다듬은 다음 반 전체를 돌리세요.</div>
 
   <h3>꼭 알아둘 점</h3>
   <ul>
-    <li><b>생성 중에는 창을 닫지 마세요.</b> 다 만든 결과는 이 브라우저에 자동 보관되어 닫았다 열어도 남습니다.</li>
+    <li><b>생성 중에는 창을 닫지 마세요.</b> 다 만든 결과는 이 브라우저에 자동 보관되어 닫았다 열어도 남고, <b>결과 비우기</b>를 누르면 지워집니다.</li>
     <li><b>공용 PC</b>에서는 키를 저장하지 말고, 다 쓴 뒤 <b>결과 비우기</b>를 눌러 학생 내용을 지우세요.</li>
+    <li>키·지침·결과는 <b>이 브라우저에만</b> 저장됩니다. 다른 선생님이나 다른 컴퓨터·브라우저와는 공유되지 않습니다.</li>
     <li>학생 구분 열은 AI에 보내지 않지만, 활동 기록 칸 안에 적힌 이름은 그대로 전송됩니다. 기록 안에는 이름을 쓰지 마세요.</li>
     <li>AI 초안은 출발점일 뿐입니다. <b>자료에 없는 내용이 들어가지 않았는지, 기재 금지 내용이 없는지</b> 반드시 직접 확인하세요.</li>
-    <li>지침을 동료와 나누려면 3번의 <b>이 영역 지침 파일로 내보내기</b>로 파일을 만들어 주고, 받은 사람은 <b>지침 파일 불러오기</b>를 누르면 됩니다.</li>
+    <li><b>지침 나누기</b>: 3번의 <b>이 영역 지침 파일로 내보내기</b>로 파일을 주거나, 팀즈 안에서는 '지침 내용 복사'로 채팅에 보내면 받은 사람이 <b>지침 붙여넣기</b>나 <b>지침 파일 불러오기</b>로 넣습니다.</li>
+  </ul>
+
+  <h3>팀즈 탭에서 쓸 때</h3>
+  <ul>
+    <li>팀즈 안에서는 <b>파일 저장이 막혀</b> 있어, 엑셀로 내려받기·양식 내려받기·지침 내보내기를 누르면 창이 뜹니다. <b>복사</b>해서 엑셀에 붙여넣거나, <b>↗ 브라우저 새 창에서 내려받기</b>를 누르세요(결과가 아주 많으면 복사만 됩니다).</li>
+    <li>그래도 불편하면 오른쪽 위 <b>↗ 브라우저 새 창으로 열기</b>로 브라우저에서 쓰세요. 팀즈와 브라우저는 저장 공간이 달라 키와 지침을 한 번 다시 넣어야 합니다.</li>
   </ul>
 
   <h3>문제가 생기면</h3>
@@ -204,14 +219,26 @@ pre.ana{white-space:pre-wrap;font:12px/1.5 inherit;color:var(--muted);margin:6px
     <textarea id="activity" style="min-height:70px" placeholder="예: 1학기 학급 자치회 활동과 학급 캠페인"></textarea></div>
   </div></div>
   <div class="step hidden" id="dupStep"><span class="num">③</span><div style="flex:1;min-width:0"><label style="color:var(--ink);font-weight:600">여러 영역 내용 겹치지 않게 하기</label>
-    <select id="dupMode" style="max-width:460px">
-      <option value="seq">1번 방식: 순서대로 쓰고, 앞 영역 초안을 다음 영역에 넘김</option>
+    <select id="dupMode" style="max-width:600px">
+      <option value="all">1번 방식 (기본): AI가 자료를 보고 영역을 스스로 판단해 한 번에 종합 작성</option>
       <option value="split">2번 방식: 자료를 먼저 영역별로 나누고, 확인한 뒤 작성</option>
-      <option value="all">3번 방식: AI가 자료를 보고 영역을 스스로 판단해 한 번에 종합 작성</option>
+      <option value="seq">3번 방식: 순서대로 쓰고, 앞 영역 초안을 다음 영역에 넘김</option>
       <option value="none">사용 안 함 (영역마다 따로 작성)</option>
     </select>
     <div id="dupOrderBox" style="margin-top:8px"><span class="note">작성 순서 (◀ 누르면 앞으로): </span><span class="ordchips" id="dupOrder"></span></div>
     <p class="note" id="dupHelp" style="margin:6px 0 0"></p>
+    <div id="allInfo" class="hidden" style="margin-top:6px;padding:8px 12px;border-radius:8px;background:var(--soft);font-size:13px">
+      <b>종합 작성 지시문은 이렇게 만들어집니다</b>
+      <ol style="margin:4px 0 0;padding-left:20px">
+        <li><b>종합 안내</b>: 여러 영역을 함께 쓰고, 자료를 읽어 어느 영역에 쓸지 스스로 나누라는 지시</li>
+        <li><b>공통 규칙</b>: 같은 활동·표현은 한 영역에만, 한 영역에 몰리지 않게, 'OO에만 보냄' 자료는 그 영역에만, 자료에 없는 내용 금지, 영역별 바이트 지키기</li>
+        <li><b>금지어·표현 지침</b>: 3번 참고 자료의 공통 내용을 한 번만</li>
+        <li><b>영역별 지시문</b>: 고른 영역마다 <b>4번 프롬프트 틀</b>에 3번 참고 자료와 바이트를 채운 내용 그대로</li>
+        <li><b>공통 출력 형식</b>: 영역별 틀의 출력 형식 대신 '정보 분석 + 영역별 본문' 하나로</li>
+      </ol>
+      <p style="margin:4px 0 0">4번 프롬프트 틀을 고치면 이 방식에도 그대로 반영됩니다. 영역별 틀과 공통 규칙이 부딪히면 공통 규칙이 우선합니다.</p>
+      <details style="margin-top:4px" id="allPrevBox"><summary>지금 설정으로 만들어지는 지시문 전체 보기</summary><pre class="ana" id="allPreview" style="max-height:360px;overflow:auto"></pre></details>
+    </div>
     <p class="note" style="margin:4px 0 0">어느 방식이든 결과의 점검 칸에, 같은 학생의 다른 영역 초안과 비슷한 문장이 있으면 "OO과 겹침"으로 표시합니다(API 비용 없음).</p></div></div>
 </section>
 
@@ -246,6 +273,7 @@ pre.ana{white-space:pre-wrap;font:12px/1.5 inherit;color:var(--muted);margin:6px
   <h2>4. 전체 프롬프트 틀 <span class="note editTag"></span></h2>
   <div class="areabar"><span class="note">영역</span><div class="tabs areatabs areaSel"></div></div>
   <p class="note" style="margin-top:-6px">AI에게 보내는 전체 지시문입니다. <b>{금지어} {핵심지침} {초점역량} {예시} {활동안내} {영역} {약칭} {과목} {최소바이트} {최대바이트} {추가자료}</b> 자리에 각 칸의 내용이 들어갑니다. + 버튼으로 추가한 자료는 <b>{자료 이름}</b>을 여기에 직접 넣어야 AI에게 전달됩니다({추가자료}는 추가 자료 전체). 결과는 <b id="tagHelp"></b> 태그 안의 내용만 가져옵니다.</p>
+  <p class="note hidden" id="tplAllNote" style="padding:6px 10px;border-radius:8px;background:var(--soft);color:var(--ink)">지금 2번 작성 설정 ③에서 <b>1번 종합 작성</b>이 선택되어 있어, 이 틀은 고른 다른 영역의 틀과 하나로 엮여서 쓰입니다(출력 형식 부분만 공통 형식으로 바뀜).</p>
   <details><summary>펼쳐서 보기·수정</summary>
     <textarea id="tplText" style="margin-top:8px"></textarea>
     <div class="row" style="margin-top:6px">
@@ -826,9 +854,9 @@ const AREA_DESC={setuek:"해당 교과 수업 시간의 탐구·발표·보고�
 const DUP_HELP={
   seq:"학생마다 위 순서대로 씁니다. 뒤 영역을 쓸 때 앞에서 쓴 초안을 함께 보내, 이미 쓴 활동과 표현은 빼고 그 영역에 맞는 자료만 쓰게 합니다. 앞 영역이 자료를 먼저 가져가니 자료가 많이 필요한 영역을 앞에 두세요. 앞 초안만큼 입력이 늘어 비용이 조금 늘어납니다.",
   split:"'자료 나누기 시작'을 누르면 AI가 학생마다 '모든 영역에 보냄' 열의 자료를 영역별로 먼저 나눕니다(학생마다 1번 호출 추가). 나눈 표를 확인·수정한 뒤 '이 배분으로 초안 생성'을 누르면 각 영역은 자기 몫만 받아 씁니다. 'OO에만 보냄' 열은 나누지 않고 그 영역에 그대로 보냅니다.",
-  all:"학생마다 AI가 자료 전체를 읽고 어떤 활동을 어느 영역에 쓸지 스스로 판단해, 고른 영역을 한 번에 함께 작성합니다(학생마다 1번 호출로 가장 저렴). 영역마다 4번 프롬프트 틀(그 안에 3번 참고 자료와 바이트가 채워진 것)을 하나로 엮고, 겹침 금지·자료 배정 규칙과 공통 출력 형식을 덧붙여 보냅니다. 금지어는 한 번만 넣습니다. 어떤 자료를 어느 영역에 배정했는지는 결과의 '정보 분석'에서 볼 수 있습니다.",
+  all:"학생마다 AI가 자료 전체를 읽고 어떤 활동을 어느 영역에 쓸지 스스로 판단해, 고른 영역을 한 번에 함께 작성합니다(학생마다 1번 호출로 가장 저렴). AI가 어떤 자료를 어느 영역에 배정했는지는 결과의 '정보 분석'에서 볼 수 있습니다.",
   none:"영역마다 같은 자료를 받아 따로 씁니다. 겹침은 결과 점검 칸에서만 확인합니다."};
-let dupMode=store.get("sgb_dupMode")||"seq";
+let dupMode=store.get("sgb_dupMode2")||"all";
 let dupOrder;try{dupOrder=JSON.parse(store.get("sgb_dupOrder")||"null");}catch(e){}
 function orderedAreas(){const o=(Array.isArray(dupOrder)?dupOrder:[]).filter(a=>selAreas.includes(a));selAreas.forEach(a=>{if(!o.includes(a))o.push(a);});return o;}
 function effMode(){return selAreas.length>1?dupMode:"none";}
@@ -841,8 +869,10 @@ function renderDup(){const multi=selAreas.length>1;$("dupStep").classList.toggle
     if(i){const b=document.createElement("button");b.textContent="◀";b.title="앞으로";
       b.onclick=()=>{const o=orderedAreas();[o[i-1],o[i]]=[o[i],o[i-1]];dupOrder=o;store.set("sgb_dupOrder",JSON.stringify(o));renderDup();};c.prepend(b);}
     box.appendChild(c);});
+  $("allInfo").classList.toggle("hidden",dupMode!=="all");$("tplAllNote").classList.toggle("hidden",!(multi&&dupMode==="all"));
   if(!running)$("run").textContent=multi&&dupMode==="split"?"자료 나누기 시작":"초안 생성";}
-$("dupMode").onchange=()=>{dupMode=$("dupMode").value;store.set("sgb_dupMode",dupMode);renderDup();};
+$("allPrevBox").addEventListener("toggle",()=>{if($("allPrevBox").open)$("allPreview").textContent=buildAllSystem([...selAreas]);});
+$("dupMode").onchange=()=>{dupMode=$("dupMode").value;store.set("sgb_dupMode2",dupMode);renderDup();};
 function renderChips(){
   const box=$("areaChecks");box.innerHTML="";
   AREA_KEYS.forEach(a=>{const l=document.createElement("label");l.className=selAreas.includes(a)?"on":"";
@@ -1137,7 +1167,7 @@ async function generate(r,signal){
   }
 }
 
-// ----- 3번 방식: 한 번에 종합 작성 -----
+// ----- 1번 방식: 한 번에 종합 작성 -----
 function allContent(row,areas){const parts=[sharedContent(row)];
   areas.forEach(a=>{const o=onlyContent(row,a);if(o)parts.push(`[${AREAS[a].short}에만 쓸 자료]\n${o}`);});
   return parts.filter(Boolean).join("\n\n");}
@@ -1278,12 +1308,12 @@ async function startGen(mode,areas,contentOf){
   $("resTabs").closest("section").scrollIntoView({behavior:"smooth",block:"start"});
   ctrl=new AbortController();busy(true);
   const rowsOf=i=>resAreas.map(a=>results.find(t=>t.idx===i&&t.area===a));
-  // 1번 방식은 학생 한 명의 영역을 순서대로(앞 초안을 넘겨야 하므로), 나머지는 한 건씩
+  // 3번 방식은 학생 한 명의 영역을 순서대로(앞 초안을 넘겨야 하므로), 나머지는 한 건씩
   const units=[];sheet.rows.forEach((_,i)=>{if(mode==="seq"||mode==="all")units.push(rowsOf(i));else rowsOf(i).forEach(r=>units.push([r]));});
   const N=results.length;let done=0,fail=0,next=0;
   const tick=()=>{$("status").textContent=`${done+fail} / ${N} 처리됨`;$("prog").firstElementChild.style.width=((done+fail)/N*100)+"%";};
   const worker=async()=>{while(next<units.length){const unit=units[next++];
-    if(mode==="all"){ // 3번 방식: 학생 한 명의 모든 영역을 한 번에
+    if(mode==="all"){ // 1번 방식: 학생 한 명의 모든 영역을 한 번에
       if(ctrl.signal.aborted){unit.forEach(r=>{r.state="중지됨";r.update();});continue;}
       if(!unit[0].content){unit.forEach(r=>{r.state="완료";r.out="";r.update();});done+=unit.length;tick();continue;}
       unit.forEach(r=>{r.state="생성 중…";r.update();});
@@ -1297,7 +1327,7 @@ async function startGen(mode,areas,contentOf){
     try{await generate(r,ctrl.signal);r.state="완료";done++;}
     catch(e){r.state=e.name==="AbortError"?"중지됨":"오류: "+explainError(e,$("provider").value);fail++;}
     r.update();$("status").textContent=`${done+fail} / ${N} 처리됨`;$("prog").firstElementChild.style.width=((done+fail)/N*100)+"%";}}};
-  $("status").textContent=`0 / ${N} 처리 중… (학생 ${sheet.rows.length}명 × 영역 ${resAreas.length}개${mode==="seq"?", 1번 방식":mode==="split"?", 2번 방식":mode==="all"?", 3번 종합 작성":""})`;
+  $("status").textContent=`0 / ${N} 처리 중… (학생 ${sheet.rows.length}명 × 영역 ${resAreas.length}개${mode==="all"?", 1번 종합 작성":mode==="split"?", 2번 방식":mode==="seq"?", 3번 방식":""})`;
   await Promise.all([worker(),worker(),worker()]);
   const flagged=results.filter(r=>r.out&&(r.flags||[]).length).length,ov=results.filter(r=>(r.flags||[]).some(f=>f.includes("겹침:"))).length;
   $("status").textContent=`완료 ${done}건${fail?`, 실패·중지 ${fail}건`:""}${flagged?` · 확인이 필요한 초안 ${flagged}개(빨간 표시)`:""}${ov?`, 그중 겹침 ${ov}개`:""}`;
