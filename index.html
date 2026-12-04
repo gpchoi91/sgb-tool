@@ -136,7 +136,7 @@ pre.ana{white-space:pre-wrap;font:12px/1.5 inherit;color:var(--muted);margin:6px
   <p style="margin:0 0 8px">선생님이 바꾼 <b>지침(금지어·분석 지침·초점 역량·예시)·프롬프트 틀·영역 설정</b>을 파일 하나로 저장해 두었다가, 설정이 초기화되면 한 번에 되살립니다. 학생 자료와 결과는 들어가지 않습니다(맡겨 둔 작업을 함께 넣을 때만 그 작업의 학생 자료가 들어갑니다).</p>
   <p class="note" style="margin:0 0 10px">학교 PC는 껐다 켜면 원래대로 되돌아가는 경우가 많고, 팀즈 앱도 저장이 지워질 수 있습니다. 백업 파일은 OneDrive·USB·내 메일 등 지워지지 않는 곳에 두세요.</p>
   <h3 style="font-size:15px;margin:10px 0 6px">1) 백업하기</h3>
-  <label style="display:flex;gap:6px;align-items:center;margin:0 0 8px;color:var(--ink)"><input type="checkbox" id="bakKey" style="width:auto"> API 키도 함께 넣기 <span class="note">(이 파일은 남에게 주지 마세요)</span></label>
+  <label style="display:flex;gap:6px;align-items:center;margin:0 0 8px;color:var(--ink)"><input type="checkbox" id="bakKey" checked style="width:auto"> API 키도 함께 넣기 <span class="note">(키가 들어간 파일은 남에게 주거나 공용 폴더에 두지 마세요)</span></label>
   <label id="bakJobRow" class="hidden" style="display:flex;gap:6px;align-items:flex-start;margin:0 0 8px;color:var(--ink)"><input type="checkbox" id="bakJob" checked style="width:auto;margin-top:3px"> <span>지금 <b>맡겨 둔 작업</b>도 함께 넣기 <span class="note">(저장 내용이 지워져도 이 백업을 되살리면 결과를 받아 옵니다. 학생 자료가 함께 들어가니 남에게 주지 마세요)</span></span></label>
   <div class="row"><button id="bakSave">백업 파일로 저장</button><button class="sec" id="bakCopy">백업 내용 복사</button><span class="note st-ok" id="bakStatus"></span></div>
   <div id="bakRestore"><h3 style="font-size:15px;margin:14px 0 6px">2) 되살리기</h3>
