@@ -122,6 +122,9 @@ pre.ana{white-space:pre-wrap;font:12px/1.5 inherit;color:var(--muted);margin:6px
 .progress{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin:4px 0 10px}
 .progress>div{height:100%;background:var(--accent);width:0;transition:width .3s}
 .ressum{font-size:13px;color:var(--muted)}
+.keywrap{position:relative;flex:1;min-width:0;display:block}.keywrap input{width:100%;padding-right:42px}
+.eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:34px;height:30px;padding:0;background:transparent;border:0;color:var(--muted,#666);cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:none}
+.eye:hover{color:var(--ink,#222);background:transparent}.eye svg{width:20px;height:20px}
 </style>
 </head>
 <body>
@@ -278,7 +281,7 @@ pre.ana{white-space:pre-wrap;font:12px/1.5 inherit;color:var(--muted);margin:6px
       </select></div>
     <div style="min-width:0"><label>모델</label><div class="row" style="flex-wrap:nowrap"><select id="model" style="flex:1;min-width:0"></select><button class="sec" id="loadModels" style="white-space:nowrap;padding:8px 10px">목록 새로고침</button></div><div class="note" id="modelInfo"></div></div>
     </div>
-    <div style="grid-column:1/-1"><label>API 키</label><div class="row" style="flex-wrap:nowrap"><input id="apiKey" type="password" autocomplete="off" placeholder="키를 여기에만 붙여넣으세요"><button id="checkKey" style="white-space:nowrap">키 확인</button></div></div>
+    <div style="grid-column:1/-1"><label>API 키</label><div class="row" style="flex-wrap:nowrap"><span class="keywrap"><input id="apiKey" type="password" autocomplete="off" placeholder="키를 여기에만 붙여넣으세요"><button type="button" class="eye" id="eyeKey" title="키 보기" aria-label="키 보기" aria-pressed="false"></button></span><button id="checkKey" style="white-space:nowrap">키 확인</button></div></div>
   </div>
   <div class="row" style="margin-top:8px">
     <span id="keyState" class="note">키를 넣고 "키 확인"을 눌러주세요.</span>
@@ -1873,6 +1876,11 @@ $("bakPaste").onclick=async()=>{$("bak").close();const t=await uiDialog("복사�
 $("openGuide").onclick=()=>{guideTab("easy");$("guide").showModal();};$("closeGuide").onclick=()=>$("guide").close();
 $("guide").addEventListener("click",e=>{if(e.target===$("guide"))$("guide").close();});
 if(!store.get("sgb_seenGuide")){store.set("sgb_seenGuide","1");$("guide").showModal();}
+// 키 보기/가리기 (눈 버튼)
+(()=>{const EYE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+  SHUT='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.9 17.9A10.4 10.4 0 0 1 12 19c-7 0-11-7-11-7a18.5 18.5 0 0 1 5.1-5.9M9.9 5.2A9.6 9.6 0 0 1 12 5c7 0 11 7 11 7a18.6 18.6 0 0 1-2.2 3.2M14.1 14.1a3 3 0 1 1-4.2-4.2"/><path d="M1 1l22 22"/></svg>';
+  const b=$("eyeKey"),k=$("apiKey");const set=show=>{k.type=show?"text":"password";b.innerHTML=show?SHUT:EYE;b.title=show?"키 가리기":"키 보기";b.setAttribute("aria-label",b.title);b.setAttribute("aria-pressed",String(show));};
+  set(false);b.onclick=()=>set(k.type==="password");})();
 </script>
 </body>
 </html>
