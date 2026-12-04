@@ -82,7 +82,7 @@
     </details>
   </section>
 
-  <section class="card" id="modelCard">
+  <section class="card">
     <h2>이번 달 모델별 사용</h2>
     <div style="overflow-x:auto"><table id="models"><thead><tr><th>모델</th><th>금액</th><th>입력 토큰</th><th>캐시 읽기</th><th>캐시 쓰기</th><th>출력 토큰</th></tr></thead><tbody></tbody></table></div>
     <div class="msg err" id="usageErr"></div>
@@ -90,106 +90,63 @@
 
   <section class="card">
     <details id="setup">
-      <summary>⚙️ 설정 (연결 방식 · 주소 · 환율)</summary>
+      <summary>⚙️ 설정 (중계 주소 · 관리자 키 · 충전 내역 · 환율)</summary>
       <div style="margin-top:14px">
-        <h2>0. 연결 방식</h2>
-        <div class="row" style="margin-bottom:6px">
-          <label><input type="radio" name="mode" value="sheet"> 지금 쓰는 잔액 스프레드시트와 연결</label>
-          <label><input type="radio" name="mode" value="direct"> 사이트에서 직접 조회(관리자 키 입력)</label>
-        </div>
-        <div class="sheetOnly">
-          <h2 style="margin-top:18px">1. 스프레드시트 연결 주소</h2>
-          <p class="muted">기존 잔액 스프레드시트(v5 스크립트)의 잔액현황·일별사용량을 그대로 보여 줍니다. 충전 기록과 잔액 부족 메일, 자동 동기화도 지금처럼 시트에서 돌아갑니다. 키는 사이트로 오지 않습니다.</p>
-          <div class="row"><input id="sheetUrl" placeholder="https://script.google.com/macros/s/…/exec" style="flex:1;min-width:220px"><button id="saveSheet" class="pri">저장</button></div>
-          <div class="msg muted" id="sheetMsg"></div>
-          <details style="margin-top:10px"><summary>연결 방법 (처음 한 번)</summary>
-            <ol>
-              <li>잔액 스프레드시트에서 <b>확장 프로그램 → Apps Script</b></li>
-              <li>코드 맨 아래에 아래 코드를 붙여 넣고 저장(Ctrl+S)</li>
-              <li>(처음이면) 함수 목록에서 <b>setupWebApp</b>을 한 번 실행</li>
-              <li><b>배포 → 새 배포 → 웹 앱</b>, 실행 사용자 <b>나</b>, 액세스 권한 <b>모든 사용자</b> → 배포</li>
-              <li>나온 주소(…/exec)를 위 칸에 붙여 넣고 저장</li>
-            </ol>
-            <p class="muted">학교 계정에서 "모든 사용자"가 안 보이면 시트를 개인 Gmail 드라이브로 복사해서 진행해 주세요. 이 주소를 아는 사람은 잔액 숫자를 볼 수 있으니 공유하지 마세요.</p>
-            <textarea id="sheetCode" readonly>/* =========================================
- * 잔액 확인 사이트 연결용 (기존 v5 코드 맨 아래에 추가)
- * - 사이트가 이 주소로 요청하면 잔액현황·일별사용량을 돌려줍니다.
- * - action &#x27;sync&#x27; 이면 동기화 후 돌려줍니다(1분 쿨다운은 기존 syncForWeb 그대로).
- * - 키는 지금처럼 스크립트 속성에만 있고 사이트로 보내지 않습니다.
- * ========================================= */
-function doPost(e) {
-  var req = {};
-  try { req = JSON.parse((e &amp;&amp; e.postData &amp;&amp; e.postData.contents) || &#x27;{}&#x27;); } catch (err) {}
-  try {
-    var res = req.action === &#x27;sync&#x27; ? syncForWeb() : { throttled: false, summary: getSummaryForWeb() };
-    res.daily = getDailyForWeb();
-    res.ok = true;
-    return ContentService.createTextOutput(JSON.stringify(res)).setMimeType(ContentService.MimeType.JSON);
-  } catch (err) {
-    return ContentService.createTextOutput(JSON.stringify({ ok: false, error: String(err &amp;&amp; err.message || err) }))
-      .setMimeType(ContentService.MimeType.JSON);
-  }
-}
-</textarea>
-            <div class="row"><button class="copyBtn" data-t="sheetCode">코드 복사</button><span class="muted copyMsg"></span></div>
-          </details>
-        </div>
-        <div class="directOnly">
-        <h2 style="margin-top:18px">1. 중계 주소 (Apps Script 웹 앱 URL)</h2>
-        <p class="muted">Claude 사용 금액 조회는 브라우저에서 직접 부를 수 없게 막혀 있어서, 내 구글 계정의 Apps Script가 대신 불러 줍니다. 아래 "중계 스크립트 만드는 법"을 따라 만든 주소(…/exec)를 붙여 넣으세요.</p>
-        <div class="row"><input id="relay" placeholder="https://script.google.com/macros/s/…/exec" style="flex:1;min-width:220px"><button id="saveRelay" class="pri">저장</button><button id="testRelay">연결 확인</button></div>
+        <h2>1. 중계 주소 (Cloudflare 워커 주소)</h2>
+        <p class="muted">Claude 사용 금액 조회는 브라우저에서 직접 부를 수 없게 막혀 있어서, 내 Cloudflare 워커가 대신 불러 줍니다. 아래 "중계 만드는 법"을 따라 만든 주소(https://…workers.dev)를 붙여 넣으세요.</p>
+        <div class="row"><input id="relay" placeholder="https://이름.계정.workers.dev" style="flex:1;min-width:220px"><button id="saveRelay" class="pri">저장</button><button id="testRelay">연결 확인</button></div>
         <div class="msg muted" id="relayMsg"></div>
-        <details style="margin-top:10px"><summary>중계 스크립트 만드는 법 (처음 한 번, 5분)</summary>
+        <details style="margin-top:10px"><summary>중계 만드는 법 (처음 한 번, 약 10분, 무료)</summary>
           <ol>
-            <li><b>개인 Gmail 계정</b>으로 <a href="https://script.google.com" target="_blank" rel="noopener">script.google.com</a> 접속 → <b>새 프로젝트</b> (학교 계정은 "모든 사용자" 공개가 막혀 있을 수 있어요)</li>
-            <li>편집기의 내용을 모두 지우고 아래 코드를 붙여 넣은 뒤 저장(Ctrl+S)</li>
-            <li>오른쪽 위 <b>배포 → 새 배포</b> → 톱니바퀴에서 <b>웹 앱</b></li>
-            <li>실행 사용자: <b>나</b> / 액세스 권한: <b>모든 사용자</b> → <b>배포</b> → 권한 승인(고급 → 이동 → 허용)</li>
-            <li>나온 <b>웹 앱 URL</b>을 위 칸에 붙여 넣고 저장 → <b>연결 확인</b></li>
+            <li><a href="https://dash.cloudflare.com/sign-up" target="_blank" rel="noopener">Cloudflare 가입</a> (이메일·비밀번호만, 카드 등록 필요 없음) → 받은 메일에서 인증</li>
+            <li>왼쪽 메뉴 <b>Compute(Workers) → Workers &amp; Pages</b> → <b>Create</b> → <b>Start with Hello World!</b>(Hello World 템플릿) 선택</li>
+            <li>이름을 정하고(예: claude-balance) <b>Deploy</b></li>
+            <li><b>Edit code</b>를 눌러 왼쪽 코드(worker.js)를 모두 지우고, 아래 코드를 붙여 넣은 뒤 오른쪽 위 <b>Deploy</b></li>
+            <li>화면에 보이는 주소(https://…workers.dev)를 복사해 위 칸에 붙여 넣고 저장 → <b>연결 확인</b></li>
           </ol>
-          <p class="muted">이 스크립트는 키를 저장하지 않고, Claude 사용 금액·토큰 조회 두 가지만 전달합니다.</p>
-          <textarea id="relayCode" readonly>/**
- * Claude 잔액 확인 사이트용 &quot;중계&quot; Apps Script
- * 브라우저에서는 Claude 관리자용 조회 주소를 직접 부를 수 없어서(CORS 차단),
- * 이 스크립트가 대신 불러서 결과만 돌려줍니다.
- * - 키는 여기에 저장하지 않습니다. 사이트가 요청할 때마다 보내고, 바로 Claude로 넘깁니다.
- * - 사용 금액·토큰 조회 2가지 주소만 허용합니다(다른 용도로 쓰이지 않게).
- */
-var ALLOWED = {
-  &#x27;cost_report&#x27;: true,
-  &#x27;usage_report/messages&#x27;: true
+          <p class="muted">이 워커는 키를 저장하지 않고, Claude 사용 금액·토큰 조회 두 가지만 전달합니다. 무료 한도(하루 10만 번)는 혼자 쓰기에 충분합니다.</p>
+          <textarea id="relayCode" readonly>// Claude 잔액 확인 사이트용 Cloudflare 워커 중계
+// 브라우저는 Claude 관리자용 조회 주소를 직접 부를 수 없어서(CORS 차단),
+// 이 워커가 대신 불러서 결과만 돌려줍니다.
+// - 키는 저장하지 않습니다. 사이트가 요청할 때마다 보내고 바로 Claude로 넘깁니다.
+// - 사용 금액·토큰 조회 2가지 주소만 허용합니다.
+const ALLOWED = [&#x27;cost_report&#x27;, &#x27;usage_report/messages&#x27;];
+const CORS = {
+  &#x27;Access-Control-Allow-Origin&#x27;: &#x27;*&#x27;,
+  &#x27;Access-Control-Allow-Methods&#x27;: &#x27;GET, POST, OPTIONS&#x27;,
+  &#x27;Access-Control-Allow-Headers&#x27;: &#x27;Content-Type&#x27;,
 };
+const out = (obj) =&gt; new Response(JSON.stringify(obj), {
+  headers: { &#x27;Content-Type&#x27;: &#x27;application/json; charset=utf-8&#x27;, ...CORS },
+});
 
-function doPost(e) {
-  try {
-    var req = JSON.parse(e.postData.contents);
-    var path = String(req.path || &#x27;&#x27;);
-    var key = String(req.key || &#x27;&#x27;);
-    if (!ALLOWED[path]) return out_({ status: 400, body: { error: { message: &#x27;허용되지 않은 요청입니다.&#x27; } } });
-    if (key.indexOf(&#x27;sk-ant-admin&#x27;) !== 0) return out_({ status: 400, body: { error: { message: &#x27;관리자 키(sk-ant-admin…)가 필요합니다.&#x27; } } });
-    var query = String(req.query || &#x27;&#x27;).replace(/[^A-Za-z0-9_\-.%=&amp;:!~*&#x27;()]/g, &#x27;&#x27;);
-    var res = UrlFetchApp.fetch(&#x27;https://api.anthropic.com/v1/organizations/&#x27; + path + &#x27;?&#x27; + query, {
-      method: &#x27;get&#x27;,
-      headers: { &#x27;x-api-key&#x27;: key, &#x27;anthropic-version&#x27;: &#x27;2023-06-01&#x27; },
-      muteHttpExceptions: true
-    });
-    var body;
-    try { body = JSON.parse(res.getContentText()); } catch (err) { body = { error: { message: res.getContentText().slice(0, 300) } }; }
-    return out_({ status: res.getResponseCode(), body: body });
-  } catch (err) {
-    return out_({ status: 500, body: { error: { message: String(err &amp;&amp; err.message || err) } } });
-  }
-}
-
-function doGet() {
-  return out_({ status: 200, body: { ok: true, message: &#x27;중계 스크립트가 작동 중입니다. 이 주소를 잔액 사이트 설정에 붙여 넣으세요.&#x27; } });
-}
-
-function out_(obj) {
-  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
-}
+export default {
+  async fetch(request) {
+    if (request.method === &#x27;OPTIONS&#x27;) return new Response(null, { headers: CORS });
+    if (request.method === &#x27;GET&#x27;) {
+      return out({ status: 200, body: { ok: true, message: &#x27;중계가 작동 중입니다. 이 주소를 잔액 사이트 설정에 붙여 넣으세요.&#x27; } });
+    }
+    try {
+      const req = JSON.parse(await request.text());
+      const path = String(req.path || &#x27;&#x27;);
+      const key = String(req.key || &#x27;&#x27;);
+      if (!ALLOWED.includes(path)) return out({ status: 400, body: { error: { message: &#x27;허용되지 않은 요청입니다.&#x27; } } });
+      if (!key.startsWith(&#x27;sk-ant-admin&#x27;)) return out({ status: 400, body: { error: { message: &#x27;관리자 키(sk-ant-admin…)가 필요합니다.&#x27; } } });
+      const query = String(req.query || &#x27;&#x27;).replace(/[^A-Za-z0-9_\-.%=&amp;:!~*&#x27;()]/g, &#x27;&#x27;);
+      const res = await fetch(&#x27;https://api.anthropic.com/v1/organizations/&#x27; + path + &#x27;?&#x27; + query, {
+        headers: { &#x27;x-api-key&#x27;: key, &#x27;anthropic-version&#x27;: &#x27;2023-06-01&#x27; },
+      });
+      const text = await res.text();
+      let body;
+      try { body = JSON.parse(text); } catch (e) { body = { error: { message: text.slice(0, 300) } }; }
+      return out({ status: res.status, body });
+    } catch (err) {
+      return out({ status: 500, body: { error: { message: String((err &amp;&amp; err.message) || err) } } });
+    }
+  },
+};
 </textarea>
-          <div class="row"><button class="copyBtn" data-t="relayCode">코드 복사</button><span class="muted copyMsg"></span></div>
+          <div class="row"><button id="copyCode">코드 복사</button><span class="muted" id="copyMsg"></span></div>
         </details>
 
         <h2 style="margin-top:22px">2. 관리자 키</h2>
@@ -205,9 +162,8 @@ function out_(obj) {
           <button id="addCharge">추가</button>
         </div>
         <div class="msg muted" id="chargeMsg"></div>
-        </div>
 
-        <h2 style="margin-top:22px">환율</h2>
+        <h2 style="margin-top:22px">4. 환율</h2>
         <div class="row"><span>1달러 =</span><input id="rate" type="number" step="1" style="width:100px"><span>원</span><button id="saveRate">저장</button></div>
       </div>
     </details>
@@ -220,7 +176,7 @@ var LS = {
   get: function (k, d) { try { var v = localStorage.getItem('cb_' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
   set: function (k, v) { try { localStorage.setItem('cb_' + k, JSON.stringify(v)); } catch (e) {} }
 };
-var S = { mode: LS.get('mode', 'sheet'), sheetUrl: LS.get('sheetUrl', ''), relay: LS.get('relay', ''), key: LS.get('key', ''), charges: LS.get('charges', []), rate: LS.get('rate', 1450) };
+var S = { relay: LS.get('relay', ''), key: LS.get('key', ''), charges: LS.get('charges', []), rate: LS.get('rate', 1450) };
 var R = null;
 
 function $(id) { return document.getElementById(id); }
@@ -236,7 +192,7 @@ function relayCall(path, query) {
   return fetch(S.relay, { method: 'POST', body: JSON.stringify({ path: path, query: query, key: S.key }) })
     .then(function (r) { return r.text(); })
     .then(function (t) {
-      var j; try { j = JSON.parse(t); } catch (e) { throw new Error('중계 주소 응답을 읽지 못했습니다. 배포 시 액세스 권한을 "모든 사용자"로 했는지 확인해 주세요.'); }
+      var j; try { j = JSON.parse(t); } catch (e) { throw new Error('중계 주소 응답을 읽지 못했습니다. 워커에 코드를 붙여 넣고 Deploy를 눌렀는지 확인해 주세요.'); }
       if (j.status !== 200) {
         var m = (j.body && j.body.error && j.body.error.message) || '알 수 없는 오류';
         if (j.status === 401) m = '키가 올바르지 않습니다. 관리자 키(sk-ant-admin…)인지 확인해 주세요. (' + m + ')';
@@ -246,7 +202,7 @@ function relayCall(path, query) {
       return j.body;
     }, function (e) {
       if (e && /JSON|중계|Claude/.test(e.message)) throw e;
-      throw new Error('중계 주소에 연결하지 못했습니다. 주소가 …/exec 로 끝나는지, "모든 사용자"로 배포했는지 확인해 주세요.');
+      throw new Error('중계 주소에 연결하지 못했습니다. 주소가 맞는지, 워커를 Deploy 했는지 확인해 주세요.');
     });
 }
 /* 여러 쪽으로 나뉜 결과를 모두 모음 */
@@ -327,16 +283,13 @@ function render() {
   var spent = days.filter(function (d) { return first && d.date >= first; }).reduce(function (a, d) { return a + d.usd; }, 0);
   var ym = new Date().toISOString().slice(0, 7);
   var month = days.filter(function (d) { return d.date.slice(0, 7) === ym; }).reduce(function (a, d) { return a + d.usd; }, 0);
-  if (R.sheet) {
-    charged = Number(R.sheet.charged) || 0; spent = Number(R.sheet.used) || 0; first = 'sheet';
-  }
   if (first) {
-    var remain = R.sheet ? Number(R.sheet.remaining) || 0 : charged - spent;
+    var remain = charged - spent;
     $('remain').textContent = usd(remain); $('remainKrw').textContent = krw(remain);
     $('remainBox').classList.toggle('low', remain < 5);
     $('charged').textContent = usd(charged); $('chargedKrw').textContent = krw(charged);
     $('spent').textContent = usd(spent); $('spentKrw').textContent = krw(spent);
-    $('spentLab').textContent = R.sheet ? '총 사용 금액' : first + ' 이후 사용';
+    $('spentLab').textContent = first + ' 이후 사용';
   } else {
     $('remain').textContent = '충전 내역 필요'; $('remainKrw').textContent = '설정 3번에 충전 내역을 넣어 주세요';
     $('charged').textContent = '–'; $('chargedKrw').textContent = ''; $('spent').textContent = '–'; $('spentKrw').textContent = '';
@@ -348,7 +301,7 @@ function render() {
   $('avg7').textContent = recent.length ? usd(avg) : '–';
   var fc = '–';
   if (first && recent.length) {
-    var rem = R.sheet ? Number(R.sheet.remaining) || 0 : charged - spent;
+    var rem = charged - spent;
     if (rem <= 0) fc = '소진됨';
     else if (avg <= 0) fc = '사용 없음';
     else { var dd = rem / avg; fc = dd < 1 ? '1일 이내' : dd > 365 ? '1년 이상' : '약 ' + Math.floor(dd) + '일 후'; }
@@ -394,31 +347,7 @@ function render() {
   $('usageErr').textContent = R.usageErr ? '토큰 수를 불러오지 못했습니다: ' + R.usageErr : '';
 }
 
-/* 스프레드시트 연결 모드 */
-function sheetCall(action) {
-  return fetch(S.sheetUrl, { method: 'POST', body: JSON.stringify({ action: action }) })
-    .then(function (r) { return r.text(); }, function () { throw new Error('스프레드시트 주소에 연결하지 못했습니다. "모든 사용자"로 배포했는지 확인해 주세요.'); })
-    .then(function (t) {
-      var j; try { j = JSON.parse(t); } catch (e) { throw new Error('응답을 읽지 못했습니다. 연결용 코드를 붙여 넣고 "새 배포"를 했는지, 액세스가 "모든 사용자"인지 확인해 주세요.'); }
-      if (!j.ok) throw new Error('스프레드시트 오류: ' + (j.error || '알 수 없음'));
-      return j;
-    });
-}
-function loadSheet(action) {
-  if (!S.sheetUrl) { $('setup').open = true; setMsg('status', '아래 설정에서 스프레드시트 연결 주소를 넣어 주세요.'); return; }
-  $('refresh').disabled = true;
-  setMsg('status', action === 'sync' ? '동기화 중… (몇 초 걸릴 수 있어요)' : '불러오는 중…');
-  sheetCall(action).then(function (j) {
-    var days = (j.daily || []).map(function (d) { return { date: d.date, usd: Number(d.amount) || 0, byModel: {} }; });
-    R = { fetchedAt: new Date().toISOString(), days: days, tokens: {}, usageErr: '', sheet: j.summary };
-    render();
-    setMsg('status', (j.throttled ? '⏳ 1분 안에 이미 동기화되어 현재 값을 보여 드려요. ' : action === 'sync' ? '✅ 동기화 완료. ' : '') + '마지막 동기화: ' + j.summary.lastSync);
-  }).catch(function (e) { setMsg('status', e.message, 'err'); })
-    .then(function () { $('refresh').disabled = false; });
-}
-
-function load(sync) {
-  if (S.mode === 'sheet') return loadSheet(sync === true ? 'sync' : 'summary');
+function load() {
   if (!S.relay || !S.key) { $('setup').open = true; setMsg('status', '처음이시네요. 아래 설정에서 중계 주소와 관리자 키, 충전 내역을 넣어 주세요.'); return; }
   $('refresh').disabled = true;
   setMsg('status', '불러오는 중… (10초쯤 걸릴 수 있어요)');
@@ -429,10 +358,10 @@ function load(sync) {
     .then(function () { $('refresh').disabled = false; });
 }
 
-$('refresh').onclick = function () { load(true); };
+$('refresh').onclick = load;
 $('saveRelay').onclick = function () {
   var u = $('relay').value.trim();
-  if (u && !/^https:\/\/script\.google(usercontent)?\.com\/.+\/exec$/.test(u)) { setMsg('relayMsg', '주소는 https://script.google.com/… 로 시작하고 /exec 로 끝나야 합니다.', 'err'); return; }
+  if (u && !/^https:\/\/[A-Za-z0-9.-]+\.workers\.dev\/?$/.test(u)) { setMsg('relayMsg', '주소는 https:// 로 시작하고 .workers.dev 로 끝나야 합니다.', 'err'); return; }
   S.relay = u; LS.set('relay', u); setMsg('relayMsg', u ? '저장했습니다.' : '주소를 지웠습니다.', 'ok');
 };
 $('testRelay').onclick = function () {
@@ -440,7 +369,7 @@ $('testRelay').onclick = function () {
   setMsg('relayMsg', '확인 중…');
   fetch(u).then(function (r) { return r.json(); }).then(function (j) {
     setMsg('relayMsg', j && j.body && j.body.ok ? '연결됐어요. 저장을 눌러 주세요.' : '응답이 예상과 다릅니다. 코드를 다시 확인해 주세요.', j && j.body && j.body.ok ? 'ok' : 'err');
-  }).catch(function () { setMsg('relayMsg', '연결하지 못했습니다. "모든 사용자"로 배포했는지 확인해 주세요.', 'err'); });
+  }).catch(function () { setMsg('relayMsg', '연결하지 못했습니다. 주소와 Deploy 여부를 확인해 주세요.', 'err'); });
 };
 $('saveKey').onclick = function () {
   var k = $('key').value.trim();
@@ -458,33 +387,13 @@ $('addCharge').onclick = function () {
   setMsg('chargeMsg', '추가했습니다.', 'ok');
 };
 $('saveRate').onclick = function () { var r = Number($('rate').value); if (r > 0) { S.rate = r; LS.set('rate', r); render(); } };
-Array.prototype.forEach.call(document.querySelectorAll('.copyBtn'), function (b) {
-  b.onclick = function () {
-    var t = $(b.getAttribute('data-t')); t.focus(); t.select();
-    var ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
-    b.nextElementSibling.textContent = ok ? '복사했어요. Apps Script 편집기에 붙여 넣으세요.' : '자동 복사가 막혔어요. 코드 칸을 누르고 Ctrl+A, Ctrl+C 해 주세요.';
-  };
-});
-function applyMode() {
-  var sheet = S.mode === 'sheet';
-  Array.prototype.forEach.call(document.querySelectorAll('input[name=mode]'), function (r) { r.checked = r.value === S.mode; });
-  Array.prototype.forEach.call(document.querySelectorAll('.sheetOnly'), function (x) { x.style.display = sheet ? '' : 'none'; });
-  Array.prototype.forEach.call(document.querySelectorAll('.directOnly'), function (x) { x.style.display = sheet ? 'none' : ''; });
-  $('modelCard').style.display = sheet ? 'none' : '';
-  $('refresh').textContent = sheet ? '🔄 동기화' : '새로고침';
-}
-Array.prototype.forEach.call(document.querySelectorAll('input[name=mode]'), function (r) {
-  r.onchange = function () { S.mode = r.value; LS.set('mode', S.mode); R = null; applyMode(); load(); };
-});
-$('saveSheet').onclick = function () {
-  var u = $('sheetUrl').value.trim();
-  if (u && !/^https:\/\/script\.google(usercontent)?\.com\/.+\/exec$/.test(u)) { setMsg('sheetMsg', '주소는 https://script.google.com/… 로 시작하고 /exec 로 끝나야 합니다.', 'err'); return; }
-  S.sheetUrl = u; LS.set('sheetUrl', u); setMsg('sheetMsg', u ? '저장했습니다.' : '주소를 지웠습니다.', 'ok'); if (u) load();
+$('copyCode').onclick = function () {
+  var t = $('relayCode'); t.focus(); t.select();
+  var ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+  $('copyMsg').textContent = ok ? '복사했어요. Cloudflare 코드 편집기에 붙여 넣으세요.' : '자동 복사가 막혔어요. 코드 칸을 누르고 Ctrl+A, Ctrl+C 해 주세요.';
 };
 $('cDate').value = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
 showSettings();
-$('sheetUrl').value = S.sheetUrl;
-applyMode();
 load();
 </script>
 </body>
