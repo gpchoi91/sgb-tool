@@ -155,7 +155,7 @@ pre.ana{white-space:pre-wrap;font:12px/1.5 inherit;color:var(--muted);margin:6px
 
   <h3>팀즈 탭에서 쓸 때</h3>
   <ul>
-    <li>팀즈 안에서는 <b>파일 저장이 막혀</b> 있어, 엑셀로 내려받기·양식 내려받기·지침 내보내기를 누르면 창이 뜹니다. <b>복사</b>해서 엑셀에 붙여넣거나, <b>↗ 브라우저 새 창에서 내려받기</b>를 누르세요(결과가 아주 많으면 복사만 됩니다).</li>
+    <li>팀즈 안에서는 <b>파일 저장이 막혀</b> 있어, <b>엑셀로 내려받기·입력 양식 내려받기</b>를 누르면 브라우저 새 창이 열리며 파일이 저장됩니다. 결과가 아주 많으면 대신 복사 창이 뜹니다. <b>지침 파일로 내보내기</b>는 '지침 내용 복사'와 '새 창에서 내려받기' 중 고르는 창이 뜹니다.</li>
     <li>그래도 불편하면 오른쪽 위 <b>↗ 브라우저 새 창으로 열기</b>로 브라우저에서 쓰세요. 팀즈와 브라우저는 저장 공간이 달라 키와 지침을 한 번 다시 넣어야 합니다.</li>
   </ul>
 
@@ -1092,9 +1092,9 @@ const XLSX_TYPE="application/vnd.openxmlformats-officedocument.spreadsheetml.she
 $("sampleXls").onclick=()=>{
   const aoa=[["번호","이름","자율 활동 기록","진로 활동 기록","행특 관찰 기록"],["10101","홍길동","학급 자치회 서기","생명과학 진로 탐색 보고서","모둠 활동에서 친구를 도움"]];
   if(!window.XLSX){download(new Blob(["﻿"+aoa.map(r=>r.map(c=>`"${c.replace(/"/g,'""')}"`).join(",")).join("\r\n")],{type:"text/csv"}),"학생데이터_양식.csv",
-    {payload:{k:"aoa",n:"학생데이터_양식.xlsx",aoa,sheet:"학생데이터"},copyLabel:"양식 표 복사",copyText:aoa.map(r=>r.join("\t")).join("\n"),copyHelp:"'양식 표 복사'를 누른 뒤 엑셀에 붙여넣어 쓰세요."});return;}
+    {direct:true,payload:{k:"aoa",n:"학생데이터_양식.xlsx",aoa,sheet:"학생데이터"},copyLabel:"양식 표 복사",copyText:aoa.map(r=>r.join("\t")).join("\n"),copyHelp:"'양식 표 복사'를 누른 뒤 엑셀에 붙여넣어 쓰세요."});return;}
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(aoa),"학생데이터");download(new Blob([XLSX.write(wb,{bookType:"xlsx",type:"array"})],{type:XLSX_TYPE}),"학생데이터_양식.xlsx",
-    {payload:{k:"aoa",n:"학생데이터_양식.xlsx",aoa,sheet:"학생데이터"},copyLabel:"양식 표 복사",copyText:aoa.map(r=>r.join("\t")).join("\n"),copyHelp:"'양식 표 복사'를 누른 뒤 엑셀에 붙여넣어 쓰세요."});};
+    {direct:true,payload:{k:"aoa",n:"학생데이터_양식.xlsx",aoa,sheet:"학생데이터"},copyLabel:"양식 표 복사",copyText:aoa.map(r=>r.join("\t")).join("\n"),copyHelp:"'양식 표 복사'를 누른 뒤 엑셀에 붙여넣어 쓰세요."});};
 
 // ======================= 프롬프트·호출 =======================
 function buildSystem(c){
@@ -1418,6 +1418,8 @@ async function packLink(payload){try{if(!window.CompressionStream||!/^https?:/.t
 async function download(blob,name,alt){
   if(!FRAMED||!alt){realDownload(blob,name);return;}
   const link=await packLink(alt.payload);
+  if(link&&alt.direct){const a=document.createElement("a");a.href=link;a.target="_blank";a.rel="noopener";document.body.appendChild(a);a.click();a.remove();
+    flash("resStatus","브라우저 새 창에서 파일을 저장합니다. 새 창이 안 열리면 오른쪽 위 '브라우저 새 창으로 열기'를 이용해 주세요.");return;}
   const extra=[{text:alt.copyLabel,onClick:async el=>{if(await copyText(alt.copyText,alt.copyHtml)){el.textContent="복사됨 ✓";}}}];
   if(link)extra.push({text:"↗ 브라우저 새 창에서 내려받기",href:link,close:true});
   await uiDialog(`팀즈 안에서는 파일 저장이 막혀 있습니다.\n\n• ${alt.copyHelp}`+(link?"\n• 또는 '브라우저 새 창에서 내려받기'를 누르면 새 창에서 '"+name+"' 파일이 저장됩니다.":"\n• 내용이 많아 새 창으로 넘길 수 없습니다. 파일이 꼭 필요하면 오른쪽 위 '브라우저 새 창으로 열기'로 열어 다시 만들어 주세요."),{extra,okText:"닫기"});}
@@ -1440,7 +1442,7 @@ $("download").onclick=()=>{
     row.push(r.out,neisBytes(r.out),(r.flags||[]).join(" / ")||(String(r.state).startsWith("오류")?r.state:""),r.analysis);});return row;})];
   const name=`생기부_초안_${resAreas.map(a=>AREAS[a].short).join("_")}_${today()}`;
   const cols=head.map(h=>({wch:/ 초안$/.test(h)?70:/정보 분석$/.test(h)?50:/확인 필요$/.test(h)?24:12}));
-  const alt={payload:{k:"aoa",n:name+".xlsx",aoa,cols,sheet:"초안"},copyLabel:"엑셀용 표 전체 복사",
+  const alt={direct:true,payload:{k:"aoa",n:name+".xlsx",aoa,cols,sheet:"초안"},copyLabel:"엑셀용 표 전체 복사",
      copyText:aoa.map(r=>r.map(c=>String(c).replace(/\t|\n/g," ")).join("\t")).join("\n"),copyHtml:"<table>"+aoa.map((r,i)=>"<tr>"+r.map(c=>i?`<td>${escH(c)}</td>`:`<th>${escH(c)}</th>`).join("")+"</tr>").join("")+"</table>",
      copyHelp:"'엑셀용 표 전체 복사'를 누른 뒤 엑셀 빈 시트의 A1 칸에 붙여넣고(Ctrl+V) 저장하세요. 파일과 같은 열(원래 자료, 영역별 초안·바이트·확인 필요·정보 분석)이 들어갑니다."};
   unsaved=false;
