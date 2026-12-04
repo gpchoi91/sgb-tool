@@ -214,7 +214,7 @@ pre.ana{white-space:pre-wrap;font:12px/1.5 inherit;color:var(--muted);margin:6px
     <div><label>최대 바이트</label><input id="maxB" type="number" min="100" step="50"></div>
     <div><label>범위를 벗어나면</label><select id="fixLen"><option value="1">한 번 자동으로 다시 맞춤</option><option value="0">그대로 두고 표시만</option></select></div>
   </div>
-  <p class="note" style="margin:6px 0 0">영역마다 바이트, 참고 자료, 프롬프트 틀이 따로 저장됩니다. 바이트는 NEIS 방식(한글 3, 영어·숫자·특수문자·띄어쓰기 1, 줄바꿈 2)으로 셉니다.</p>
+  <p class="note" style="margin:6px 0 0"><b>최대 바이트</b>는 NEIS 입력 한도입니다(기본값: 자율·동아리·진로·교과세특 1500바이트, 행특 900바이트). 한도를 넘으면 NEIS에 입력되지 않으니 이보다 크게 하지 마세요. <b>최소 바이트</b>는 너무 짧지 않게 원하는 분량에 맞춰 정하면 됩니다.<br>영역마다 바이트, 참고 자료, 프롬프트 틀이 따로 저장됩니다. 바이트는 NEIS 방식(한글 3, 영어·숫자·특수문자·띄어쓰기 1, 줄바꿈 2)으로 셉니다.</p>
   <div style="margin-top:12px"><label>활동 안내 (이번 활동이 무엇이었는지)</label>
     <textarea id="activity" style="min-height:70px" placeholder="예: 1학기 학급 자치회 활동과 학급 캠페인"></textarea></div>
   </div></div>
@@ -806,11 +806,11 @@ $("delKey").onclick=async()=>{const p=$("provider").value; if(!await uiConfirm("
 
 // ======================= 작성 영역·설정·지침 =======================
 const AREAS={
-  setuek:{name:"과목별 세부능력 및 특기사항",short:"과세특",label:"과세특",min:500,max:800,subject:true},
-  dongari:{name:"창의적 체험활동 동아리활동 특기사항",short:"동아리",label:"동아리",min:500,max:1000},
-  jayul:{name:"창의적 체험활동 자율·자치활동 특기사항",short:"자율",label:"자율·자치",min:500,max:1000},
-  jinro:{name:"창의적 체험활동 진로활동 특기사항",short:"진로",label:"진로",min:600,max:1200},
-  haengteuk:{name:"행동특성 및 종합의견",short:"행특",label:"행동특성 및 종합의견",min:600,max:1200}
+  setuek:{name:"과목별 세부능력 및 특기사항",short:"과세특",label:"과세특",min:500,max:1500,subject:true},
+  dongari:{name:"창의적 체험활동 동아리활동 특기사항",short:"동아리",label:"동아리",min:500,max:1500},
+  jayul:{name:"창의적 체험활동 자율·자치활동 특기사항",short:"자율",label:"자율·자치",min:500,max:1500},
+  jinro:{name:"창의적 체험활동 진로활동 특기사항",short:"진로",label:"진로",min:600,max:1500},
+  haengteuk:{name:"행동특성 및 종합의견",short:"행특",label:"행동특성 및 종합의견",min:600,max:900}
 };
 const AREA_KEYS=Object.keys(AREAS);
 const REF_KEYS=["forbidden","guide","competency","examples","template"];
