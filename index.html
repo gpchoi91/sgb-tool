@@ -440,7 +440,7 @@ pre.ana{white-space:pre-wrap;font:12px/1.5 inherit;color:var(--muted);margin:6px
   <p class="note" style="margin-top:-6px">초안 글자를 마우스로 드래그해 바로 복사할 수 있습니다. 바이트는 자동으로 계산되고, 고치면 바로 다시 계산됩니다. 결과는 이 컴퓨터 브라우저에 자동 보관되어 창을 닫았다 열어도 남고, "결과 비우기"를 누르면 지워집니다. 공용 PC라면 다 쓴 뒤 꼭 비워주세요.</p>
   <div class="tabs" id="resTabs"></div>
   <div class="progress hidden" id="prog"><div></div></div>
-  <div class="batchbox hidden" id="batchBox"><span id="batchMsg"></span><span class="row" style="gap:6px"><button class="sm" id="batchCheck">지금 확인</button><button class="sec sm" id="batchCancel">맡긴 작업 취소</button></span></div>
+  <div class="batchbox hidden" id="batchBox"><span id="batchMsg"></span><span class="row" style="gap:6px"><button class="sm" id="batchCheck">지금 확인</button><button class="sec sm" id="batchBak" title="저장 내용이 지워지는 컴퓨터라면 이 작업을 파일로 남겨 두세요">💾 이 작업 백업</button><button class="sec sm" id="batchCancel">맡긴 작업 취소</button></span></div>
   <div class="costbox" id="costBox"><span id="costNow"></span><span id="costTotal"></span><button class="sec sm" id="costReset" title="누적 비용을 0으로">누적 0으로</button><span class="note" style="flex-basis:100%">요금표(2026년 12월)로 계산한 대략적인 값입니다. 실제 청구 금액은 AI 회사 사이트에서 확인하세요.</span></div>
   <div class="row" style="justify-content:space-between;margin-bottom:6px"><span><span class="ressum" id="resSum"></span> <span class="note" id="resSaved"></span></span>
     <label style="margin:0;display:flex;gap:6px;align-items:center;color:var(--ink)"><input type="checkbox" id="onlyFlag" style="width:auto"> 확인이 필요한 초안만 보기 <span id="flagCnt" class="note"></span></label></div>
@@ -795,7 +795,7 @@ OTT, 넷플릭스: 인터넷 방송 서비스
 const $ = id => document.getElementById(id);
 const store = {get(k){try{return localStorage.getItem(k)}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,v)}catch(e){}}, del(k){try{localStorage.removeItem(k)}catch(e){}}};
 // ----- 팀즈 탭 등 iframe 안에서도 되는 확인 창·복사 (브라우저 기본 alert/confirm/prompt·클립보드 API는 팀즈에서 막힘) -----
-function uiDialog(msg,{input=null,cancel=false,copyText=null,area=false,extra=[],okText="확인"}={}){return new Promise(res=>{
+function uiDialog(msg,{input=null,cancel=false,copyText=null,area=false,extra=[],okText="확인",cancelText="취소"}={}){return new Promise(res=>{
   const d=$("uiDlg"),inp=$("uiInput"),ct=$("uiCopy");$("uiMsg").textContent=msg;
   inp.classList.toggle("hidden",input===null);inp.value=input??"";
   ct.classList.toggle("hidden",copyText===null&&!area);ct.value=copyText??"";ct.readOnly=!area;ct.placeholder=area?"여기에 붙여넣기 (Ctrl+V)":"";
@@ -803,7 +803,7 @@ function uiDialog(msg,{input=null,cancel=false,copyText=null,area=false,extra=[]
   extra.forEach(b=>{const el=document.createElement(b.href?"a":"button");el.textContent=b.text;el.className=b.href?"fakebtn":"sec";
     if(b.href){el.href=b.href;el.target="_blank";el.rel="noopener";el.style.padding="8px 12px";}
     el.onclick=async e=>{if(b.onClick){if(!b.href)e.preventDefault();await b.onClick(el);}if(b.close)done(b.value??true);};ex.appendChild(el);});
-  $("uiCancel").classList.toggle("hidden",!cancel);
+  $("uiCancel").classList.toggle("hidden",!cancel);$("uiCancel").textContent=cancelText;
   const done=v=>{d.close();$("uiOk").onclick=$("uiCancel").onclick=null;d.oncancel=null;inp.onkeydown=null;res(v);};
   $("uiOk").onclick=()=>done(area?ct.value:input!==null?inp.value:true);$("uiCancel").onclick=()=>done(input!==null?null:false);
   d.oncancel=e=>{e.preventDefault();done(input!==null?null:(cancel?false:true));};
@@ -1614,7 +1614,8 @@ $("runBatch").onclick=async()=>{
     if(!id)throw new Error("작업 번호를 받지 못했습니다.");
     batchJob={p,model,id,mode,units,at:Date.now()};saveBatch();saveResults();
     $("status").textContent=`AI 회사에 ${reqs.length}건을 맡겼습니다. 이제 창을 닫아도 됩니다.`;
-    showBatch(`<b>AI 회사에 ${reqs.length}건을 맡겼습니다.</b> 창을 닫아도 계속 만들어집니다. 다시 열면 결과를 받아 옵니다.`);startBatchPoll();}
+    showBatch(`<b>AI 회사에 ${reqs.length}건을 맡겼습니다.</b> 창을 닫아도 계속 만들어집니다. 다시 열면 결과를 받아 옵니다.`);startBatchPoll();
+    if(await uiDialog(`AI 회사에 ${reqs.length}건을 맡겼습니다. 이제 창을 닫아도 됩니다.\n\n학교 PC처럼 껐다 켜면 저장 내용이 지워지는 컴퓨터라면, 지금 '이 작업 백업'을 저장해 두세요. 지워져도 그 파일을 되살리면 결과를 받아 옵니다.\n(저장 내용이 남는 컴퓨터라면 안 하셔도 됩니다. 나중에 노란 상자의 '💾 이 작업 백업'으로도 할 수 있습니다.)`,{cancel:true,okText:"💾 지금 백업 저장",cancelText:"괜찮아요"}))openJobBak();}
   catch(e){results.forEach(r=>{if(String(r.state).startsWith("맡김")){r.state="오류: 맡기기 실패";r.update();}});
     $("status").innerHTML=`<span class="warn">맡기기에 실패했습니다: ${esc(explainError(e,p))}</span>`;uiAlert("맡기기에 실패했습니다: "+explainError(e,p)+"\n\n'초안 생성'으로 바로 만들 수 있습니다.");}
   $("runBatch").disabled=running;updateResume();};
@@ -1852,7 +1853,7 @@ function bakData(withKey){const data={};try{for(let i=0;i<localStorage.length;i+
   if(job){data[BATCH_KEY]=JSON.stringify(batchJob);data[RES_KEY]=JSON.stringify(resSnapshot());}
   return JSON.stringify({type:"sgb-backup",version:1,at:new Date().toISOString(),withKey:!!withKey,withJob:job,data},null,1);}
 const showBak=full=>{$("bakStatus").textContent="";$("bakJobRow").classList.toggle("hidden",!batchJob);$("bakRestore").classList.toggle("hidden",!full);$("bakTitle").textContent=full?"💾 설정 백업·복원":"💾 설정 백업";$("bak").showModal();};
-$("openBak").onclick=()=>showBak(true);$("quickBak").onclick=()=>showBak(false);$("closeBak").onclick=()=>$("bak").close();
+$("openBak").onclick=()=>showBak(true);function openJobBak(){$("bakJob").checked=true;showBak(false);}$("batchBak").onclick=openJobBak;$("quickBak").onclick=()=>showBak(false);$("closeBak").onclick=()=>$("bak").close();
 $("bakSave").onclick=()=>{const t=bakData($("bakKey").checked),fn=`생기부도구_설정백업_${today()}.json`;
   if(!FRAMED){realDownload(new Blob([t],{type:"application/json"}),fn);flash("bakStatus","저장했습니다. 지워지지 않는 곳에 보관하세요.");return;}
   $("bak").close();download(new Blob([t],{type:"application/json"}),fn,{payload:{k:"text",n:fn,t:"application/json",s:t},copyLabel:"백업 내용 복사",copyText:t,
