@@ -1536,7 +1536,7 @@ $("resume").onclick=async()=>{if(!$("apiKey").value.trim())return uiAlert("1번 
 // ----- AI 회사에 맡겨 두고 만들기 (일괄 처리: 창을 닫아도 회사 쪽에서 진행, 요금 절반) -----
 // 작업 번호는 이 브라우저(localStorage sgb_batch)에만 저장. 결과는 다시 열었을 때 본인 키로 받아 옴.
 // Claude 일괄 처리 중계(Cloudflare 워커) 주소. 기본값은 학교에서 만든 워커.
-const RELAY_DEFAULT="";
+const RELAY_DEFAULT="https://sgb-relay.gpchoi91.workers.dev";
 const relayBase=()=>(($("relay").value||"").trim()||RELAY_DEFAULT).replace(/\/+$/,"");
 $("relay").value=store.get("sgb_relay")||RELAY_DEFAULT;
 $("relay").onchange=()=>{const v=$("relay").value.trim();if(v&&!/^https:\/\/[A-Za-z0-9.-]+\.workers\.dev\/?$/.test(v)){$("relayMsg").innerHTML='<span class="warn">주소는 https:// 로 시작하고 .workers.dev 로 끝나야 합니다.</span>';return;}
