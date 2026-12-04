@@ -133,10 +133,11 @@ pre.ana{white-space:pre-wrap;font:12px/1.5 inherit;color:var(--muted);margin:6px
   <div class="row" style="justify-content:flex-end;margin-top:12px;flex-wrap:wrap"><span id="uiExtra" class="row" style="gap:6px;margin-right:auto"></span><button class="sec hidden" id="uiCancel">취소</button><button id="uiOk">확인</button></div></dialog>
 <dialog id="bak" class="uidlg" style="max-width:600px">
   <div class="row" style="justify-content:space-between;margin-bottom:8px"><b style="font-size:17px" id="bakTitle">💾 설정 백업·복원</b><button class="sec sm" id="closeBak">닫기</button></div>
-  <p style="margin:0 0 8px">선생님이 바꾼 <b>지침(금지어·분석 지침·초점 역량·예시)·프롬프트 틀·영역 설정</b>을 파일 하나로 저장해 두었다가, 설정이 초기화되면 한 번에 되살립니다. 학생 자료와 결과는 들어가지 않습니다.</p>
+  <p style="margin:0 0 8px">선생님이 바꾼 <b>지침(금지어·분석 지침·초점 역량·예시)·프롬프트 틀·영역 설정</b>을 파일 하나로 저장해 두었다가, 설정이 초기화되면 한 번에 되살립니다. 학생 자료와 결과는 들어가지 않습니다(맡겨 둔 작업을 함께 넣을 때만 그 작업의 학생 자료가 들어갑니다).</p>
   <p class="note" style="margin:0 0 10px">학교 PC는 껐다 켜면 원래대로 되돌아가는 경우가 많고, 팀즈 앱도 저장이 지워질 수 있습니다. 백업 파일은 OneDrive·USB·내 메일 등 지워지지 않는 곳에 두세요.</p>
   <h3 style="font-size:15px;margin:10px 0 6px">1) 백업하기</h3>
   <label style="display:flex;gap:6px;align-items:center;margin:0 0 8px;color:var(--ink)"><input type="checkbox" id="bakKey" style="width:auto"> API 키도 함께 넣기 <span class="note">(이 파일은 남에게 주지 마세요)</span></label>
+  <label id="bakJobRow" class="hidden" style="display:flex;gap:6px;align-items:flex-start;margin:0 0 8px;color:var(--ink)"><input type="checkbox" id="bakJob" checked style="width:auto;margin-top:3px"> <span>지금 <b>맡겨 둔 작업</b>도 함께 넣기 <span class="note">(저장 내용이 지워져도 이 백업을 되살리면 결과를 받아 옵니다. 학생 자료가 함께 들어가니 남에게 주지 마세요)</span></span></label>
   <div class="row"><button id="bakSave">백업 파일로 저장</button><button class="sec" id="bakCopy">백업 내용 복사</button><span class="note st-ok" id="bakStatus"></span></div>
   <div id="bakRestore"><h3 style="font-size:15px;margin:14px 0 6px">2) 되살리기</h3>
   <div class="row"><label class="fakebtn" style="margin:0;cursor:pointer">백업 파일 불러오기<input type="file" id="bakFile" accept=".json,application/json" style="display:none"></label><button class="sec" id="bakPaste">복사해 둔 내용 붙여넣기</button></div></div>
@@ -1430,10 +1431,11 @@ let results=[],resAreas=[],curRes=null,unsaved=false,resHeaders=[],running=false
 window.addEventListener("beforeunload",e=>{if(running){e.preventDefault();e.returnValue="";}});
 // 결과 자동 보관: 이 컴퓨터 브라우저에 저장 → 닫았다 열어도 남음
 const RES_KEY="sgb_results";let saveT=null;
+function resSnapshot(){return {at:Date.now(),resAreas,resHeaders,resMode,items:results.map(r=>({idx:r.idx,row:r.row,area:r.area,id:r.id,content:r.content,out:r.out,analysis:r.analysis,
+    state:r.state==="생성 중…"||r.state==="대기"||r.state==="분량 맞추는 중…"?"중지됨":r.state}))};}
 function saveResults(){clearTimeout(saveT);saveT=setTimeout(()=>{
   if(!results.length){store.del(RES_KEY);return;}
-  store.set(RES_KEY,JSON.stringify({at:Date.now(),resAreas,resHeaders,resMode,items:results.map(r=>({idx:r.idx,row:r.row,area:r.area,id:r.id,content:r.content,out:r.out,analysis:r.analysis,
-    state:r.state==="생성 중…"||r.state==="대기"||r.state==="분량 맞추는 중…"?"중지됨":r.state}))}));},300);}
+  store.set(RES_KEY,JSON.stringify(resSnapshot()));},300);}
 function restoreResults(){let d;try{d=JSON.parse(store.get(RES_KEY)||"null");}catch(e){}
   if(!d||!d.items||!d.items.length)return;resAreas=d.resAreas.filter(a=>AREAS[a]);resHeaders=d.resHeaders||[];resMode=d.resMode||"none";
   d.items.filter(it=>AREAS[it.area]).forEach(it=>{const r=addRow(it);r.out=it.out||"";r.analysis=it.analysis||"";r.state=it.state||"완료";r.update();});
@@ -1845,8 +1847,11 @@ $("gEasy").onclick=()=>guideTab("easy");$("gFull").onclick=()=>guideTab("full");
 const BAK_SKIP=k=>!k.startsWith("sgb_")||["sgb_results","sgb_batch","sgb_usage","sgb_seenGuide"].includes(k)||k.startsWith("sgb_models_");
 function bakData(withKey){const data={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);
     if(BAK_SKIP(k)||(!withKey&&k.startsWith("sgb_key_")))continue;data[k]=localStorage.getItem(k);}}catch(e){}
-  return JSON.stringify({type:"sgb-backup",version:1,at:new Date().toISOString(),withKey:!!withKey,data},null,1);}
-const showBak=full=>{$("bakStatus").textContent="";$("bakRestore").classList.toggle("hidden",!full);$("bakTitle").textContent=full?"💾 설정 백업·복원":"💾 설정 백업";$("bak").showModal();};
+  // 맡겨 둔 작업이 있으면 작업 번호와 그 작업의 표(학생 자료)도 함께 → 저장이 지워져도 되살려 결과를 받을 수 있음
+  const job=!!(batchJob&&$("bakJob").checked);
+  if(job){data[BATCH_KEY]=JSON.stringify(batchJob);data[RES_KEY]=JSON.stringify(resSnapshot());}
+  return JSON.stringify({type:"sgb-backup",version:1,at:new Date().toISOString(),withKey:!!withKey,withJob:job,data},null,1);}
+const showBak=full=>{$("bakStatus").textContent="";$("bakJobRow").classList.toggle("hidden",!batchJob);$("bakRestore").classList.toggle("hidden",!full);$("bakTitle").textContent=full?"💾 설정 백업·복원":"💾 설정 백업";$("bak").showModal();};
 $("openBak").onclick=()=>showBak(true);$("quickBak").onclick=()=>showBak(false);$("closeBak").onclick=()=>$("bak").close();
 $("bakSave").onclick=()=>{const t=bakData($("bakKey").checked),fn=`생기부도구_설정백업_${today()}.json`;
   if(!FRAMED){realDownload(new Blob([t],{type:"application/json"}),fn);flash("bakStatus","저장했습니다. 지워지지 않는 곳에 보관하세요.");return;}
@@ -1855,10 +1860,11 @@ $("bakSave").onclick=()=>{const t=bakData($("bakKey").checked),fn=`생기부도�
 $("bakCopy").onclick=async()=>{if(await copyText(bakData($("bakKey").checked)))flash("bakStatus","복사했습니다. 메모장·OneNote 등에 붙여넣어 보관하세요.");};
 async function bakRestore(text){let d;try{d=JSON.parse(text);}catch(e){}
   if(!d||d.type!=="sgb-backup"||!d.data)return uiAlert("백업 내용을 읽지 못했습니다. '설정 백업'으로 만든 파일이나 내용 전체({ 부터 } 까지)를 넣었는지 확인해 주세요.");
-  const n=Object.keys(d.data).length,when=new Date(d.at);
-  if(!await uiConfirm(`${when.getMonth()+1}월 ${when.getDate()}일에 만든 백업(설정 ${n}개${d.withKey?", API 키 포함":""})으로 지금 설정을 바꿀까요?\n결과와 학생 자료는 그대로 둡니다.`))return;
+  const n=Object.keys(d.data).filter(k=>k!==BATCH_KEY&&k!==RES_KEY).length,when=new Date(d.at);
+  if(!await uiConfirm(`${when.getMonth()+1}월 ${when.getDate()}일에 만든 백업(설정 ${n}개${d.withKey?", API 키 포함":""})으로 지금 설정을 바꿀까요?\n${d.withJob?"\n\n맡겨 둔 작업도 들어 있습니다. 지금 화면의 결과 표는 그 작업의 표로 바뀌고, 다시 열면 결과를 받아 옵니다.":"결과와 학생 자료는 그대로 둡니다."}`))return;
   try{const old=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!BAK_SKIP(k)&&(d.withKey||!k.startsWith("sgb_key_")))old.push(k);}
-    old.forEach(k=>localStorage.removeItem(k));Object.entries(d.data).forEach(([k,v])=>{if(k.startsWith("sgb_")&&!BAK_SKIP(k))localStorage.setItem(k,String(v));});}
+    old.forEach(k=>localStorage.removeItem(k));Object.entries(d.data).forEach(([k,v])=>{if(k.startsWith("sgb_")&&!BAK_SKIP(k))localStorage.setItem(k,String(v));});
+    if(d.withJob&&d.data[BATCH_KEY]){clearTimeout(saveT);localStorage.setItem(BATCH_KEY,String(d.data[BATCH_KEY]));if(d.data[RES_KEY])localStorage.setItem(RES_KEY,String(d.data[RES_KEY]));else localStorage.removeItem(RES_KEY);}}
   catch(e){return uiAlert("이 브라우저에 저장할 수 없습니다. 개인정보 보호(시크릿) 창이거나 저장이 막혀 있는지 확인해 주세요.");}
   await uiAlert("설정을 되살렸습니다. 화면을 새로 고칩니다.");location.reload();}
 $("bakFile").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{$("bak").close();bakRestore(r.result);};r.readAsText(f,"utf-8");e.target.value="";};
