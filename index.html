@@ -238,7 +238,7 @@ pre.ana{white-space:pre-wrap;font:12px/1.5 inherit;color:var(--muted);margin:6px
     <tr><td>3. 참고 자료</td><td>금지어·표현 지침, 분석·작성 핵심 지침, 초점 역량, 예시입니다. 기본 내용이 들어 있어 그대로 써도 되고, 고치면 자동 저장됩니다. <b>금지어·표현 지침은 모든 영역 공통</b>이고 나머지는 영역마다 따로입니다. <b>AI로 작성·보완</b>으로 초안을 받을 수 있고, <b>기본값으로 저장</b>하면 내 기본값이 됩니다. <b>+ 자료 추가</b>로 넣은 자료는 4번 틀에 {자료 이름}을 직접 넣어야 AI에게 전달됩니다(탭을 한 번 더 누르면 삭제). 예시를 선생님 문체로 바꾸면 결과 문체가 가장 크게 달라집니다.</td></tr>
     <tr><td>4. 프롬프트 틀</td><td>AI에게 보내는 전체 지시문입니다. 잘 모르면 건드리지 않아도 됩니다. <b>AI로 작성·보완</b>을 누르면 지금 틀과 2·3번 칸 내용을 AI에게 보내 이 형식에 맞게 다듬은 틀을 받아옵니다({자리}와 출력 태그는 그대로 유지, 빠지면 알려줌). 마음에 들지 않으면 <b>AI 작성 전으로 되돌리기</b>. 고친 틀은 <b>기본값으로 저장</b>할 수 있습니다.</td></tr>
     <tr><td>5. 학생 데이터</td><td>엑셀에서 <b>첫 줄 제목까지 포함해</b> 범위를 복사(Ctrl+C)하고 칸에 붙여넣기(Ctrl+V). 표가 나오면 각 열 제목 아래에서 쓰임새를 고릅니다. 이름·번호는 <b>학생 구분</b>(AI에 보내지 않음), 활동 기록은 <b>모든 영역에 보냄</b>, 특정 영역 자료는 <b>OO에만 보냄</b>, 필요 없는 열은 <b>사용 안 함</b>. 엑셀 파일을 직접 첨부해도 되고, 엑셀 파일을 5번 칸에 <b>끌어다 놓아도</b> 바로 들어갑니다.</td></tr>
-    <tr><td>6. 결과</td><td>초안 생성을 누르면 진행 막대와 함께 학생별 초안과 바이트(NEIS 기준)가 나옵니다. 영역을 여러 개 골랐다면 위쪽 영역 탭으로 바꿔 봅니다. 점검 칸의 빨간 글씨는 바이트 범위 밖, 금지어·특수문자, <b>다른 영역과 겹침</b>처럼 확인이 필요한 곳이고, <b>확인이 필요한 초안만 보기</b>로 그것만 모아 볼 수 있습니다. <b>수정</b>으로 고치거나 <b>다시 생성</b>하고, 끝나면 <b>엑셀로 내려받기</b>나 <b>표 복사</b>로 가져가세요. 결과 위에는 <b>이번 작업</b>과 <b>이 브라우저 누적</b> 사용 비용이 달러로 대략 표시됩니다(응답의 토큰 수 × 2026년 12월 요금표, 요금표에 없는 모델은 "+ α"). 실제 청구 금액은 AI 회사 사이트에서 확인하세요.</td></tr>
+    <tr><td>6. 결과</td><td>초안 생성을 누르면 진행 막대와 함께 학생별 초안과 바이트(NEIS 기준)가 나옵니다. 영역을 여러 개 골랐다면 위쪽 영역 탭으로 바꿔 봅니다. 점검 칸의 빨간 글씨는 바이트 범위 밖, 금지어·특수문자, <b>다른 영역과 겹침</b>처럼 확인이 필요한 곳이고, <b>확인이 필요한 초안만 보기</b>로 그것만 모아 볼 수 있습니다. <b>수정</b>으로 고치거나 <b>다시 생성</b>하고, 끝나면 <b>엑셀로 내려받기</b>나 <b>표 복사</b>로 가져가세요. 결과 위에는 <b>이번 작업</b>과 <b>이 브라우저 누적</b> 사용 비용이 달러로 대략 표시됩니다(응답의 토큰 수 × 요금표. 요금표는 공개 요금표(LiteLLM)를 하루 한 번 새로 읽어 쓰고, 못 읽으면 마지막으로 읽은 표나 도구에 들어 있는 2026년 12월 표를 씀. 요금표에 없는 모델은 "+ α". 띠 아래에 어느 요금표로 계산했는지 나옴). 실제 청구 금액은 AI 회사 사이트에서 확인하세요.</td></tr>
   </table>
 
   <h3>여러 영역을 함께 쓸 때 (2번 작성 설정 ③)</h3>
@@ -471,7 +471,7 @@ pre.ana{white-space:pre-wrap;font:12px/1.5 inherit;color:var(--muted);margin:6px
   <div class="tabs" id="resTabs"></div>
   <div class="progress hidden" id="prog"><div></div></div>
   <div class="batchbox hidden" id="batchBox"><span id="batchMsg"></span><span class="row" style="gap:6px"><button class="sm" id="batchCheck">지금 확인</button><button class="sec sm" id="batchBak" title="저장 내용이 지워지는 컴퓨터라면 이 작업을 파일로 남겨 두세요">💾 이 작업 백업</button><button class="sec sm" id="batchCancel">맡긴 작업 취소</button></span></div>
-  <div class="costbox" id="costBox"><span id="costNow"></span><span id="costTotal"></span><button class="sec sm" id="costReset" title="누적 비용을 0으로">누적 0으로</button><span class="note" style="flex-basis:100%">요금표(2026년 12월)로 계산한 대략적인 값입니다. 실제 청구 금액은 AI 회사 사이트에서 확인하세요.</span></div>
+  <div class="costbox" id="costBox"><span id="costNow"></span><span id="costTotal"></span><button class="sec sm" id="costReset" title="누적 비용을 0으로">누적 0으로</button><span class="note" style="flex-basis:100%"><span id="costSrc">내장 요금표(2026년 12월)</span>로 계산한 대략적인 값입니다. 실제 청구 금액은 AI 회사 사이트에서 확인하세요.</span></div>
   <div class="row" style="justify-content:space-between;margin-bottom:6px"><span><span class="ressum" id="resSum"></span> <span class="note" id="resSaved"></span></span>
     <label style="margin:0;display:flex;gap:6px;align-items:center;color:var(--ink)"><input type="checkbox" id="onlyFlag" style="width:auto"> 확인이 필요한 초안만 보기 <span id="flagCnt" class="note"></span></label></div>
   <div class="row" style="margin-bottom:8px">
@@ -1323,8 +1323,24 @@ const PRICES={
  "gemini-4-carbon":[4,.2,20],"gemini-4-argon":[4,.2,20],"gemini-4-neon":[3,.15,15],"gemini-4-hydrogen":[1.5,.075,7.5],"gemini-3.8-flash":[.75,.075,3.75],"gemini-3.7-flash":[.75,.075,3.75],"gemini-3.6-flash":[.75,.075,3.75],
  "gemini-3.5-flash-lite":[.3,.03,2.5],"gemini-3.5-flash":[.75,.075,3.75],"gemini-3.1-pro":[2,.2,12],"gemini-3.1-flash-lite":[.25,.025,1.5],"gemini-3-flash":[.5,.05,3],
  "gemini-2.5-pro":[1.25,.125,10],"gemini-2.5-flash-lite":[.1,.01,.4],"gemini-2.5-flash":[.3,.03,2.5]};
-function priceOf(model){const m=String(model||"").replace(/^models\//,"").toLowerCase();let best=null;
-  for(const k in PRICES)if(m.startsWith(k)&&(!best||k.length>best.length))best=k;return best?PRICES[best]:null;}
+// 공개 요금표(LiteLLM, 오픈소스): 하루 한 번 새로 읽어 이 브라우저에 기억. 못 읽으면 마지막으로 읽은 표 → 위 내장 표 순서로 씀.
+const LIVE_URL="https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json",LIVE_KEY="sgb_prices";
+let LIVE=(()=>{try{const d=JSON.parse(store.get(LIVE_KEY)||"null");return d&&d.p&&d.at?d:null;}catch(e){return null;}})();
+async function loadLivePrices(force){if(!force&&LIVE&&Date.now()-LIVE.at<864e5)return;
+  try{const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),20000);const res=await fetch(LIVE_URL,{signal:ctl.signal,cache:"no-cache"});clearTimeout(t);
+    if(!res.ok)throw new Error(res.status);const d=await res.json(),p={};
+    for(const k in d){const v=d[k];if(!v||typeof v!=="object"||v.mode!=="chat"||!["anthropic","openai","gemini"].includes(v.litellm_provider))continue;
+      const i=+v.input_cost_per_token,o=+v.output_cost_per_token,c=v.cache_read_input_token_cost!=null?+v.cache_read_input_token_cost:i;
+      if(![i,o,c].every(x=>isFinite(x)&&x>=0&&x<1e-3))continue;p[k.replace(/^gemini\//,"").toLowerCase()]=[i,c,o].map(x=>+(x*1e6).toPrecision(6));}
+    if(Object.keys(p).length<20)throw new Error("요금표가 비어 있음");
+    LIVE={at:Date.now(),p};try{store.set(LIVE_KEY,JSON.stringify(LIVE));}catch(e){}renderCost();}
+  catch(e){/* 학교망 차단·인터넷 끊김: 마지막으로 읽은 표나 내장 표로 계산 */}}
+function bestKey(tbl,m){if(tbl[m])return m;let best=null;for(const k in tbl)if(m.startsWith(k)&&(!best||k.length>best.length))best=k;return best;}
+let priceFrom="";
+function priceOf(model){const m=String(model||"").replace(/^models\//,"").toLowerCase();
+  if(LIVE){const k=bestKey(LIVE.p,m);if(k){priceFrom="live";return LIVE.p[k];}}
+  const k=bestKey(PRICES,m);if(k)priceFrom="built";return k?PRICES[k]:null;}
+function priceSrc(){return LIVE?`공개 요금표(LiteLLM, ${new Date(LIVE.at).toLocaleDateString("ko-KR")} 읽음)`:"내장 요금표(2026년 12월)";}
 const USE_KEY="sgb_usage";
 let useNow={inp:0,out:0,cost:0,calls:0,unknown:0,model:""};
 let useAll=(()=>{try{return JSON.parse(store.get(USE_KEY))||null;}catch(e){return null;}})()||{inp:0,out:0,cost:0,calls:0,unknown:0,since:Date.now()};
@@ -1338,7 +1354,8 @@ function renderCost(){const n=useNow,a=useAll,k=x=>x.toLocaleString("ko-KR");
   $("costNow").innerHTML=n.calls?`이번 작업 약 <b>${fmtUsd(n.cost)}</b>${n.unknown?" + α":""} <span class="note">(AI 호출 ${n.calls}번 · 입력 ${k(n.inp)} · 출력 ${k(n.out)} 토큰)</span>`:`<span class="note">초안을 만들면 대략적인 사용 비용(달러)이 여기에 나옵니다.</span>`;
   $("costTotal").innerHTML=a.calls?`이 브라우저 누적 약 <b>${fmtUsd(a.cost)}</b>${a.unknown?" + α":""} <span class="note">(${new Date(a.since).toLocaleDateString("ko-KR")}부터)</span>`:"";
   $("costReset").classList.toggle("hidden",!a.calls);
-  $("costBox").title=(n.unknown||a.unknown?"요금표에 없는 모델은 토큰 수만 세고 금액에서 빠집니다(+ α). ":"")+"모델 요금표(2026년 12월 기준)로 계산한 대략적인 값입니다. 실제 청구 금액은 AI 회사 사이트에서 확인하세요.";}
+  $("costSrc").textContent=priceSrc();
+  $("costBox").title=(n.unknown||a.unknown?"요금표에 없는 모델은 토큰 수만 세고 금액에서 빠집니다(+ α). ":"")+"공개 요금표(LiteLLM)를 하루 한 번 새로 읽어 계산합니다. 못 읽으면 마지막으로 읽은 표, 그것도 없으면 도구에 들어 있는 2026년 12월 요금표로 계산합니다. 실제 청구 금액은 AI 회사 사이트에서 확인하세요.";}
 function llmBody(p,model,sys,messages){const o=genOpts(),useEffort=o.manual&&!noEffort[p+model],maxTok=o.manual?o.maxTok:16000;let body;
   if(p==="anthropic"){body={model,max_tokens:maxTok,system:[{type:"text",text:sys,cache_control:{type:"ephemeral"}}],messages};if(useEffort)body.output_config={effort:o.effort};return body;}
   if(p==="openai"){body={model,messages:[{role:"system",content:sys},...messages]};if(o.manual)body.max_completion_tokens=maxTok;if(useEffort)body.reasoning_effort=o.effort==="xhigh"?"high":o.effort;return body;}
@@ -1850,7 +1867,7 @@ $("copyAllAreas").onclick=async()=>{if(!results.length)return;
 $("copyAll").onclick=async()=>{if(await copyText(results.filter(r=>r.area===curRes).map(r=>r.out.replace(/\t|\n/g," ")).join("\n")))
   flash("resStatus","이 영역 초안을 학생 순서대로 복사했습니다.");};
 $("costReset").onclick=async()=>{if(!await uiConfirm("이 브라우저에 쌓인 누적 비용을 0으로 되돌릴까요?"))return;useAll={inp:0,out:0,cost:0,calls:0,unknown:0,since:Date.now()};store.set(USE_KEY,JSON.stringify(useAll));renderCost();};
-renderCost();
+renderCost();loadLivePrices();
 $("clear").onclick=async()=>{if(!await uiConfirm("결과를 모두 지울까요? 이 컴퓨터에 보관된 결과도 함께 지워집니다."+(batchJob?"\n(맡긴 작업의 결과도 받지 않게 됩니다)":"")))return;if(batchJob){batchJob=null;saveBatch();clearInterval(batchTimer);showBatch("");}results=[];unsaved=false;curRes=null;resAreas=[];resHeaders=[];store.del(RES_KEY);$("resSaved").textContent="";$("results").innerHTML="";$("empty").style.display="";renderResTabs();updateResume();};
 
 loadArea();updateGenHelp();restoreResults();receiveDownload();if(batchJob){showBatch(`<b>맡긴 작업이 있습니다</b> (${PNAME[batchJob.p]}, ${batchAge()}에 보냄). 확인 중…`);startBatchPoll();}updateResume();
@@ -1875,7 +1892,7 @@ const guideTab=t=>{const e=t==="easy";$("gEasyBody").classList.toggle("hidden",!
 $("gEasy").onclick=()=>guideTab("easy");$("gFull").onclick=()=>guideTab("full");
 
 // ----- 설정 백업·복원 (학교 PC 초기화·팀즈 앱 저장 삭제 대비) -----
-const BAK_SKIP=k=>!k.startsWith("sgb_")||["sgb_results","sgb_batch","sgb_usage","sgb_seenGuide"].includes(k)||k.startsWith("sgb_models_");
+const BAK_SKIP=k=>!k.startsWith("sgb_")||["sgb_results","sgb_batch","sgb_usage","sgb_seenGuide","sgb_prices"].includes(k)||k.startsWith("sgb_models_");
 function bakData(withKey){const data={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);
     if(BAK_SKIP(k)||(!withKey&&k.startsWith("sgb_key_")))continue;data[k]=localStorage.getItem(k);}}catch(e){}
   // 맡겨 둔 작업이 있으면 작업 번호와 그 작업의 표(학생 자료)도 함께 → 저장이 지워져도 되살려 결과를 받을 수 있음
