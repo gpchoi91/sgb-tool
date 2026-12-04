@@ -919,7 +919,7 @@ function loadArea(){const a=editArea;
 function saveCustom(){store.set(K(editArea,"custom"),JSON.stringify(custom));}
 function renderTabs(){const t=$("refTabs");t.innerHTML="";
   const mk=(k,label,cls)=>{const b=document.createElement("button");b.textContent=label;b.dataset.k=k;if(cls)b.className=cls;t.appendChild(b);return b;};
-  BUILTIN.forEach(([k,l])=>mk(k,l).onclick=()=>showRef(k));
+  BUILTIN.forEach(([k,l])=>mk(k,k==="examples"?`${AREAS[editArea].label} 예시`:l).onclick=()=>showRef(k));
   custom.forEach(c=>{const b=mk(c.id,c.name+(c.id===curRef?" ✕":""));b.title="한 번 더 누르면 삭제";
     b.onclick=()=>{if(curRef===c.id){deleteCustom(c);return;}showRef(c.id);};});
   const add=mk("","+ 자료 추가","add");
