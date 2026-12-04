@@ -90,7 +90,7 @@
 
   <section class="card">
     <details id="setup">
-      <summary>⚙️ 설정 (중계 주소 · 관리자 키 · 충전 내역 · 환율)</summary>
+      <summary>⚙️ 설정 (중계 주소 · 공유 링크 · 충전 내역 · 환율)</summary>
       <div style="margin-top:14px">
         <h2>1. 중계 주소 (Cloudflare 워커 주소)</h2>
         <p class="muted">Claude 사용 금액 조회는 브라우저에서 직접 부를 수 없게 막혀 있어서, 내 Cloudflare 워커가 대신 불러 줍니다. 아래 "중계 만드는 법"을 따라 만든 주소(https://…workers.dev)를 붙여 넣으세요.</p>
@@ -104,13 +104,25 @@
             <li><b>Edit code</b>를 눌러 왼쪽 코드(worker.js)를 모두 지우고, 아래 코드를 붙여 넣은 뒤 오른쪽 위 <b>Deploy</b></li>
             <li>화면에 보이는 주소(https://…workers.dev)를 복사해 위 칸에 붙여 넣고 저장 → <b>연결 확인</b></li>
           </ol>
-          <p class="muted">이 워커는 키를 저장하지 않고, Claude 사용 금액·토큰 조회 두 가지만 전달합니다. 무료 한도(하루 10만 번)는 혼자 쓰기에 충분합니다.</p>
-          <textarea id="relayCode" readonly>// Claude 잔액 확인 사이트용 Cloudflare 워커 중계
-// 브라우저는 Claude 관리자용 조회 주소를 직접 부를 수 없어서(CORS 차단),
-// 이 워커가 대신 불러서 결과만 돌려줍니다.
-// - 키는 저장하지 않습니다. 사이트가 요청할 때마다 보내고 바로 Claude로 넘깁니다.
-// - 사용 금액·토큰 조회 2가지 주소만 허용합니다.
+          <p><b>다른 사람과 함께 보려면</b> (키를 워커에 숨겨 두기)</p>
+          <ol>
+            <li>왼쪽 메뉴 <b>Storage &amp; Databases → Workers KV</b> → <b>Create</b>(이름 아무거나, 예: balance-store)</li>
+            <li>만든 워커 → <b>Settings → Bindings → Add → KV namespace</b> → 변수 이름 <code>STORE</code>, 방금 만든 KV 선택 → 저장</li>
+            <li>워커 → <b>Settings → Variables and Secrets → Add</b> → 종류 <b>Secret</b>, 이름 <code>ADMIN_KEY</code>, 값에 관리자 키 → <b>Deploy</b></li>
+            <li>같은 방법으로 Secret <code>OWNER_PASS</code> 추가 (충전 내역을 고칠 때 쓸 내 암호, 아무 문장이나)</li>
+            <li>이 페이지를 새로고침하면 "공유 링크"가 나타납니다. 그 링크를 다른 분들께 보내면 키 없이 잔액을 볼 수 있어요.</li>
+          </ol>
+          <p class="muted">관리자 키는 워커 안에만 있고 밖으로 나가지 않습니다. 조회는 사용 금액·토큰 두 가지만 허용하고, 같은 조회는 10분간 저장해 두어 여러 사람이 열어도 Claude 호출이 늘지 않아요. 무료 한도(하루 10만 번)로 충분합니다.</p>
+          <textarea id="relayCode" readonly>// Claude 잔액 확인 사이트용 Cloudflare 워커 (공유 보기 지원)
+//
+// [공유 보기] 워커 설정에 아래를 넣으면, 링크를 받은 사람은 키 없이 잔액을 봅니다.
+//   - 비밀(Secret) ADMIN_KEY  : Claude 관리자 키 (sk-ant-admin…)
+//   - 비밀(Secret) OWNER_PASS : 충전 내역을 고칠 때 쓸 내 암호
+//   - KV 연결 이름 STORE      : 충전 내역 저장소
+// 관리자 키는 워커 안에만 있고 밖으로 나가지 않습니다. 조회는 사용 금액·토큰 2가지만 허용합니다.
+// 같은 조회는 10분 동안 저장해 두었다가 돌려줘서, 여러 사람이 열어도 Claude 호출이 늘지 않습니다.
 const ALLOWED = [&#x27;cost_report&#x27;, &#x27;usage_report/messages&#x27;];
+const CACHE_SEC = 600;
 const CORS = {
   &#x27;Access-Control-Allow-Origin&#x27;: &#x27;*&#x27;,
   &#x27;Access-Control-Allow-Methods&#x27;: &#x27;GET, POST, OPTIONS&#x27;,
@@ -119,40 +131,91 @@ const CORS = {
 const out = (obj) =&gt; new Response(JSON.stringify(obj), {
   headers: { &#x27;Content-Type&#x27;: &#x27;application/json; charset=utf-8&#x27;, ...CORS },
 });
+const err = (status, message) =&gt; out({ status, body: { error: { message } } });
+
+function samePass(a, b) {
+  a = String(a || &#x27;&#x27;); b = String(b || &#x27;&#x27;);
+  if (!a || !b || a.length !== b.length) return false;
+  let d = 0;
+  for (let i = 0; i &lt; a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return d === 0;
+}
 
 export default {
-  async fetch(request) {
+  async fetch(request, env, ctx) {
     if (request.method === &#x27;OPTIONS&#x27;) return new Response(null, { headers: CORS });
+    const shared = !!(env.ADMIN_KEY &amp;&amp; String(env.ADMIN_KEY).startsWith(&#x27;sk-ant-admin&#x27;));
     if (request.method === &#x27;GET&#x27;) {
-      return out({ status: 200, body: { ok: true, message: &#x27;중계가 작동 중입니다. 이 주소를 잔액 사이트 설정에 붙여 넣으세요.&#x27; } });
+      return out({ status: 200, body: { ok: true, shared, canSave: !!(env.STORE &amp;&amp; env.OWNER_PASS),
+        message: &#x27;중계가 작동 중입니다. 이 주소를 잔액 사이트 설정에 붙여 넣으세요.&#x27; } });
+    }
+    let req;
+    try { req = JSON.parse(await request.text()); } catch (e) { return err(400, &#x27;요청을 읽지 못했습니다.&#x27;); }
+
+    // 충전 내역 읽기·저장
+    if (req.action === &#x27;getCharges&#x27;) {
+      if (!env.STORE) return out({ status: 200, body: { charges: [], rate: null } });
+      const saved = JSON.parse((await env.STORE.get(&#x27;charges&#x27;)) || &#x27;{}&#x27;);
+      return out({ status: 200, body: { charges: saved.charges || [], rate: saved.rate || null } });
+    }
+    if (req.action === &#x27;setCharges&#x27;) {
+      if (!env.STORE || !env.OWNER_PASS) return err(400, &#x27;워커에 KV(STORE)와 OWNER_PASS가 설정되지 않았습니다.&#x27;);
+      if (!samePass(req.pass, env.OWNER_PASS)) return err(403, &#x27;암호가 맞지 않습니다.&#x27;);
+      const charges = (Array.isArray(req.charges) ? req.charges : []).filter(c =&gt;
+        /^\d{4}-\d{2}-\d{2}$/.test(c.date) &amp;&amp; isFinite(Number(c.usd)) &amp;&amp; Number(c.usd) !== 0
+      ).slice(0, 500).map(c =&gt; ({ date: c.date, usd: Number(c.usd), memo: String(c.memo || &#x27;&#x27;).slice(0, 40) }))
+        .sort((a, b) =&gt; (a.date &lt; b.date ? -1 : 1));
+      const rate = Number(req.rate) &gt; 0 ? Number(req.rate) : null;
+      await env.STORE.put(&#x27;charges&#x27;, JSON.stringify({ charges, rate }));
+      return out({ status: 200, body: { ok: true, charges, rate } });
+    }
+
+    // 사용 금액·토큰 조회
+    const path = String(req.path || &#x27;&#x27;);
+    if (!ALLOWED.includes(path)) return err(400, &#x27;허용되지 않은 요청입니다.&#x27;);
+    const ownKey = String(req.key || &#x27;&#x27;);
+    const key = ownKey || (shared ? env.ADMIN_KEY : &#x27;&#x27;);
+    if (!key.startsWith(&#x27;sk-ant-admin&#x27;)) return err(400, &#x27;관리자 키(sk-ant-admin…)가 필요합니다.&#x27;);
+    const query = String(req.query || &#x27;&#x27;).replace(/[^A-Za-z0-9_\-.%=&amp;:!~*&#x27;()]/g, &#x27;&#x27;);
+    const target = &#x27;https://api.anthropic.com/v1/organizations/&#x27; + path + &#x27;?&#x27; + query;
+
+    const useCache = !ownKey; // 공유 키로 조회할 때만 저장
+    const cacheKey = new Request(&#x27;https://cache.local/&#x27; + path + &#x27;?&#x27; + query);
+    if (useCache) {
+      const hit = await caches.default.match(cacheKey);
+      if (hit) return out({ status: 200, body: await hit.json(), cached: true });
     }
     try {
-      const req = JSON.parse(await request.text());
-      const path = String(req.path || &#x27;&#x27;);
-      const key = String(req.key || &#x27;&#x27;);
-      if (!ALLOWED.includes(path)) return out({ status: 400, body: { error: { message: &#x27;허용되지 않은 요청입니다.&#x27; } } });
-      if (!key.startsWith(&#x27;sk-ant-admin&#x27;)) return out({ status: 400, body: { error: { message: &#x27;관리자 키(sk-ant-admin…)가 필요합니다.&#x27; } } });
-      const query = String(req.query || &#x27;&#x27;).replace(/[^A-Za-z0-9_\-.%=&amp;:!~*&#x27;()]/g, &#x27;&#x27;);
-      const res = await fetch(&#x27;https://api.anthropic.com/v1/organizations/&#x27; + path + &#x27;?&#x27; + query, {
-        headers: { &#x27;x-api-key&#x27;: key, &#x27;anthropic-version&#x27;: &#x27;2023-06-01&#x27; },
-      });
+      const res = await fetch(target, { headers: { &#x27;x-api-key&#x27;: key, &#x27;anthropic-version&#x27;: &#x27;2023-06-01&#x27; } });
       const text = await res.text();
       let body;
       try { body = JSON.parse(text); } catch (e) { body = { error: { message: text.slice(0, 300) } }; }
+      if (useCache &amp;&amp; res.status === 200) {
+        ctx.waitUntil(caches.default.put(cacheKey, new Response(JSON.stringify(body), {
+          headers: { &#x27;Content-Type&#x27;: &#x27;application/json&#x27;, &#x27;Cache-Control&#x27;: &#x27;max-age=&#x27; + CACHE_SEC },
+        })));
+      }
       return out({ status: res.status, body });
-    } catch (err) {
-      return out({ status: 500, body: { error: { message: String((err &amp;&amp; err.message) || err) } } });
+    } catch (e) {
+      return err(500, String((e &amp;&amp; e.message) || e));
     }
   },
 };
 </textarea>
-          <div class="row"><button id="copyCode">코드 복사</button><span class="muted" id="copyMsg"></span></div>
+          <div class="row"><button class="copyBtn" data-t="relayCode">코드 복사</button><span class="muted copyMsg"></span></div>
         </details>
 
+        <div id="shareSec" style="display:none;margin-top:18px;padding:12px;border-radius:10px;background:var(--hero);border:1px solid var(--heroLine)">
+          <b>🔗 공유 링크</b> <span class="muted">— 이 링크를 받은 사람은 키 없이 잔액을 볼 수 있어요. 팀즈 탭에도 이 주소를 넣으세요.</span>
+          <div class="row" style="margin-top:8px"><input id="shareLink" readonly style="flex:1;min-width:220px"><button class="copyBtn" data-t="shareLink">링크 복사</button><span class="muted copyMsg"></span></div>
+        </div>
+        <div id="keySec">
         <h2 style="margin-top:22px">2. 관리자 키</h2>
         <p class="muted"><a href="https://console.anthropic.com/settings/admin-keys" target="_blank" rel="noopener">Claude 콘솔 → Settings → Admin keys</a>에서 만든 <b>sk-ant-admin…</b> 키가 필요합니다. 일반 키(sk-ant-api…)로는 조회가 안 됩니다. 키는 <b>이 브라우저에만</b> 저장됩니다.</p>
         <div class="row"><input id="key" type="password" placeholder="sk-ant-admin01-…" style="flex:1;min-width:220px"><button id="saveKey" class="pri">저장</button><button id="delKey">삭제</button></div>
         <div class="msg muted" id="keyMsg"></div>
+        </div>
+        <p class="muted" id="sharedNote" style="display:none;margin-top:18px">✅ 공유 모드: 관리자 키는 워커에 저장되어 있어 여기서는 넣지 않아도 됩니다.</p>
 
         <h2 style="margin-top:22px">3. 충전 내역</h2>
         <p class="muted">처음에는 콘솔 <b>Billing</b> 화면의 오늘 잔액을 오늘 날짜로 한 줄 넣으세요. 그 뒤 충전할 때마다 한 줄씩 추가합니다. 남은 금액 = 충전 합계 − 첫 줄 날짜부터 쓴 금액.</p>
@@ -161,6 +224,7 @@ export default {
           <input id="cDate" type="date"><input id="cUsd" type="number" step="0.01" placeholder="금액 $" style="width:110px"><input id="cMemo" placeholder="메모(선택)" style="width:140px">
           <button id="addCharge">추가</button>
         </div>
+        <div class="row" id="passRow" style="display:none;margin-top:8px"><span class="muted">고치려면 워커 암호(OWNER_PASS):</span><input id="pass" type="password" style="width:160px"></div>
         <div class="msg muted" id="chargeMsg"></div>
 
         <h2 style="margin-top:22px">4. 환율</h2>
@@ -176,7 +240,7 @@ var LS = {
   get: function (k, d) { try { var v = localStorage.getItem('cb_' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
   set: function (k, v) { try { localStorage.setItem('cb_' + k, JSON.stringify(v)); } catch (e) {} }
 };
-var S = { relay: LS.get('relay', ''), key: LS.get('key', ''), charges: LS.get('charges', []), rate: LS.get('rate', 1450) };
+var S = { shared: false, canSave: false, relay: LS.get('relay', ''), key: LS.get('key', ''), charges: LS.get('charges', []), rate: LS.get('rate', 1450) };
 var R = null;
 
 function $(id) { return document.getElementById(id); }
@@ -188,8 +252,11 @@ function dayIso(d) { return d.toISOString().slice(0, 10) + 'T00:00:00Z'; }
 /* 중계 스크립트로 한 번 호출 */
 function relayCall(path, query) {
   if (!S.relay) return Promise.reject(new Error('설정 1번에 중계 주소를 넣어 주세요.'));
-  if (!S.key) return Promise.reject(new Error('설정 2번에 관리자 키를 넣어 주세요.'));
-  return fetch(S.relay, { method: 'POST', body: JSON.stringify({ path: path, query: query, key: S.key }) })
+  if (!S.shared && !S.key) return Promise.reject(new Error('설정 2번에 관리자 키를 넣어 주세요.'));
+  return post({ path: path, query: query, key: S.shared ? '' : S.key });
+}
+function post(obj) {
+  return fetch(S.relay, { method: 'POST', body: JSON.stringify(obj) })
     .then(function (r) { return r.text(); })
     .then(function (t) {
       var j; try { j = JSON.parse(t); } catch (e) { throw new Error('중계 주소 응답을 읽지 못했습니다. 워커에 코드를 붙여 넣고 Deploy를 눌렀는지 확인해 주세요.'); }
@@ -270,7 +337,7 @@ function showSettings() {
     var tr = document.createElement('tr');
     tr.innerHTML = '<td>' + c.date + '</td><td>' + usd(c.usd) + '</td><td></td><td><button class="x" title="삭제">✕</button></td>';
     tr.cells[2].textContent = c.memo || '';
-    tr.querySelector('button').onclick = function () { S.charges.splice(i, 1); LS.set('charges', S.charges); showSettings(); render(); };
+    tr.querySelector('button').onclick = function () { var l = S.charges.slice(); l.splice(i, 1); saveCharges(l, '삭제했습니다.'); };
     tb.appendChild(tr);
   });
 }
@@ -348,7 +415,7 @@ function render() {
 }
 
 function load() {
-  if (!S.relay || !S.key) { $('setup').open = true; setMsg('status', '처음이시네요. 아래 설정에서 중계 주소와 관리자 키, 충전 내역을 넣어 주세요.'); return; }
+  if (!S.relay || (!S.shared && !S.key)) { $('setup').open = true; setMsg('status', '처음이시네요. 아래 설정에서 중계 주소와 관리자 키, 충전 내역을 넣어 주세요.'); return; }
   $('refresh').disabled = true;
   setMsg('status', '불러오는 중… (10초쯤 걸릴 수 있어요)');
   getReport().then(function (r) {
@@ -363,6 +430,7 @@ $('saveRelay').onclick = function () {
   var u = $('relay').value.trim();
   if (u && !/^https:\/\/[A-Za-z0-9.-]+\.workers\.dev\/?$/.test(u)) { setMsg('relayMsg', '주소는 https:// 로 시작하고 .workers.dev 로 끝나야 합니다.', 'err'); return; }
   S.relay = u; LS.set('relay', u); setMsg('relayMsg', u ? '저장했습니다.' : '주소를 지웠습니다.', 'ok');
+  init();
 };
 $('testRelay').onclick = function () {
   var u = $('relay').value.trim(); if (!u) { setMsg('relayMsg', '주소를 먼저 넣어 주세요.', 'err'); return; }
@@ -380,21 +448,69 @@ $('delKey').onclick = function () { S.key = ''; LS.set('key', ''); showSettings(
 $('addCharge').onclick = function () {
   var c = { date: $('cDate').value, usd: Number($('cUsd').value), memo: $('cMemo').value.slice(0, 40) };
   if (!c.date || !c.usd) { setMsg('chargeMsg', '날짜와 금액을 모두 넣어 주세요.', 'err'); return; }
-  var earlier = S.charges.length && c.date < S.charges[0].date;
-  S.charges.push(c); S.charges.sort(function (a, b) { return a.date < b.date ? -1 : 1; }); LS.set('charges', S.charges);
-  $('cUsd').value = ''; $('cMemo').value = ''; showSettings();
-  if (earlier || !R) load(); else render();
-  setMsg('chargeMsg', '추가했습니다.', 'ok');
+  saveCharges(S.charges.concat([c]), '추가했습니다.', function () { $('cUsd').value = ''; $('cMemo').value = ''; });
 };
-$('saveRate').onclick = function () { var r = Number($('rate').value); if (r > 0) { S.rate = r; LS.set('rate', r); render(); } };
-$('copyCode').onclick = function () {
-  var t = $('relayCode'); t.focus(); t.select();
-  var ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
-  $('copyMsg').textContent = ok ? '복사했어요. Cloudflare 코드 편집기에 붙여 넣으세요.' : '자동 복사가 막혔어요. 코드 칸을 누르고 Ctrl+A, Ctrl+C 해 주세요.';
+$('saveRate').onclick = function () {
+  var r = Number($('rate').value); if (!(r > 0)) return;
+  S.rate = r; LS.set('rate', r); render();
+  if (S.shared && $('pass').value) saveCharges(S.charges, '환율도 함께 저장했습니다.');
 };
+
+/* 충전 내역 저장: 공유 모드면 워커(암호 필요), 아니면 이 브라우저 */
+function saveCharges(list, okMsg, done) {
+  list = list.slice().sort(function (a, b) { return a.date < b.date ? -1 : 1; });
+  var oldFirst = S.charges.length ? S.charges[0].date : null;
+  function after() {
+    showSettings(); if (done) done();
+    setMsg('chargeMsg', okMsg, 'ok');
+    var nf = S.charges.length ? S.charges[0].date : null;
+    if (!R || (nf && (!oldFirst || nf < oldFirst))) load(); else render();
+  }
+  if (!S.shared) { S.charges = list; LS.set('charges', list); after(); return; }
+  if (!S.canSave) { setMsg('chargeMsg', '워커에 KV(STORE)와 OWNER_PASS를 설정해야 충전 내역을 저장할 수 있어요.', 'err'); return; }
+  var pass = $('pass').value;
+  if (!pass) { setMsg('chargeMsg', '충전 내역은 워커 암호(OWNER_PASS)를 넣어야 고칠 수 있어요.', 'err'); return; }
+  setMsg('chargeMsg', '저장 중…');
+  post({ action: 'setCharges', pass: pass, charges: list, rate: S.rate }).then(function (b) {
+    S.charges = b.charges || []; after();
+  }).catch(function (e) { setMsg('chargeMsg', /403/.test(e.message) ? '암호가 맞지 않습니다.' : e.message, 'err'); });
+}
+
+/* 워커가 공유 모드인지 확인하고, 공유 모드면 충전 내역을 워커에서 가져옴 */
+function applyShared() {
+  $('keySec').style.display = S.shared ? 'none' : '';
+  $('sharedNote').style.display = S.shared ? '' : 'none';
+  $('passRow').style.display = S.shared ? '' : 'none';
+  $('shareSec').style.display = S.shared ? '' : 'none';
+  if (S.shared) $('shareLink').value = location.origin + location.pathname + '?r=' + encodeURIComponent(S.relay);
+}
+function init() {
+  S.shared = false; S.canSave = false; applyShared();
+  if (!S.relay) { showSettings(); load(); return; }
+  setMsg('status', '연결 확인 중…');
+  fetch(S.relay).then(function (r) { return r.json(); }).then(function (j) {
+    var b = (j && j.body) || {};
+    S.shared = !!b.shared; S.canSave = !!b.canSave; applyShared();
+    if (!S.shared) return;
+    return post({ action: 'getCharges' }).then(function (c) {
+      S.charges = c.charges || [];
+      if (c.rate) S.rate = c.rate;
+    });
+  }).catch(function () {}).then(function () { showSettings(); load(); });
+}
+Array.prototype.forEach.call(document.querySelectorAll('.copyBtn'), function (b) {
+  b.onclick = function () {
+    var t = $(b.getAttribute('data-t')); t.focus(); t.select();
+    var ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+    b.nextElementSibling.textContent = ok ? '복사했어요.' : '자동 복사가 막혔어요. 칸을 누르고 Ctrl+A, Ctrl+C 해 주세요.';
+  };
+});
 $('cDate').value = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
-showSettings();
-load();
+(function () {
+  var m = /[?&]r=([^&]+)/.exec(location.search);
+  if (m) { var u = decodeURIComponent(m[1]); if (/^https:\/\/[A-Za-z0-9.-]+\.workers\.dev\/?$/.test(u)) { S.relay = u; LS.set('relay', u); } }
+})();
+init();
 </script>
 </body>
 </html>
