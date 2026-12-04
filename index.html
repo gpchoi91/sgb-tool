@@ -1327,6 +1327,9 @@ $("copyAll").onclick=async()=>{if(await copyText(results.filter(r=>r.area===curR
 $("clear").onclick=async()=>{if(!await uiConfirm("결과를 모두 지울까요? 이 컴퓨터에 보관된 결과도 함께 지워집니다."))return;results=[];unsaved=false;curRes=null;resAreas=[];resHeaders=[];store.del(RES_KEY);$("resSaved").textContent="";$("results").innerHTML="";$("empty").style.display="";renderResTabs();};
 
 loadArea();updateGenHelp();restoreResults();
+// 팀즈 앱으로 열렸을 때(?teams=1) 팀즈와 연결 신호를 보냄 (같은 폴더의 teams-js.min.js 사용)
+if(/[?&]teams=1/.test(location.search)&&/^https:/.test(location.href)){const sc=document.createElement("script");sc.src="teams-js.min.js";
+  sc.onload=()=>{try{microsoftTeams.app.initialize().then(()=>{try{microsoftTeams.app.notifySuccess();}catch(e){}}).catch(()=>{});}catch(e){}};document.head.appendChild(sc);}
 // 팀즈 탭처럼 다른 화면 안에 들어가 있으면 '새 창으로 열기' 버튼 표시
 try{if(window.self!==window.top&&/^https?:/.test(location.href)){$("openTab").href=location.href;$("openTab").classList.remove("hidden");}}catch(e){$("openTab").href=location.href;$("openTab").classList.remove("hidden");}
 $("openGuide").onclick=()=>$("guide").showModal();$("closeGuide").onclick=()=>$("guide").close();
