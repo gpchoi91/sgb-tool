@@ -298,7 +298,7 @@ pre.ana{white-space:pre-wrap;font:12px/1.5 inherit;color:var(--muted);margin:6px
   <div class="tabs" id="resTabs"></div>
   <div class="progress hidden" id="prog"><div></div></div>
   <div class="row" style="justify-content:space-between;margin-bottom:6px"><span><span class="ressum" id="resSum"></span> <span class="note" id="resSaved"></span></span>
-    <label style="margin:0;display:flex;gap:6px;align-items:center;color:var(--ink)"><input type="checkbox" id="onlyFlag" style="width:auto"> 확인이 필요한 초안만 보기</label></div>
+    <label style="margin:0;display:flex;gap:6px;align-items:center;color:var(--ink)"><input type="checkbox" id="onlyFlag" style="width:auto"> 확인이 필요한 초안만 보기 <span id="flagCnt" class="note"></span></label></div>
   <div class="row" style="margin-bottom:8px">
     <button id="copyTable">이 영역 표 복사 (학생·초안·바이트)</button>
     <button class="sec hidden" id="copyAllAreas">모든 영역 한 표로 복사</button>
@@ -1059,7 +1059,8 @@ function parseCSV(text){const delim=text.includes("\t")?"\t":",";const rows=[];l
 const XLSX_TYPE="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 $("sampleXls").onclick=()=>{
   const aoa=[["번호","이름","자율 활동 기록","진로 활동 기록","행특 관찰 기록"],["10101","홍길동","학급 자치회 서기","생명과학 진로 탐색 보고서","모둠 활동에서 친구를 도움"]];
-  if(!window.XLSX){download(new Blob(["﻿"+aoa.map(r=>r.map(c=>`"${c.replace(/"/g,'""')}"`).join(",")).join("\r\n")],{type:"text/csv"}),"학생데이터_양식.csv");return;}
+  if(!window.XLSX){download(new Blob(["﻿"+aoa.map(r=>r.map(c=>`"${c.replace(/"/g,'""')}"`).join(",")).join("\r\n")],{type:"text/csv"}),"학생데이터_양식.csv",
+    {payload:{k:"aoa",n:"학생데이터_양식.xlsx",aoa,sheet:"학생데이터"},copyLabel:"양식 표 복사",copyText:aoa.map(r=>r.join("\t")).join("\n"),copyHelp:"'양식 표 복사'를 누른 뒤 엑셀에 붙여넣어 쓰세요."});return;}
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(aoa),"학생데이터");download(new Blob([XLSX.write(wb,{bookType:"xlsx",type:"array"})],{type:XLSX_TYPE}),"학생데이터_양식.xlsx",
     {payload:{k:"aoa",n:"학생데이터_양식.xlsx",aoa,sheet:"학생데이터"},copyLabel:"양식 표 복사",copyText:aoa.map(r=>r.join("\t")).join("\n"),copyHelp:"'양식 표 복사'를 누른 뒤 엑셀에 붙여넣어 쓰세요."});};
 
@@ -1151,11 +1152,15 @@ function restoreResults(){let d;try{d=JSON.parse(store.get(RES_KEY)||"null");}ca
 function areaStat(a){const rs=results.filter(r=>r.area===a);return {n:rs.length,done:rs.filter(r=>r.state==="완료").length,
   flag:rs.filter(r=>r.out&&(r.flags||[]).length).length,err:rs.filter(r=>String(r.state).startsWith("오류")).length};}
 function updateSummary(){if(!curRes){$("resSum").textContent="";return;}const s=areaStat(curRes);
-  $("resSum").textContent=`${AREAS[curRes].short}: ${s.n}명 중 완료 ${s.done}명`+(s.flag?` · 확인 필요 ${s.flag}개`:"")+(s.err?` · 오류 ${s.err}개`:"");
+  flagCount();$("resSum").textContent=`${AREAS[curRes].short}: ${s.n}명 중 완료 ${s.done}명`+(s.flag?` · 확인 필요 ${s.flag}개`:"")+(s.err?` · 오류 ${s.err}개`:"");
   document.querySelectorAll("#resTabs button").forEach(b=>{const a=b.dataset.a,st=areaStat(a);b.textContent=AREAS[a].label+(st.flag||st.err?` (${st.flag+st.err})`:"");});}
 function applyFilter(){const only=$("onlyFlag").checked;
-  results.forEach(r=>r.tr.classList.toggle("hidden",r.area!==curRes||(only&&!((r.flags||[]).length&&r.out)&&!String(r.state).startsWith("오류"))));}
+  const need=r=>((r.flags||[]).length&&r.out)||String(r.state).startsWith("오류");
+  results.forEach(r=>r.tr.classList.toggle("hidden",r.area!==curRes||(only&&!need(r))));
+  if(only&&curRes){const rs=results.filter(r=>r.area===curRes),n=rs.filter(need).length;
+    flash("resStatus",n===0?"이 영역에는 확인이 필요한 초안이 없습니다.":n===rs.length?`이 영역은 초안 ${n}개 모두 확인이 필요해서 전부 보입니다. 오른쪽 점검 칸의 빨간 글씨를 확인하세요.`:`확인이 필요한 초안 ${n}개만 보여줍니다.`);}}
 $("onlyFlag").onchange=applyFilter;
+function flagCount(){if(!curRes){$("flagCnt").textContent="";return;}const s=areaStat(curRes);$("flagCnt").textContent=`(${s.flag+s.err}개)`;}
 function renderResTabs(){const t=$("resTabs");t.innerHTML="";t.classList.toggle("hidden",resAreas.length<2);
   resAreas.forEach(a=>{const b=document.createElement("button");b.dataset.a=a;b.textContent=AREAS[a].label;b.classList.toggle("on",a===curRes);b.onclick=()=>showRes(a);t.appendChild(b);});
   $("copyAllAreas").classList.toggle("hidden",resAreas.length<2);updateSummary();}
@@ -1339,14 +1344,14 @@ $("download").onclick=()=>{
   const aoa=[head,...byStudent().map(s=>{const row=[...s.row];resAreas.forEach(a=>{const r=s.a[a]||{out:"",flags:[],state:"",analysis:""};
     row.push(r.out,neisBytes(r.out),(r.flags||[]).join(" / ")||(String(r.state).startsWith("오류")?r.state:""),r.analysis);});return row;})];
   const name=`생기부_초안_${resAreas.map(a=>AREAS[a].short).join("_")}_${today()}`;
-  if(!window.XLSX){download(new Blob(["﻿"+aoa.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(",")).join("\r\n")],{type:"text/csv"}),name+".csv");return;}
-  const ws=XLSX.utils.aoa_to_sheet(aoa);
-  ws["!cols"]=head.map(h=>({wch:/ 초안$/.test(h)?70:/정보 분석$/.test(h)?50:/확인 필요$/.test(h)?24:12}));
-  unsaved=false;const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"초안");
-  download(new Blob([XLSX.write(wb,{bookType:"xlsx",type:"array"})],{type:XLSX_TYPE}),name+".xlsx",
-    {payload:{k:"aoa",n:name+".xlsx",aoa,cols:ws["!cols"],sheet:"초안"},copyLabel:"엑셀용 표 전체 복사",
+  const cols=head.map(h=>({wch:/ 초안$/.test(h)?70:/정보 분석$/.test(h)?50:/확인 필요$/.test(h)?24:12}));
+  const alt={payload:{k:"aoa",n:name+".xlsx",aoa,cols,sheet:"초안"},copyLabel:"엑셀용 표 전체 복사",
      copyText:aoa.map(r=>r.map(c=>String(c).replace(/\t|\n/g," ")).join("\t")).join("\n"),copyHtml:"<table>"+aoa.map((r,i)=>"<tr>"+r.map(c=>i?`<td>${escH(c)}</td>`:`<th>${escH(c)}</th>`).join("")+"</tr>").join("")+"</table>",
-     copyHelp:"'엑셀용 표 전체 복사'를 누른 뒤 엑셀 빈 시트의 A1 칸에 붙여넣고(Ctrl+V) 저장하세요. 파일과 같은 열(원래 자료, 영역별 초안·바이트·확인 필요·정보 분석)이 들어갑니다."});
+     copyHelp:"'엑셀용 표 전체 복사'를 누른 뒤 엑셀 빈 시트의 A1 칸에 붙여넣고(Ctrl+V) 저장하세요. 파일과 같은 열(원래 자료, 영역별 초안·바이트·확인 필요·정보 분석)이 들어갑니다."};
+  unsaved=false;
+  if(!window.XLSX){download(new Blob(["﻿"+aoa.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(",")).join("\r\n")],{type:"text/csv"}),name+".csv",alt);return;}
+  const ws=XLSX.utils.aoa_to_sheet(aoa);ws["!cols"]=cols;const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"초안");
+  download(new Blob([XLSX.write(wb,{bookType:"xlsx",type:"array"})],{type:XLSX_TYPE}),name+".xlsx",alt);
 };
 const escH=t=>String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 async function copyGrid(rows){
