@@ -124,11 +124,21 @@ pre.ana{white-space:pre-wrap;font:12px/1.5 inherit;color:var(--muted);margin:6px
 </head>
 <body>
 <main>
-<div class="titlebar"><h1>생기부 초안 생성기</h1><span class="row" style="gap:6px"><a class="fakebtn hidden" id="openTab" target="_blank" rel="noopener">↗ 브라우저 새 창으로 열기</a><button class="sec" id="openCalc">🔢 NEIS 글자수 계산기</button><button class="sec" id="openGuide">📖 사용 방법</button></span></div>
+<div class="titlebar"><h1>생기부 초안 생성기</h1><span class="row" style="gap:6px"><a class="fakebtn hidden" id="openTab" target="_blank" rel="noopener">↗ 브라우저 새 창으로 열기</a><button class="sec" id="openBak">💾 설정 백업·복원</button><button class="sec" id="openCalc">🔢 NEIS 글자수 계산기</button><button class="sec" id="openGuide">📖 사용 방법</button></span></div>
 <p class="sub">학생 자료를 엑셀에서 붙여넣으면 본인 API 키와 선생님의 지침으로 과세특·창체·행특 초안을 만듭니다. 결과는 반드시 직접 검토하고 고쳐서 쓰세요.</p>
 
 <dialog id="uiDlg" class="uidlg"><p id="uiMsg" style="white-space:pre-wrap;margin:0 0 12px"></p><input id="uiInput" class="hidden"><textarea id="uiCopy" class="hidden" readonly style="min-height:160px;font-size:13px"></textarea>
   <div class="row" style="justify-content:flex-end;margin-top:12px;flex-wrap:wrap"><span id="uiExtra" class="row" style="gap:6px;margin-right:auto"></span><button class="sec hidden" id="uiCancel">취소</button><button id="uiOk">확인</button></div></dialog>
+<dialog id="bak" class="uidlg" style="max-width:600px">
+  <div class="row" style="justify-content:space-between;margin-bottom:8px"><b style="font-size:17px">💾 설정 백업·복원</b><button class="sec sm" id="closeBak">닫기</button></div>
+  <p style="margin:0 0 8px">선생님이 바꾼 <b>지침(금지어·분석 지침·초점 역량·예시)·프롬프트 틀·영역 설정</b>을 파일 하나로 저장해 두었다가, 설정이 초기화되면 한 번에 되살립니다. 학생 자료와 결과는 들어가지 않습니다.</p>
+  <p class="note" style="margin:0 0 10px">학교 PC는 껐다 켜면 원래대로 되돌아가는 경우가 많고, 팀즈 앱도 저장이 지워질 수 있습니다. 백업 파일은 OneDrive·USB·내 메일 등 지워지지 않는 곳에 두세요.</p>
+  <h3 style="font-size:15px;margin:10px 0 6px">1) 백업하기</h3>
+  <label style="display:flex;gap:6px;align-items:center;margin:0 0 8px;color:var(--ink)"><input type="checkbox" id="bakKey" style="width:auto"> API 키도 함께 넣기 <span class="note">(이 파일은 남에게 주지 마세요)</span></label>
+  <div class="row"><button id="bakSave">백업 파일로 저장</button><button class="sec" id="bakCopy">백업 내용 복사</button><span class="note st-ok" id="bakStatus"></span></div>
+  <h3 style="font-size:15px;margin:14px 0 6px">2) 되살리기</h3>
+  <div class="row"><label class="fakebtn" style="margin:0;cursor:pointer">백업 파일 불러오기<input type="file" id="bakFile" accept=".json,application/json" style="display:none"></label><button class="sec" id="bakPaste">복사해 둔 내용 붙여넣기</button></div>
+</dialog>
 <dialog id="calc" class="uidlg" style="max-width:720px">
   <div class="row" style="justify-content:space-between;margin-bottom:8px"><b style="font-size:17px">NEIS 글자수 계산기</b><button class="sec sm" id="closeCalc">닫기</button></div>
   <textarea id="calcText" style="min-height:240px" placeholder="여기에 글을 쓰거나 붙여넣으면 바로 계산됩니다."></textarea>
@@ -173,7 +183,7 @@ pre.ana{white-space:pre-wrap;font:12px/1.5 inherit;color:var(--muted);margin:6px
   <div class="gstep"><h4><span class="gnum">6</span>확인하고 초안 생성 누르기</h4>
   <p>① 제목 아래 고르는 칸을 확인합니다. 이름·번호는 <b>학생 구분</b>(AI에 보내지 않음), 활동 기록은 <b>내용</b>이면 됩니다. ② <b>초안 생성</b>을 누르고 기다립니다.</p>
   <p class="big">초안 생성으로 만드는 동안에는 창을 닫지 마세요.</p>
-  <p>③ Gemini·GPT 키를 쓴다면, 창을 닫아야 하거나 학생이 많을 때 옆의 <b>맡겨 두고 만들기</b>를 누르세요. AI 회사가 대신 만들어 두어서 창을 닫아도 되고, 요금도 절반입니다. 다음에 열면 결과가 저절로 들어옵니다(몇 분~하루). Claude 키는 맡기기가 막혀 있어 <b>초안 생성</b>을 쓰고, 창이 닫혔다면 다시 열어 <b>이어서 만들기</b>를 누르세요.</p>
+  <p>③ 창을 닫아야 하거나 학생이 많으면 옆의 <b>맡겨 두고 만들기</b>를 누르세요. AI 회사가 대신 만들어 두어서 창을 닫아도 되고, 요금도 절반입니다. 다음에 열면 결과가 저절로 들어옵니다(몇 분~하루). <b>초안 생성</b>으로 만들다 창이 닫혔다면 다시 열어 <b>이어서 만들기</b>를 누르세요.</p>
   <a href="https://gpchoi91.github.io/sgb-tool/guide/s5.jpg" target="_blank" rel="noopener" title="누르면 크게 보기"><img src="https://gpchoi91.github.io/sgb-tool/guide/s5.jpg" alt="붙여넣은 학생 표에서 열마다 쓰임을 고르고 초안 생성을 누르는 화면" loading="lazy"></a></div>
 
   <div class="gstep"><h4><span class="gnum">7</span>결과 가져가기 <span class="note" style="font-size:15px">(6번 칸)</span></h4>
@@ -182,7 +192,7 @@ pre.ana{white-space:pre-wrap;font:12px/1.5 inherit;color:var(--muted);margin:6px
   <a href="https://gpchoi91.github.io/sgb-tool/guide/s6.jpg" target="_blank" rel="noopener" title="누르면 크게 보기"><img src="https://gpchoi91.github.io/sgb-tool/guide/s6.jpg" alt="6번 결과 화면: 초안 복사, 엑셀로 내려받기, 빨간 글씨 확인" loading="lazy"></a></div>
 
   <div class="gstep"><h4><span class="gnum">+</span>맨 위 버튼</h4>
-  <p>① <b>NEIS 글자수 계산기</b>: 글을 붙여넣으면 NEIS 바이트를 세어 줍니다. ② <b>사용 방법</b>: 이 설명을 언제든 다시 엽니다.</p>
+  <p>① <b>설정 백업·복원</b>: 바꾼 지침과 설정을 파일 하나로 저장해 두고, 컴퓨터가 초기화되면 한 번에 되살립니다. ② <b>NEIS 글자수 계산기</b>: 글을 붙여넣으면 NEIS 바이트를 세어 줍니다. ③ <b>사용 방법</b>: 이 설명을 언제든 다시 엽니다.</p>
   <a href="https://gpchoi91.github.io/sgb-tool/guide/s0.jpg" target="_blank" rel="noopener" title="누르면 크게 보기"><img src="https://gpchoi91.github.io/sgb-tool/guide/s0.jpg" alt="맨 위의 NEIS 글자수 계산기와 사용 방법 버튼" loading="lazy"></a></div>
 
   <div class="warnbox"><b>꼭 지켜 주세요</b><br>· 처음에는 <b>학생 2~3명만</b> 넣어 연습해 보세요.<br>· AI 초안은 출발점입니다. <b>반드시 읽고 고쳐서</b> 쓰세요.<br>· 여러 사람이 같이 쓰는 컴퓨터에서는 키를 저장하지 말고, 다 쓴 뒤 <b>결과 비우기</b>를 누르세요.<br>· 활동 기록 안에는 학생 이름을 쓰지 마세요.</div>
@@ -221,8 +231,9 @@ pre.ana{white-space:pre-wrap;font:12px/1.5 inherit;color:var(--muted);margin:6px
   <h3>꼭 알아둘 점</h3>
   <ul>
     <li><b>초안 생성 중에는 창을 닫지 마세요.</b> 닫히면 그때까지 끝난 학생만 남고, 다시 열면 결과 위에 <b>남은 N건 이어서 만들기</b> 버튼이 나옵니다. 결과는 이 브라우저에 자동 보관되고 <b>결과 비우기</b>를 누르면 지워집니다.</li>
-    <li><b>맡겨 두고 만들기</b>: 학생 자료를 AI 회사의 일괄 처리로 보내 두는 방식입니다. 보낸 뒤에는 창이나 팀즈를 닫아도 회사 쪽에서 계속 만들어지고, 요금은 절반입니다. 보통 몇 분, 늦으면 하루까지 걸립니다. 다시 열면 저절로 확인해서 결과를 표에 넣어 줍니다(이때 키가 저장돼 있거나 1번 칸에 들어 있어야 함). 분량이 벗어난 초안은 받을 때 한 번 바로 고칩니다. <b>Gemini·OpenAI(GPT) 키에서만</b> 쓸 수 있습니다(Claude는 회사가 브라우저에서의 일괄 처리를 막아 둠). 영역 하나 또는 1번 종합 작성에서 쓸 수 있고, 작업 번호는 이 브라우저에만 저장되어 다른 선생님은 알 수 없습니다.</li>
+    <li><b>맡겨 두고 만들기</b>: 학생 자료를 AI 회사의 일괄 처리로 보내 두는 방식입니다. 보낸 뒤에는 창이나 팀즈를 닫아도 회사 쪽에서 계속 만들어지고, 요금은 절반입니다. 보통 몇 분, 늦으면 하루까지 걸립니다. 다시 열면 저절로 확인해서 결과를 표에 넣어 줍니다(이때 키가 저장돼 있거나 1번 칸에 들어 있어야 함). 분량이 벗어난 초안은 받을 때 한 번 바로 고칩니다. Claude 키는 회사가 브라우저에서의 일괄 처리를 막아 두어서, 1번 칸 아래 <b>중계 주소</b>(학교 Cloudflare 워커)가 있어야 쓸 수 있습니다. 워커는 키와 학생 자료를 저장하지 않고 넘겨주기만 합니다. 영역 하나 또는 1번 종합 작성에서 쓸 수 있고, 작업 번호는 이 브라우저에만 저장되어 다른 선생님은 알 수 없습니다.</li>
     <li>오른쪽 위 <b>🔢 NEIS 글자수 계산기</b>에 아무 글이나 쓰거나 붙여넣으면 NEIS 바이트와 글자 수가 바로 계산되고, <b>복사</b>로 가져갈 수 있습니다.</li>
+    <li><b>설정이 사라졌다면</b>: 학교 PC는 껐다 켜면 원래대로 되돌아가는 경우가 많고, 팀즈 앱도 저장이 지워질 수 있습니다. 지침을 고친 뒤에는 오른쪽 위 <b>💾 설정 백업·복원</b>으로 백업 파일을 만들어 OneDrive·USB·메일 등에 두고, 초기화되면 <b>백업 파일 불러오기</b>로 한 번에 되살리세요. 팀즈 안에서는 <b>백업 내용 복사</b>로 메모장·OneNote에 붙여 두고 <b>복사해 둔 내용 붙여넣기</b>로 되살려도 됩니다.</li>
     <li><b>공용 PC</b>에서는 키를 저장하지 말고, 다 쓴 뒤 <b>결과 비우기</b>를 눌러 학생 내용을 지우세요.</li>
     <li>키·지침·결과는 <b>이 브라우저에만</b> 저장됩니다. 다른 선생님이나 다른 컴퓨터·브라우저와는 공유되지 않습니다.</li>
     <li>학생 구분 열은 AI에 보내지 않지만, 활동 기록 칸 안에 적힌 이름은 그대로 전송됩니다. 기록 안에는 이름을 쓰지 마세요.</li>
@@ -273,6 +284,10 @@ pre.ana{white-space:pre-wrap;font:12px/1.5 inherit;color:var(--muted);margin:6px
     <div class="manualBox"><label>학생 1명당 최대 토큰</label><input id="maxTok" type="number" min="1000" step="1000"></div>
   </div>
   <p class="note" id="genHelp" style="margin:6px 0 0"></p>
+  <details id="relayBox" style="margin-top:8px"><summary class="note">Claude '맡겨 두고 만들기' 중계 주소 (관리자 설정)</summary>
+    <p class="note" style="margin:6px 0">Claude는 일괄 처리를 브라우저에서 직접 부를 수 없어, 학교에서 만든 Cloudflare 워커가 대신 넘겨줍니다. 보통은 기본 주소가 들어 있어 고칠 필요가 없습니다. 워커는 키와 학생 자료를 저장하지 않고 넘겨주기만 합니다.</p>
+    <div class="row"><input id="relay" autocomplete="off" placeholder="https://이름.계정.workers.dev" style="flex:1;min-width:220px"><button class="sec sm" id="testRelay">연결 확인</button><button class="sec sm" id="resetRelay">기본 주소로</button><span class="note" id="relayMsg"></span></div>
+  </details>
   <div class="note" style="margin-top:6px">키는 이 페이지에서 제공사 서버로만 직접 전송되고, 저장하면 이 컴퓨터의 브라우저에만 남습니다. 다른 선생님에게는 보이지 않습니다.</div>
 </section>
 
@@ -391,7 +406,7 @@ pre.ana{white-space:pre-wrap;font:12px/1.5 inherit;color:var(--muted);margin:6px
   </div>
   <div class="row" style="margin-top:14px">
     <button id="run">초안 생성</button>
-    <button class="sec" id="runBatch" title="AI 회사에 맡겨 두면 창을 닫아도 만들어집니다. 다시 열면 결과를 받아 옵니다. Gemini·GPT 키에서만 쓸 수 있습니다(Claude는 막혀 있음).">맡겨 두고 만들기 (창 닫아도 됨 · 요금 절반)</button>
+    <button class="sec" id="runBatch" title="AI 회사에 맡겨 두면 창을 닫아도 만들어집니다. 다시 열면 결과를 받아 옵니다.">맡겨 두고 만들기 (창 닫아도 됨 · 요금 절반)</button>
     <button class="sec hidden" id="stop">중지</button>
     <span class="note" id="status"></span>
   </div>
@@ -1520,6 +1535,18 @@ $("resume").onclick=async()=>{if(!$("apiKey").value.trim())return uiAlert("1번 
   await runUnits(units,`끊긴 ${todo.length}건 이어서`);};
 // ----- AI 회사에 맡겨 두고 만들기 (일괄 처리: 창을 닫아도 회사 쪽에서 진행, 요금 절반) -----
 // 작업 번호는 이 브라우저(localStorage sgb_batch)에만 저장. 결과는 다시 열었을 때 본인 키로 받아 옴.
+// Claude 일괄 처리 중계(Cloudflare 워커) 주소. 기본값은 학교에서 만든 워커.
+const RELAY_DEFAULT="";
+const relayBase=()=>(($("relay").value||"").trim()||RELAY_DEFAULT).replace(/\/+$/,"");
+$("relay").value=store.get("sgb_relay")||RELAY_DEFAULT;
+$("relay").onchange=()=>{const v=$("relay").value.trim();if(v&&!/^https:\/\/[A-Za-z0-9.-]+\.workers\.dev\/?$/.test(v)){$("relayMsg").innerHTML='<span class="warn">주소는 https:// 로 시작하고 .workers.dev 로 끝나야 합니다.</span>';return;}
+  if(v&&v!==RELAY_DEFAULT)store.set("sgb_relay",v);else store.del("sgb_relay");$("relayMsg").textContent="저장했습니다.";};
+$("resetRelay").onclick=()=>{store.del("sgb_relay");$("relay").value=RELAY_DEFAULT;$("relayMsg").textContent=RELAY_DEFAULT?"기본 주소로 되돌렸습니다.":"기본 주소가 아직 없습니다.";};
+$("testRelay").onclick=async()=>{const b=relayBase();if(!b){$("relayMsg").innerHTML='<span class="warn">주소를 먼저 넣어주세요.</span>';return;}
+  $("relayMsg").textContent="확인 중…";
+  try{const d=await (await fetch(b+"/")).json();$("relayMsg").innerHTML=d&&d.service==="sgb-batch-relay"?'<span class="st-ok">✓ 중계가 작동합니다.</span>':'<span class="warn">생기부 맡기기용 중계가 아닙니다. 워커 코드를 확인해 주세요.</span>';}
+  catch(e){$("relayMsg").innerHTML='<span class="warn">연결하지 못했습니다. 주소와 워커 배포(Deploy) 여부를 확인해 주세요.</span>';}};
+const aBase=()=>relayBase()?relayBase()+"/v1":null;
 const BATCH_KEY="sgb_batch";var batchJob=null,batchTimer=null;
 try{batchJob=JSON.parse(store.get(BATCH_KEY)||"null");}catch(e){batchJob=null;}
 const PNAME={anthropic:"Claude",openai:"OpenAI",gemini:"Gemini"};
@@ -1531,7 +1558,7 @@ function batchAge(){const m=Math.round((Date.now()-batchJob.at)/60000);return m<
 $("runBatch").onclick=async()=>{
   if(!checkReady())return;
   if(batchJob)return uiAlert("이미 맡긴 작업이 있습니다. 결과를 받거나 취소한 뒤에 새로 맡겨 주세요.");
-  if($("provider").value==="anthropic")return uiAlert("Claude(Anthropic)는 맡기기(일괄 처리)를 브라우저에서 쓸 수 없게 막아 두었습니다.\n\n· Claude는 '초안 생성'으로 바로 만들어 주세요. 중간에 창이 닫혀도 다시 열면 결과 위의 '남은 N건 이어서 만들기'로 이어서 만들 수 있습니다.\n· 맡기기는 1번 칸에서 Gemini나 OpenAI(GPT) 키를 쓸 때 사용할 수 있습니다.");
+  if($("provider").value==="anthropic"&&!aBase())return uiAlert("Claude로 맡기려면 중계 주소가 필요합니다.\n(Claude는 일괄 처리를 브라우저에서 직접 부르지 못하게 막아 두었습니다.)\n\n· 1번 칸 아래 'Claude 맡겨 두고 만들기 중계 주소'에 학교 워커 주소를 넣어 주세요. 모르면 관리자 선생님께 문의하세요.\n· 그동안은 '초안 생성'으로 만들고, 창이 닫혔다면 다시 열어 '이어서 만들기'를 누르세요.");
   const mode=effMode();
   if(mode==="seq"||mode==="split")return uiAlert("맡기기는 영역을 하나만 고르거나, 여러 영역이면 2번 작성 설정 ③에서 '1번 종합 작성'을 골랐을 때 쓸 수 있습니다.\n2번·3번 방식은 '초안 생성'으로 바로 만들어 주세요.");
   if(!await uiConfirm("AI 회사에 맡겨 두고 만듭니다.\n\n· 보낸 뒤에는 창이나 팀즈를 닫아도 회사 쪽에서 계속 만들어집니다.\n· 보통 몇 분, 늦으면 하루까지 걸립니다. 요금은 바로 만들기의 절반입니다.\n· 다시 열면 결과를 받아 옵니다. 그때 이 컴퓨터에 키가 저장돼 있거나 1번 칸에 키가 들어 있어야 합니다.\n· 분량(바이트)이 벗어난 초안은 결과를 받을 때 한 번 바로 고칩니다.\n\n보낼까요?"))return;
@@ -1549,7 +1576,7 @@ $("runBatch").onclick=async()=>{
   $("runBatch").disabled=true;$("status").textContent=`AI 회사에 ${reqs.length}건을 보내는 중…`;
   try{let id;
     if(p==="anthropic"){
-      const d=await apiJson(await fetch(API.anthropic+"/messages/batches",{method:"POST",headers:apiHeaders(p,key),body:JSON.stringify({requests:reqs.map(x=>({custom_id:x.id,params:llmBody(p,model,x.q.sys,x.q.msgs)}))})}));id=d.id;}
+      const d=await apiJson(await fetch(aBase()+"/messages/batches",{method:"POST",headers:apiHeaders(p,key),body:JSON.stringify({requests:reqs.map(x=>({custom_id:x.id,params:llmBody(p,model,x.q.sys,x.q.msgs)}))})}));id=d.id;}
     else if(p==="openai"){
       const jsonl=reqs.map(x=>JSON.stringify({custom_id:x.id,method:"POST",url:"/v1/chat/completions",body:llmBody(p,model,x.q.sys,x.q.msgs)})).join("\n");
       const fd=new FormData();fd.append("purpose","batch");fd.append("file",new Blob([jsonl],{type:"application/jsonl"}),"sgb.jsonl");
@@ -1572,9 +1599,10 @@ function findInlined(o,depth=0){if(!o||typeof o!=="object"||depth>6)return null;
 function findState(o,depth=0){if(!o||typeof o!=="object"||depth>4)return "";if(typeof o.state==="string")return o.state;for(const k in o){const f=findState(o[k],depth+1);if(f)return f;}return "";}
 // 상태 확인 → 끝났으면 결과 목록 {id: {data}|{error}} 를 돌려줌, 아직이면 null
 async function batchFetch(job,key){const p=job.p;
-  if(p==="anthropic"){const d=await apiJson(await fetch(`${API.anthropic}/messages/batches/${job.id}`,{headers:apiHeaders(p,key,false)}));
+  if(p==="anthropic"){const base=aBase();if(!base)throw new Error("Claude 맡기기 중계 주소가 없습니다. 1번 칸 아래 중계 주소를 넣어 주세요.");
+    const d=await apiJson(await fetch(`${base}/messages/batches/${job.id}`,{headers:apiHeaders(p,key,false)}));
     if(d.processing_status!=="ended")return {wait:true,info:d.request_counts?`처리 중 ${d.request_counts.processing}건`:""};
-    const t=await (await fetch(d.results_url||`${API.anthropic}/messages/batches/${job.id}/results`,{headers:apiHeaders(p,key,false)})).text();
+    const rr=await fetch(`${base}/messages/batches/${job.id}/results`,{headers:apiHeaders(p,key,false)});if(!rr.ok)throw new Error("결과를 받지 못했습니다("+rr.status+").");const t=await rr.text();
     const out={};t.split("\n").filter(Boolean).forEach(l=>{try{const j=JSON.parse(l);out[j.custom_id]=j.result.type==="succeeded"?{data:j.result.message}:{error:j.result.error?.error?.message||j.result.type};}catch(e){}});return {out};}
   if(p==="openai"){const d=await apiJson(await fetch(`${API.openai}/batches/${job.id}`,{headers:apiHeaders(p,key,false)}));
     if(!["completed","failed","expired","cancelled"].includes(d.status))return {wait:true,info:d.request_counts?`${d.request_counts.completed} / ${d.request_counts.total}건 완료`:""};
@@ -1624,7 +1652,7 @@ function startBatchPoll(){clearInterval(batchTimer);batchTimer=setInterval(()=>c
 $("batchCheck").onclick=()=>checkBatch(true);
 $("batchCancel").onclick=async()=>{if(!batchJob)return;if(!await uiConfirm("맡긴 작업을 취소할까요? 아직 만들어지지 않은 초안은 만들어지지 않습니다.\n(이미 처리된 만큼은 요금이 나갈 수 있습니다)"))return;
   const job=batchJob,key=batchKey(job.p);
-  if(key){try{const url=job.p==="anthropic"?`${API.anthropic}/messages/batches/${job.id}/cancel`:job.p==="openai"?`${API.openai}/batches/${job.id}/cancel`:`${API.gemini}/${job.id}:cancel`;
+  if(key){try{const url=job.p==="anthropic"?`${aBase()}/messages/batches/${job.id}/cancel`:job.p==="openai"?`${API.openai}/batches/${job.id}/cancel`:`${API.gemini}/${job.id}:cancel`;
     await fetch(url,{method:"POST",headers:apiHeaders(job.p,key)});}catch(e){}}
   batchJob=null;saveBatch();clearInterval(batchTimer);
   results.forEach(r=>{if(String(r.state).startsWith("맡김")){r.state="중지됨";r.update();}});saveResults();showBatch("");updateSummary();
@@ -1787,6 +1815,28 @@ $("calcCopy").onclick=async()=>{if(!$("calcText").value)return;if(await copyText
 $("calcClear").onclick=()=>{$("calcText").value="";calcUpdate();$("calcText").focus();};
 const guideTab=t=>{const e=t==="easy";$("gEasyBody").classList.toggle("hidden",!e);$("gFullBody").classList.toggle("hidden",e);$("gEasy").classList.toggle("sec",!e);$("gFull").classList.toggle("sec",e);$(e?"gEasyBody":"gFullBody").scrollTop=0;};
 $("gEasy").onclick=()=>guideTab("easy");$("gFull").onclick=()=>guideTab("full");
+
+// ----- 설정 백업·복원 (학교 PC 초기화·팀즈 앱 저장 삭제 대비) -----
+const BAK_SKIP=k=>!k.startsWith("sgb_")||["sgb_results","sgb_batch","sgb_usage","sgb_seenGuide"].includes(k)||k.startsWith("sgb_models_");
+function bakData(withKey){const data={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);
+    if(BAK_SKIP(k)||(!withKey&&k.startsWith("sgb_key_")))continue;data[k]=localStorage.getItem(k);}}catch(e){}
+  return JSON.stringify({type:"sgb-backup",version:1,at:new Date().toISOString(),withKey:!!withKey,data},null,1);}
+$("openBak").onclick=()=>{$("bakStatus").textContent="";$("bak").showModal();};$("closeBak").onclick=()=>$("bak").close();
+$("bakSave").onclick=()=>{const t=bakData($("bakKey").checked),fn=`생기부도구_설정백업_${today()}.json`;
+  if(!FRAMED){realDownload(new Blob([t],{type:"application/json"}),fn);flash("bakStatus","저장했습니다. 지워지지 않는 곳에 보관하세요.");return;}
+  $("bak").close();download(new Blob([t],{type:"application/json"}),fn,{payload:{k:"text",n:fn,t:"application/json",s:t},copyLabel:"백업 내용 복사",copyText:t,
+    copyHelp:"'백업 내용 복사'를 누르면 설정 전체가 복사됩니다. 메모장·OneNote·나에게 보내는 채팅 등에 붙여넣어 보관하고, 되살릴 때 '복사해 둔 내용 붙여넣기'에 넣으세요."});};
+$("bakCopy").onclick=async()=>{if(await copyText(bakData($("bakKey").checked)))flash("bakStatus","복사했습니다. 메모장·OneNote 등에 붙여넣어 보관하세요.");};
+async function bakRestore(text){let d;try{d=JSON.parse(text);}catch(e){}
+  if(!d||d.type!=="sgb-backup"||!d.data)return uiAlert("백업 내용을 읽지 못했습니다. '설정 백업'으로 만든 파일이나 내용 전체({ 부터 } 까지)를 넣었는지 확인해 주세요.");
+  const n=Object.keys(d.data).length,when=new Date(d.at);
+  if(!await uiConfirm(`${when.getMonth()+1}월 ${when.getDate()}일에 만든 백업(설정 ${n}개${d.withKey?", API 키 포함":""})으로 지금 설정을 바꿀까요?\n결과와 학생 자료는 그대로 둡니다.`))return;
+  try{const old=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!BAK_SKIP(k)&&(d.withKey||!k.startsWith("sgb_key_")))old.push(k);}
+    old.forEach(k=>localStorage.removeItem(k));Object.entries(d.data).forEach(([k,v])=>{if(k.startsWith("sgb_")&&!BAK_SKIP(k))localStorage.setItem(k,String(v));});}
+  catch(e){return uiAlert("이 브라우저에 저장할 수 없습니다. 개인정보 보호(시크릿) 창이거나 저장이 막혀 있는지 확인해 주세요.");}
+  await uiAlert("설정을 되살렸습니다. 화면을 새로 고칩니다.");location.reload();}
+$("bakFile").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{$("bak").close();bakRestore(r.result);};r.readAsText(f,"utf-8");e.target.value="";};
+$("bakPaste").onclick=async()=>{$("bak").close();const t=await uiDialog("복사해 둔 백업 내용을 아래에 붙여넣고 '되살리기'를 누르세요.",{area:true,cancel:true,okText:"되살리기"});if(t&&t.trim())bakRestore(t.trim());};
 $("openGuide").onclick=()=>{guideTab("easy");$("guide").showModal();};$("closeGuide").onclick=()=>$("guide").close();
 $("guide").addEventListener("click",e=>{if(e.target===$("guide"))$("guide").close();});
 if(!store.get("sgb_seenGuide")){store.set("sgb_seenGuide","1");$("guide").showModal();}
