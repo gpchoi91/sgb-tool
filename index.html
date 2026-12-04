@@ -124,7 +124,7 @@ pre.ana{white-space:pre-wrap;font:12px/1.5 inherit;color:var(--muted);margin:6px
 </head>
 <body>
 <main>
-<div class="titlebar"><h1>생기부 초안 생성기</h1><span class="row" style="gap:6px"><a class="fakebtn hidden" id="openTab" target="_blank" rel="noopener">↗ 브라우저 새 창으로 열기</a><button class="sec" id="openBak">💾 설정 백업·복원</button><button class="sec" id="openCalc">🔢 NEIS 글자수 계산기</button><button class="sec" id="openGuide">📖 사용 방법</button></span></div>
+<div class="titlebar"><h1>생기부 초안 생성기</h1><span class="row" style="gap:6px"><a class="fakebtn hidden" id="openTab" target="_blank" rel="noopener">↗ 브라우저 새 창으로 열기</a><button class="sec" id="openCalc">🔢 NEIS 글자수 계산기</button><button class="sec" id="openGuide">📖 사용 방법</button></span></div>
 <p class="sub">학생 자료를 엑셀에서 붙여넣으면 본인 API 키와 선생님의 지침으로 과세특·창체·행특 초안을 만듭니다. 결과는 반드시 직접 검토하고 고쳐서 쓰세요.</p>
 
 <dialog id="uiDlg" class="uidlg"><p id="uiMsg" style="white-space:pre-wrap;margin:0 0 12px"></p><input id="uiInput" class="hidden"><textarea id="uiCopy" class="hidden" readonly style="min-height:160px;font-size:13px"></textarea>
@@ -192,8 +192,12 @@ pre.ana{white-space:pre-wrap;font:12px/1.5 inherit;color:var(--muted);margin:6px
   <a href="https://gpchoi91.github.io/sgb-tool/guide/s6.jpg" target="_blank" rel="noopener" title="누르면 크게 보기"><img src="https://gpchoi91.github.io/sgb-tool/guide/s6.jpg" alt="6번 결과 화면: 초안 복사, 엑셀로 내려받기, 빨간 글씨 확인" loading="lazy"></a></div>
 
   <div class="gstep"><h4><span class="gnum">+</span>맨 위 버튼</h4>
-  <p>① <b>설정 백업·복원</b>: 바꾼 지침과 설정을 파일 하나로 저장해 두고, 컴퓨터가 초기화되면 한 번에 되살립니다. ② <b>NEIS 글자수 계산기</b>: 글을 붙여넣으면 NEIS 바이트를 세어 줍니다. ③ <b>사용 방법</b>: 이 설명을 언제든 다시 엽니다.</p>
+  <p>① <b>NEIS 글자수 계산기</b>: 글을 붙여넣으면 NEIS 바이트를 세어 줍니다. ② <b>사용 방법</b>: 이 설명을 언제든 다시 엽니다.</p>
   <a href="https://gpchoi91.github.io/sgb-tool/guide/s0.jpg" target="_blank" rel="noopener" title="누르면 크게 보기"><img src="https://gpchoi91.github.io/sgb-tool/guide/s0.jpg" alt="맨 위의 NEIS 글자수 계산기와 사용 방법 버튼" loading="lazy"></a></div>
+
+  <div class="gstep"><h4><span class="gnum">+</span>설정 백업하기 <span class="note" style="font-size:15px">(4번 칸 아래)</span></h4>
+  <p>학교 PC나 팀즈는 껐다 켜면 고친 지침이 지워질 수 있습니다. 지침을 고친 뒤에는 ① <b>설정 백업·복원</b>을 눌러 <b>백업 파일로 저장</b>하고, 지워졌을 때 <b>백업 파일 불러오기</b>로 되살리세요.</p>
+  <a href="https://gpchoi91.github.io/sgb-tool/guide/s7.jpg" target="_blank" rel="noopener" title="누르면 크게 보기"><img src="https://gpchoi91.github.io/sgb-tool/guide/s7.jpg" alt="4번 칸 아래의 설정 백업·복원 버튼" loading="lazy"></a></div>
 
   <div class="warnbox"><b>꼭 지켜 주세요</b><br>· 처음에는 <b>학생 2~3명만</b> 넣어 연습해 보세요.<br>· AI 초안은 출발점입니다. <b>반드시 읽고 고쳐서</b> 쓰세요.<br>· 여러 사람이 같이 쓰는 컴퓨터에서는 키를 저장하지 말고, 다 쓴 뒤 <b>결과 비우기</b>를 누르세요.<br>· 활동 기록 안에는 학생 이름을 쓰지 마세요.</div>
   <p class="note" style="font-size:15px">더 많은 기능(여러 영역 함께 쓰기, 지침 고치기, 팀즈에서 쓸 때 등)은 위의 <b>📄 자세한 설명</b>을 눌러 보세요.</p>
@@ -233,7 +237,7 @@ pre.ana{white-space:pre-wrap;font:12px/1.5 inherit;color:var(--muted);margin:6px
     <li><b>초안 생성 중에는 창을 닫지 마세요.</b> 닫히면 그때까지 끝난 학생만 남고, 다시 열면 결과 위에 <b>남은 N건 이어서 만들기</b> 버튼이 나옵니다. 결과는 이 브라우저에 자동 보관되고 <b>결과 비우기</b>를 누르면 지워집니다.</li>
     <li><b>맡겨 두고 만들기</b>: 학생 자료를 AI 회사의 일괄 처리로 보내 두는 방식입니다. 보낸 뒤에는 창이나 팀즈를 닫아도 회사 쪽에서 계속 만들어지고, 요금은 절반입니다. 보통 몇 분, 늦으면 하루까지 걸립니다. 다시 열면 저절로 확인해서 결과를 표에 넣어 줍니다(이때 키가 저장돼 있거나 1번 칸에 들어 있어야 함). 분량이 벗어난 초안은 받을 때 한 번 바로 고칩니다. Claude 키는 회사가 브라우저에서의 일괄 처리를 막아 두어서, 1번 칸 아래 <b>중계 주소</b>(학교 Cloudflare 워커)가 있어야 쓸 수 있습니다. 워커는 키와 학생 자료를 저장하지 않고 넘겨주기만 합니다. 영역 하나 또는 1번 종합 작성에서 쓸 수 있고, 작업 번호는 이 브라우저에만 저장되어 다른 선생님은 알 수 없습니다.</li>
     <li>오른쪽 위 <b>🔢 NEIS 글자수 계산기</b>에 아무 글이나 쓰거나 붙여넣으면 NEIS 바이트와 글자 수가 바로 계산되고, <b>복사</b>로 가져갈 수 있습니다.</li>
-    <li><b>설정이 사라졌다면</b>: 학교 PC는 껐다 켜면 원래대로 되돌아가는 경우가 많고, 팀즈 앱도 저장이 지워질 수 있습니다. 지침을 고친 뒤에는 오른쪽 위 <b>💾 설정 백업·복원</b>으로 백업 파일을 만들어 OneDrive·USB·메일 등에 두고, 초기화되면 <b>백업 파일 불러오기</b>로 한 번에 되살리세요. 팀즈 안에서는 <b>백업 내용 복사</b>로 메모장·OneNote에 붙여 두고 <b>복사해 둔 내용 붙여넣기</b>로 되살려도 됩니다.</li>
+    <li><b>설정이 사라졌다면</b>: 학교 PC는 껐다 켜면 원래대로 되돌아가는 경우가 많고, 팀즈 앱도 저장이 지워질 수 있습니다. 지침을 고친 뒤에는 4번 칸 아래 <b>💾 설정 백업·복원</b>으로 백업 파일을 만들어 OneDrive·USB·메일 등에 두고, 초기화되면 <b>백업 파일 불러오기</b>로 한 번에 되살리세요. 팀즈 안에서는 <b>백업 내용 복사</b>로 메모장·OneNote에 붙여 두고 <b>복사해 둔 내용 붙여넣기</b>로 되살려도 됩니다.</li>
     <li><b>공용 PC</b>에서는 키를 저장하지 말고, 다 쓴 뒤 <b>결과 비우기</b>를 눌러 학생 내용을 지우세요.</li>
     <li>키·지침·결과는 <b>이 브라우저에만</b> 저장됩니다. 다른 선생님이나 다른 컴퓨터·브라우저와는 공유되지 않습니다.</li>
     <li>학생 구분 열은 AI에 보내지 않지만, 활동 기록 칸 안에 적힌 이름은 그대로 전송됩니다. 기록 안에는 이름을 쓰지 마세요.</li>
@@ -380,6 +384,14 @@ pre.ana{white-space:pre-wrap;font:12px/1.5 inherit;color:var(--muted);margin:6px
       <span class="note st-ok" id="tplStatus"></span>
     </div>
   </details>
+</section>
+
+<!-- 설정 백업 -->
+<section class="card" id="bakCard" style="padding-top:14px;padding-bottom:14px">
+  <div class="row" style="justify-content:space-between;align-items:center;gap:10px">
+    <span style="flex:1;min-width:240px"><b>💾 설정 백업·복원</b><br><span class="note">위 1~4번에서 바꾼 지침·설정을 파일로 저장해 두었다가 한 번에 되살립니다. 학교 PC와 팀즈는 껐다 켜면 설정이 지워질 수 있으니, 고친 뒤에는 백업해 두세요.</span></span>
+    <button id="openBak">설정 백업·복원</button>
+  </div>
 </section>
 
 <!-- 5. 학생 데이터 -->
