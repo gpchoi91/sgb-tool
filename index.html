@@ -24,6 +24,8 @@ dialog.uidlg{max-width:520px;width:calc(100% - 32px);border:1px solid var(--line
 #guide .ghead{display:flex;justify-content:space-between;align-items:center;padding:14px 22px;border-bottom:1px solid var(--line)}
 #guide h3{font-size:16px;margin:18px 0 6px;color:var(--accent)}
 #guide ol,#guide ul{margin:4px 0;padding-left:22px}#guide li{margin:3px 0}
+.costbox{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;background:var(--soft);border-radius:8px;padding:8px 12px;margin:0 0 10px;font-size:14px}
+.costbox b{font-size:16px}.costbox .note{font-size:12px}
 #guide .gtabs{display:flex;gap:6px;flex-wrap:wrap}
 #guide .easy{font-size:18px;line-height:1.65}
 #guide .easy .lead{font-size:19px;margin:12px 0 4px}
@@ -174,6 +176,7 @@ pre.ana{white-space:pre-wrap;font:12px/1.5 inherit;color:var(--muted);margin:6px
 
   <div class="gstep"><h4><span class="gnum">7</span>결과 가져가기 <span class="note" style="font-size:15px">(6번 칸)</span></h4>
   <p>① 초안 글자를 마우스로 끌어서 복사하거나 ② <b>엑셀로 내려받기</b>로 파일을 저장합니다. ③ <b style="color:#e11d48">빨간 글씨</b>가 있으면 그 초안을 확인하고 <b>수정</b>하거나 <b>다시 생성</b>을 누릅니다.</p>
+  <p>결과 위의 파란 띠에 이번에 쓴 <b>대략적인 비용(달러)</b>이 나옵니다.</p>
   <a href="https://gpchoi91.github.io/sgb-tool/guide/s6.jpg" target="_blank" rel="noopener" title="누르면 크게 보기"><img src="https://gpchoi91.github.io/sgb-tool/guide/s6.jpg" alt="6번 결과 화면: 초안 복사, 엑셀로 내려받기, 빨간 글씨 확인" loading="lazy"></a></div>
 
   <div class="gstep"><h4><span class="gnum">+</span>맨 위 버튼</h4>
@@ -200,7 +203,7 @@ pre.ana{white-space:pre-wrap;font:12px/1.5 inherit;color:var(--muted);margin:6px
     <tr><td>3. 참고 자료</td><td>금지어·표현 지침, 분석·작성 핵심 지침, 초점 역량, 예시입니다. 기본 내용이 들어 있어 그대로 써도 되고, 고치면 자동 저장됩니다. <b>금지어·표현 지침은 모든 영역 공통</b>이고 나머지는 영역마다 따로입니다. <b>AI로 작성·보완</b>으로 초안을 받을 수 있고, <b>기본값으로 저장</b>하면 내 기본값이 됩니다. <b>+ 자료 추가</b>로 넣은 자료는 4번 틀에 {자료 이름}을 직접 넣어야 AI에게 전달됩니다(탭을 한 번 더 누르면 삭제). 예시를 선생님 문체로 바꾸면 결과 문체가 가장 크게 달라집니다.</td></tr>
     <tr><td>4. 프롬프트 틀</td><td>AI에게 보내는 전체 지시문입니다. 잘 모르면 건드리지 않아도 됩니다. <b>AI로 작성·보완</b>을 누르면 지금 틀과 2·3번 칸 내용을 AI에게 보내 이 형식에 맞게 다듬은 틀을 받아옵니다({자리}와 출력 태그는 그대로 유지, 빠지면 알려줌). 마음에 들지 않으면 <b>AI 작성 전으로 되돌리기</b>. 고친 틀은 <b>기본값으로 저장</b>할 수 있습니다.</td></tr>
     <tr><td>5. 학생 데이터</td><td>엑셀에서 <b>첫 줄 제목까지 포함해</b> 범위를 복사(Ctrl+C)하고 칸에 붙여넣기(Ctrl+V). 표가 나오면 각 열 제목 아래에서 쓰임새를 고릅니다. 이름·번호는 <b>학생 구분</b>(AI에 보내지 않음), 활동 기록은 <b>모든 영역에 보냄</b>, 특정 영역 자료는 <b>OO에만 보냄</b>, 필요 없는 열은 <b>사용 안 함</b>. 엑셀 파일을 직접 첨부해도 됩니다.</td></tr>
-    <tr><td>6. 결과</td><td>초안 생성을 누르면 진행 막대와 함께 학생별 초안과 바이트(NEIS 기준)가 나옵니다. 영역을 여러 개 골랐다면 위쪽 영역 탭으로 바꿔 봅니다. 점검 칸의 빨간 글씨는 바이트 범위 밖, 금지어·특수문자, <b>다른 영역과 겹침</b>처럼 확인이 필요한 곳이고, <b>확인이 필요한 초안만 보기</b>로 그것만 모아 볼 수 있습니다. <b>수정</b>으로 고치거나 <b>다시 생성</b>하고, 끝나면 <b>엑셀로 내려받기</b>나 <b>표 복사</b>로 가져가세요.</td></tr>
+    <tr><td>6. 결과</td><td>초안 생성을 누르면 진행 막대와 함께 학생별 초안과 바이트(NEIS 기준)가 나옵니다. 영역을 여러 개 골랐다면 위쪽 영역 탭으로 바꿔 봅니다. 점검 칸의 빨간 글씨는 바이트 범위 밖, 금지어·특수문자, <b>다른 영역과 겹침</b>처럼 확인이 필요한 곳이고, <b>확인이 필요한 초안만 보기</b>로 그것만 모아 볼 수 있습니다. <b>수정</b>으로 고치거나 <b>다시 생성</b>하고, 끝나면 <b>엑셀로 내려받기</b>나 <b>표 복사</b>로 가져가세요. 결과 위에는 <b>이번 작업</b>과 <b>이 브라우저 누적</b> 사용 비용이 달러로 대략 표시됩니다(응답의 토큰 수 × 2026년 12월 요금표, 요금표에 없는 모델은 "+ α"). 실제 청구 금액은 AI 회사 사이트에서 확인하세요.</td></tr>
   </table>
 
   <h3>여러 영역을 함께 쓸 때 (2번 작성 설정 ③)</h3>
@@ -402,6 +405,7 @@ pre.ana{white-space:pre-wrap;font:12px/1.5 inherit;color:var(--muted);margin:6px
   <p class="note" style="margin-top:-6px">초안 글자를 마우스로 드래그해 바로 복사할 수 있습니다. 바이트는 자동으로 계산되고, 고치면 바로 다시 계산됩니다. 결과는 이 컴퓨터 브라우저에 자동 보관되어 창을 닫았다 열어도 남고, "결과 비우기"를 누르면 지워집니다. 공용 PC라면 다 쓴 뒤 꼭 비워주세요.</p>
   <div class="tabs" id="resTabs"></div>
   <div class="progress hidden" id="prog"><div></div></div>
+  <div class="costbox" id="costBox"><span id="costNow"></span><span id="costTotal"></span><button class="sec sm" id="costReset" title="누적 비용을 0으로">누적 0으로</button><span class="note" style="flex-basis:100%">요금표(2026년 12월)로 계산한 대략적인 값입니다. 실제 청구 금액은 AI 회사 사이트에서 확인하세요.</span></div>
   <div class="row" style="justify-content:space-between;margin-bottom:6px"><span><span class="ressum" id="resSum"></span> <span class="note" id="resSaved"></span></span>
     <label style="margin:0;display:flex;gap:6px;align-items:center;color:var(--ink)"><input type="checkbox" id="onlyFlag" style="width:auto"> 확인이 필요한 초안만 보기 <span id="flagCnt" class="note"></span></label></div>
   <div class="row" style="margin-bottom:8px">
@@ -1228,6 +1232,36 @@ function buildSystem(c){
 function genOpts(){const manual=$("genMode").value==="manual";
   return {manual,effort:$("effort").value,maxTok:Math.max(1000,+$("maxTok").value||16000)};}
 let noEffort={};  // 노력 설정을 거부한 모델 기억
+// ----- 대략적인 사용 비용(달러) -----
+// 1M 토큰당 달러 [입력, 캐시 읽기, 출력]. 2026-12 공개 요금표 기준, 긴 프롬프트 할증·배치 할인은 반영하지 않음.
+const PRICES={
+ "claude-fable-5-2":[8,.2,40],"claude-mythos-5-2":[8,.2,40],"claude-fable-5-1":[10,.25,50],"claude-mythos-5-1":[10,.25,50],"claude-fable-5":[10,1,50],"claude-mythos-5":[10,1,50],
+ "claude-opus-5-5":[4,.2,20],"claude-opus-5":[5,.5,25],"claude-opus-4-8":[5,.5,25],"claude-opus-4-7":[5,.5,25],"claude-opus-4-6":[5,.5,25],"claude-opus-4-5":[5,.5,25],"claude-opus-4":[15,1.5,75],
+ "claude-sonnet-5-5":[2,.1,10],"claude-sonnet-5":[2,.2,10],"claude-sonnet-4":[3,.3,15],"claude-3-7-sonnet":[3,.3,15],
+ "claude-haiku-5-5":[.1,.01,.5],"claude-haiku-4-5":[1,.1,5],"claude-3-5-haiku":[.8,.08,4],
+ "gpt-6.2-astra":[8,.4,40],"gpt-6.2-sol":[2,.1,10],"gpt-6.1-sol":[2,.1,10],"gpt-6.1-terra":[1,.05,5],"gpt-6-astra":[10,1,50],"gpt-6-sol":[2,.2,10],"gpt-6-luna":[.1,.01,.5],
+ "gpt-5.6-sol":[5,.5,30],"gpt-5.6-terra":[2,.2,12],"gpt-5.6-luna":[.2,.02,1.2],"gpt-5.5-pro":[30,30,180],"gpt-5.5":[5,.5,30],"gpt-5.4-pro":[30,30,180],"gpt-5.4-mini":[.75,.075,4.5],"gpt-5.4-nano":[.2,.02,1.25],"gpt-5.4":[2.5,.25,15],
+ "gpt-5.2":[1.75,.175,14],"gpt-5.1":[1.25,.125,10],"gpt-5-mini":[.25,.025,2],"gpt-5-nano":[.05,.005,.4],"gpt-5":[1.25,.125,10],
+ "gpt-4.1-mini":[.4,.1,1.6],"gpt-4.1-nano":[.1,.025,.4],"gpt-4.1":[2,.5,8],"gpt-4o-mini":[.15,.075,.6],"gpt-4o":[2.5,1.25,10],"o4-mini":[1.1,.275,4.4],"o3-mini":[1.1,.55,4.4],"o3-pro":[20,20,80],"o3":[2,.5,8],
+ "gemini-4-carbon":[4,.2,20],"gemini-4-argon":[4,.2,20],"gemini-4-neon":[3,.15,15],"gemini-4-hydrogen":[1.5,.075,7.5],"gemini-3.8-flash":[.75,.075,3.75],"gemini-3.7-flash":[.75,.075,3.75],"gemini-3.6-flash":[.75,.075,3.75],
+ "gemini-3.5-flash-lite":[.3,.03,2.5],"gemini-3.5-flash":[.75,.075,3.75],"gemini-3.1-pro":[2,.2,12],"gemini-3.1-flash-lite":[.25,.025,1.5],"gemini-3-flash":[.5,.05,3],
+ "gemini-2.5-pro":[1.25,.125,10],"gemini-2.5-flash-lite":[.1,.01,.4],"gemini-2.5-flash":[.3,.03,2.5]};
+function priceOf(model){const m=String(model||"").replace(/^models\//,"").toLowerCase();let best=null;
+  for(const k in PRICES)if(m.startsWith(k)&&(!best||k.length>best.length))best=k;return best?PRICES[best]:null;}
+const USE_KEY="sgb_usage";
+let useNow={inp:0,out:0,cost:0,calls:0,unknown:0,model:""};
+let useAll=(()=>{try{return JSON.parse(store.get(USE_KEY))||null;}catch(e){return null;}})()||{inp:0,out:0,cost:0,calls:0,unknown:0,since:Date.now()};
+const fmtUsd=v=>v<0.01?"$"+v.toFixed(4):v<1?"$"+v.toFixed(3):"$"+v.toFixed(2);
+function recordUsage(p,model,u){
+  const pr=priceOf(model),inp=(u.inp||0)+(u.cw||0)+(u.cr||0),out=u.out||0;
+  let cost=0;if(pr)cost=((u.inp||0)*pr[0]+(u.cw||0)*pr[0]*(p==="anthropic"?1.25:1)+(u.cr||0)*pr[1]+out*pr[2])/1e6;
+  for(const m of [useNow,useAll]){m.inp+=inp;m.out+=out;m.cost+=cost;m.calls++;if(!pr)m.unknown++;}
+  useNow.model=model;try{store.set(USE_KEY,JSON.stringify(useAll));}catch(e){}renderCost();}
+function renderCost(){const n=useNow,a=useAll,k=x=>x.toLocaleString("ko-KR");
+  $("costNow").innerHTML=n.calls?`이번 작업 약 <b>${fmtUsd(n.cost)}</b>${n.unknown?" + α":""} <span class="note">(AI 호출 ${n.calls}번 · 입력 ${k(n.inp)} · 출력 ${k(n.out)} 토큰)</span>`:`<span class="note">초안을 만들면 대략적인 사용 비용(달러)이 여기에 나옵니다.</span>`;
+  $("costTotal").innerHTML=a.calls?`이 브라우저 누적 약 <b>${fmtUsd(a.cost)}</b>${a.unknown?" + α":""} <span class="note">(${new Date(a.since).toLocaleDateString("ko-KR")}부터)</span>`:"";
+  $("costReset").classList.toggle("hidden",!a.calls);
+  $("costBox").title=(n.unknown||a.unknown?"요금표에 없는 모델은 토큰 수만 세고 금액에서 빠집니다(+ α). ":"")+"모델 요금표(2026년 12월 기준)로 계산한 대략적인 값입니다. 실제 청구 금액은 AI 회사 사이트에서 확인하세요.";}
 async function callLLM(sys,messages,signal){
   const p=$("provider").value,key=$("apiKey").value.trim(),model=$("model").value,o=genOpts();
   const useEffort=o.manual&&!noEffort[p+model];
@@ -1239,6 +1273,7 @@ async function callLLM(sys,messages,signal){
     if(useEffort)body.output_config={effort:o.effort};
     res=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",signal,headers:{"content-type":"application/json","x-api-key":key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},body:JSON.stringify(body)});
     data=await res.json(); if(!res.ok) throw new Error(data.error?.message||res.status);
+    {const u=data.usage||{};recordUsage(p,data.model||model,{inp:u.input_tokens,cw:u.cache_creation_input_tokens,cr:u.cache_read_input_tokens,out:u.output_tokens});}
     if(data.stop_reason==="refusal")throw new Error("모델이 이 요청에 답하지 않았습니다(안전 정책).");
     const txt=data.content.filter(c=>c.type==="text").map(c=>c.text).join("").trim();
     if(data.stop_reason==="max_tokens"&&!/<\/(과세특|초안|자율|동아리|진로|행특)>/.test(txt)&&!txt)throw new Error("최대 토큰이 부족해 답이 잘렸습니다. 노력·토큰 설정에서 최대 토큰을 늘려주세요.");
@@ -1250,6 +1285,7 @@ async function callLLM(sys,messages,signal){
     if(useEffort)body.reasoning_effort=o.effort==="xhigh"?"high":o.effort;
     res=await fetch("https://api.openai.com/v1/chat/completions",{method:"POST",signal,headers:{"content-type":"application/json","authorization":"Bearer "+key},body:JSON.stringify(body)});
     data=await res.json(); if(!res.ok) throw new Error(data.error?.message||res.status);
+    {const u=data.usage||{},c=u.prompt_tokens_details?.cached_tokens||0;recordUsage(p,data.model||model,{inp:(u.prompt_tokens||0)-c,cr:c,out:u.completion_tokens});}
     return (data.choices?.[0]?.message?.content||"").trim();
   }
   body={systemInstruction:{parts:[{text:sys}]},contents:messages.map(m=>({role:m.role==="assistant"?"model":"user",parts:[{text:m.content}]}))};
@@ -1257,6 +1293,7 @@ async function callLLM(sys,messages,signal){
     if(useEffort)body.generationConfig.thinkingConfig={thinkingBudget:{low:1024,medium:4096,high:12000,xhigh:24000}[o.effort]};}
   res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,{method:"POST",signal,headers:{"content-type":"application/json","x-goog-api-key":key},body:JSON.stringify(body)});
   data=await res.json(); if(!res.ok) throw new Error(data.error?.message||res.status);
+  {const u=data.usageMetadata||{},c=u.cachedContentTokenCount||0;recordUsage(p,model,{inp:(u.promptTokenCount||0)-c,cr:c,out:(u.candidatesTokenCount||0)+(u.thoughtsTokenCount||0)});}
   return (data.candidates?.[0]?.content?.parts||[]).filter(x=>!x.thought).map(x=>x.text||"").join("").trim();
   }catch(e){
     // 모델이 노력 설정을 지원하지 않으면 빼고 다시 요청
@@ -1457,6 +1494,7 @@ async function startGen(mode,areas,contentOf){
 }
 $("run").onclick=async()=>{
   if(!checkReady())return;
+  useNow={inp:0,out:0,cost:0,calls:0,unknown:0,model:""};renderCost();
   const mode=effMode();
   if(mode==="split"){
     if(!sheet.roles.includes("content")){$("status").textContent="'모든 영역에 보냄' 열이 없어 나눌 자료가 없습니다. 'OO에만 보냄' 열 그대로 바로 작성합니다.";return startGen("none",[...selAreas],(row,idx,a)=>studentContent(row,a));}
@@ -1586,6 +1624,8 @@ $("copyAllAreas").onclick=async()=>{if(!results.length)return;
   if(!await copyGrid(rows))return;unsaved=false;flash("resStatus","모든 영역을 한 표로 복사했습니다.");};
 $("copyAll").onclick=async()=>{if(await copyText(results.filter(r=>r.area===curRes).map(r=>r.out.replace(/\t|\n/g," ")).join("\n")))
   flash("resStatus","이 영역 초안을 학생 순서대로 복사했습니다.");};
+$("costReset").onclick=async()=>{if(!await uiConfirm("이 브라우저에 쌓인 누적 비용을 0으로 되돌릴까요?"))return;useAll={inp:0,out:0,cost:0,calls:0,unknown:0,since:Date.now()};store.set(USE_KEY,JSON.stringify(useAll));renderCost();};
+renderCost();
 $("clear").onclick=async()=>{if(!await uiConfirm("결과를 모두 지울까요? 이 컴퓨터에 보관된 결과도 함께 지워집니다."))return;results=[];unsaved=false;curRes=null;resAreas=[];resHeaders=[];store.del(RES_KEY);$("resSaved").textContent="";$("results").innerHTML="";$("empty").style.display="";renderResTabs();};
 
 loadArea();updateGenHelp();restoreResults();receiveDownload();
