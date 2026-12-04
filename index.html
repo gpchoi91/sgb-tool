@@ -207,6 +207,7 @@ pre.ana{white-space:pre-wrap;font:12px/1.5 inherit;color:var(--muted);margin:6px
     <select id="dupMode" style="max-width:460px">
       <option value="seq">1번 방식: 순서대로 쓰고, 앞 영역 초안을 다음 영역에 넘김</option>
       <option value="split">2번 방식: 자료를 먼저 영역별로 나누고, 확인한 뒤 작성</option>
+      <option value="all">3번 방식: AI가 자료를 보고 영역을 스스로 판단해 한 번에 종합 작성</option>
       <option value="none">사용 안 함 (영역마다 따로 작성)</option>
     </select>
     <div id="dupOrderBox" style="margin-top:8px"><span class="note">작성 순서 (◀ 누르면 앞으로): </span><span class="ordchips" id="dupOrder"></span></div>
@@ -778,8 +779,8 @@ $("delKey").onclick=async()=>{const p=$("provider").value; if(!await uiConfirm("
 // ======================= 작성 영역·설정·지침 =======================
 const AREAS={
   setuek:{name:"과목별 세부능력 및 특기사항",short:"과세특",label:"과세특",min:500,max:800,subject:true},
-  jayul:{name:"창의적 체험활동 자율·자치활동 특기사항",short:"자율",label:"자율·자치",min:500,max:1000},
   dongari:{name:"창의적 체험활동 동아리활동 특기사항",short:"동아리",label:"동아리",min:500,max:1000},
+  jayul:{name:"창의적 체험활동 자율·자치활동 특기사항",short:"자율",label:"자율·자치",min:500,max:1000},
   jinro:{name:"창의적 체험활동 진로활동 특기사항",short:"진로",label:"진로",min:600,max:1200},
   haengteuk:{name:"행동특성 및 종합의견",short:"행특",label:"행동특성 및 종합의견",min:600,max:1200}
 };
@@ -825,6 +826,7 @@ const AREA_DESC={setuek:"해당 교과 수업 시간의 탐구·발표·보고�
 const DUP_HELP={
   seq:"학생마다 위 순서대로 씁니다. 뒤 영역을 쓸 때 앞에서 쓴 초안을 함께 보내, 이미 쓴 활동과 표현은 빼고 그 영역에 맞는 자료만 쓰게 합니다. 앞 영역이 자료를 먼저 가져가니 자료가 많이 필요한 영역을 앞에 두세요. 앞 초안만큼 입력이 늘어 비용이 조금 늘어납니다.",
   split:"'자료 나누기 시작'을 누르면 AI가 학생마다 '모든 영역에 보냄' 열의 자료를 영역별로 먼저 나눕니다(학생마다 1번 호출 추가). 나눈 표를 확인·수정한 뒤 '이 배분으로 초안 생성'을 누르면 각 영역은 자기 몫만 받아 씁니다. 'OO에만 보냄' 열은 나누지 않고 그 영역에 그대로 보냅니다.",
+  all:"학생마다 AI가 자료 전체를 읽고 어떤 활동을 어느 영역에 쓸지 스스로 판단해, 고른 영역을 한 번에 함께 작성합니다(학생마다 1번 호출로 가장 저렴). 3번 참고 자료(금지어, 영역별 핵심 지침·초점 역량·예시·추가 자료)와 영역별 바이트는 그대로 쓰이고, 4번 프롬프트 틀 대신 종합 작성용 지시문이 쓰입니다. 어떤 자료를 어느 영역에 배정했는지는 결과의 '정보 분석'에서 볼 수 있습니다.",
   none:"영역마다 같은 자료를 받아 따로 씁니다. 겹침은 결과 점검 칸에서만 확인합니다."};
 let dupMode=store.get("sgb_dupMode")||"seq";
 let dupOrder;try{dupOrder=JSON.parse(store.get("sgb_dupOrder")||"null");}catch(e){}
@@ -1135,6 +1137,70 @@ async function generate(r,signal){
   }
 }
 
+// ----- 3번 방식: 한 번에 종합 작성 -----
+function allContent(row,areas){const parts=[sharedContent(row)];
+  areas.forEach(a=>{const o=onlyContent(row,a);if(o)parts.push(`[${AREAS[a].short}에만 쓸 자료]\n${o}`);});
+  return parts.filter(Boolean).join("\n\n");}
+function buildAllSystem(areas){const c0=cfg(areas[0]);
+  const blocks=areas.map(a=>{const c=cfg(a),s=c.A.short;
+    const extra=c.custom.filter(x=>x.text.trim()).map(x=>`<${x.name}>\n${x.text.trim()}\n</${x.name}>`).join("\n");
+    return `<영역 이름="${s}" 정식명="${c.A.name}">
+분량: 공백 포함 ${c.minB}~${c.maxB}바이트
+${c.A.subject?`과목: ${(c.subject||"").trim()||"해당 과목"}\n`:""}활동 안내: ${(c.activity||"").trim()||"없음"}
+<핵심_지침>
+${c.ref.guide}
+</핵심_지침>
+<초점_역량>
+${c.ref.competency}
+</초점_역량>
+<예시>
+${c.ref.examples}
+</예시>${extra?`\n<추가_자료>\n${extra}\n</추가_자료>`:""}
+</영역>`;}).join("\n\n");
+  return `당신은 고등학교 교사로서 한 학생의 학교생활기록부 여러 영역(${areas.map(a=>AREAS[a].short).join(", ")})을 함께 작성합니다.
+학생 자료 전체를 읽고, 자료 속 각 활동·사례가 어느 영역에 가장 잘 어울리는지 스스로 판단해 나눈 뒤, 영역별 지침에 맞춰 모든 영역을 작성하세요.
+
+<공통_규칙>
+1. 같은 활동·사례·표현은 반드시 한 영역에만 씁니다. 영역끼리 내용이 겹치지 않게 하세요.
+2. 각 활동은 성격이 가장 잘 맞는 영역에 배정하되, 한 영역에 자료가 몰려 다른 영역이 비지 않도록 균형을 고려합니다.
+3. '[OO에만 쓸 자료]'로 표시된 자료는 그 영역에만 씁니다.
+4. 자료에 없는 사실은 지어내지 마세요. 쓸 자료가 부족한 영역은 있는 자료를 구체적으로 풀어 쓰되 다른 영역의 내용을 가져다 쓰지 마세요.
+5. 각 영역은 정해진 바이트 범위에 맞춥니다(한글 3바이트, 영문·숫자·공백·문장부호 1바이트).
+6. 각 영역은 그 영역의 핵심 지침, 초점 역량, 예시 문체를 따릅니다.
+</공통_규칙>
+
+<금지어_표현_지침>
+${c0.ref.forbidden}
+</금지어_표현_지침>
+
+<영역별_지침>
+${blocks}
+</영역별_지침>
+
+<출력_형식>
+<정보 분석>
+자료의 각 활동을 어느 영역에 배정했는지와 그 이유를 짧게 정리
+</정보 분석>
+${areas.map(a=>`<${AREAS[a].short}>\n(${AREAS[a].short} 본문만, 줄바꿈 없이 한 문단)\n</${AREAS[a].short}>`).join("\n")}
+</출력_형식>
+위 형식 외에 다른 말은 쓰지 마세요.`;}
+function pickTag(raw,a){const s=AREAS[a].short;const m=raw.match(new RegExp(`<${s}>([\\s\\S]*?)(</${s}>|$)`));
+  if(!m)return null;return m[1].replace(/\([^)]*본문만[^)]*\)/,"").replace(/\s*\n+\s*/g," ").replace(/^["“']|["”']$/g,"").trim();}
+async function generateAll(rs,signal){const areas=rs.map(r=>r.area),sys=buildAllSystem(areas);
+  const msgs=[{role:"user",content:"다음은 학생 자료입니다.\n\n"+rs[0].content}];
+  const raw=await withRetry(()=>callLLM(sys,msgs,signal));
+  const an=raw.match(/<정보[ _]분석>([\s\S]*?)<\/정보[ _]분석>/);
+  rs.forEach(r=>{r.analysis=an?an[1].trim():"";r.out=pickTag(raw,r.area)??"";r.prev=null;});
+  if(rs.every(r=>!r.out))throw new Error("응답에서 영역별 초안을 찾지 못했습니다. 다시 생성해 주세요.");
+  const d=(r,b)=>{const c=cfg(r.area);return b<c.minB?c.minB-b:b>c.maxB?b-c.maxB:0;};
+  const bad=rs.filter(r=>{const c=cfg(r.area),b=neisBytes(r.out);return c.fixLen==="1"&&r.out&&(b<c.minB||b>c.maxB);});
+  if(!bad.length)return;
+  bad.forEach(r=>{r.state="분량 맞추는 중…";r.update();});
+  const fix="다음 영역의 분량이 범위를 벗어났습니다.\n"+bad.map(r=>{const c=cfg(r.area),b=neisBytes(r.out);return `- ${c.A.short}: 현재 ${b}바이트 → ${c.minB}~${c.maxB}바이트로 ${b<c.minB?"근거가 되는 자료 내용을 더 구체적으로 풀어":"덜 중요한 문장을 줄여"} 다시 작성`;}).join("\n")+
+    "\n내용과 문체는 유지하고, 다른 영역과 내용이 겹치지 않게 하며, 자료에 없는 내용은 추가하지 마세요. 고친 영역만 "+bad.map(r=>`<${AREAS[r.area].short}>…</${AREAS[r.area].short}>`).join(", ")+" 형식으로 출력하세요.";
+  const raw2=await withRetry(()=>callLLM(sys,[...msgs,{role:"assistant",content:raw},{role:"user",content:fix}],signal));
+  bad.forEach(r=>{const o=pickTag(raw2,r.area);if(o&&d(r,neisBytes(o))<d(r,neisBytes(r.out)))r.out=o;});}
+
 // ======================= 결과 =======================
 let results=[],resAreas=[],curRes=null,unsaved=false,resHeaders=[],running=false,resMode="none";
 window.addEventListener("beforeunload",e=>{if(running){e.preventDefault();e.returnValue="";}});
@@ -1193,7 +1259,7 @@ function addRow(item){
     else{ta.value=r.out;ta.classList.remove("hidden");dv.classList.add("hidden");eb.textContent="수정 완료";ta.focus();}};
   tr.querySelector(".copy1").onclick=async e=>{if(await copyText(r.out)){e.target.textContent="복사됨";setTimeout(()=>e.target.textContent="복사",1200);}};
   tr.querySelector(".regen").onclick=async()=>{if(!$("apiKey").value.trim())return uiAlert("API 키를 먼저 넣어주세요.");
-    r.state="생성 중…";r.prev=resMode==="seq"?prevDrafts(r,false):null;r.update();
+    r.state="생성 중…";r.prev=resMode==="seq"||resMode==="all"?prevDrafts(r,false):null;r.update();
     try{await generate(r,new AbortController().signal);r.state="완료";}catch(e){r.state="오류: "+explainError(e,$("provider").value);}r.update();};
   $("results").appendChild(tr);$("empty").style.display="none";r.update();return r;
 }
@@ -1223,16 +1289,25 @@ async function startGen(mode,areas,contentOf){
   ctrl=new AbortController();busy(true);
   const rowsOf=i=>resAreas.map(a=>results.find(t=>t.idx===i&&t.area===a));
   // 1번 방식은 학생 한 명의 영역을 순서대로(앞 초안을 넘겨야 하므로), 나머지는 한 건씩
-  const units=[];sheet.rows.forEach((_,i)=>{if(mode==="seq")units.push(rowsOf(i));else rowsOf(i).forEach(r=>units.push([r]));});
+  const units=[];sheet.rows.forEach((_,i)=>{if(mode==="seq"||mode==="all")units.push(rowsOf(i));else rowsOf(i).forEach(r=>units.push([r]));});
   const N=results.length;let done=0,fail=0,next=0;
-  const worker=async()=>{while(next<units.length){for(const r of units[next++]){
+  const tick=()=>{$("status").textContent=`${done+fail} / ${N} 처리됨`;$("prog").firstElementChild.style.width=((done+fail)/N*100)+"%";};
+  const worker=async()=>{while(next<units.length){const unit=units[next++];
+    if(mode==="all"){ // 3번 방식: 학생 한 명의 모든 영역을 한 번에
+      if(ctrl.signal.aborted){unit.forEach(r=>{r.state="중지됨";r.update();});continue;}
+      if(!unit[0].content){unit.forEach(r=>{r.state="완료";r.out="";r.update();});done+=unit.length;tick();continue;}
+      unit.forEach(r=>{r.state="생성 중…";r.update();});
+      try{await generateAll(unit,ctrl.signal);unit.forEach(r=>{r.state="완료";r.update();});done+=unit.length;}
+      catch(e){const st=e.name==="AbortError"?"중지됨":"오류: "+explainError(e,$("provider").value);unit.forEach(r=>{r.state=st;r.update();});fail+=unit.length;}
+      tick();continue;}
+    for(const r of unit){
     if(ctrl.signal.aborted){r.state="중지됨";r.update();continue;}
     if(!r.content){r.state="완료";r.out="";r.update();done++;continue;}
     r.prev=mode==="seq"?prevDrafts(r,true):null;r.state="생성 중…";r.update();
     try{await generate(r,ctrl.signal);r.state="완료";done++;}
     catch(e){r.state=e.name==="AbortError"?"중지됨":"오류: "+explainError(e,$("provider").value);fail++;}
     r.update();$("status").textContent=`${done+fail} / ${N} 처리됨`;$("prog").firstElementChild.style.width=((done+fail)/N*100)+"%";}}};
-  $("status").textContent=`0 / ${N} 처리 중… (학생 ${sheet.rows.length}명 × 영역 ${resAreas.length}개${mode==="seq"?", 1번 방식":mode==="split"?", 2번 방식":""})`;
+  $("status").textContent=`0 / ${N} 처리 중… (학생 ${sheet.rows.length}명 × 영역 ${resAreas.length}개${mode==="seq"?", 1번 방식":mode==="split"?", 2번 방식":mode==="all"?", 3번 종합 작성":""})`;
   await Promise.all([worker(),worker(),worker()]);
   const flagged=results.filter(r=>r.out&&(r.flags||[]).length).length,ov=results.filter(r=>(r.flags||[]).some(f=>f.includes("겹침:"))).length;
   $("status").textContent=`완료 ${done}건${fail?`, 실패·중지 ${fail}건`:""}${flagged?` · 확인이 필요한 초안 ${flagged}개(빨간 표시)`:""}${ov?`, 그중 겹침 ${ov}개`:""}`;
@@ -1244,7 +1319,7 @@ $("run").onclick=async()=>{
   if(mode==="split"){
     if(!sheet.roles.includes("content")){$("status").textContent="'모든 영역에 보냄' 열이 없어 나눌 자료가 없습니다. 'OO에만 보냄' 열 그대로 바로 작성합니다.";return startGen("none",[...selAreas],(row,idx,a)=>studentContent(row,a));}
     return startSplit();}
-  startGen(mode,mode==="seq"?orderedAreas():[...selAreas],(row,idx,a)=>studentContent(row,a));
+  startGen(mode,mode==="seq"?orderedAreas():[...selAreas],mode==="all"?(row)=>allContent(row,selAreas):(row,idx,a)=>studentContent(row,a));
 };
 // ----- 2번 방식: 자료 먼저 나누기 -----
 let alloc=null;
