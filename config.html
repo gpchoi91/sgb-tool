@@ -1,15 +1,20 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>생기부 초안 생성기 탭 설정</title>
-<style>body{font:15px/1.6 -apple-system,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;padding:20px;color:#1d2330;background:#fff}@media (prefers-color-scheme:dark){body{color:#e6e9ef;background:#1d2128}}</style></head>
-<body><h3 style="margin-top:0">생기부 초안 생성기</h3>
-<p><b>저장</b>을 누르면 이 채널에 탭이 추가됩니다.<br>API 키, 지침, 결과는 선생님마다 각자 브라우저(팀즈)에만 저장되어 서로 보이지 않습니다.</p>
+<style>body{font:15px/1.6 -apple-system,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;padding:20px;color:#1d2330;background:#fff}@media (prefers-color-scheme:dark){body{color:#e6e9ef;background:#1d2128}}
+label.opt{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid #d9dee7;border-radius:8px;margin:0 0 8px;cursor:pointer}label.opt input{margin-top:5px}label.opt span{display:block;font-size:13px;opacity:.75}</style></head>
+<body><h3 style="margin-top:0">이 채널에 넣을 탭 고르기</h3>
+<label class="opt"><input type="radio" name="tab" value="tool" checked><div><b>생기부 초안 생성기</b><span>학생 자료와 지침으로 생기부 초안을 만듭니다.</span></div></label>
+<label class="opt"><input type="radio" name="tab" value="calc"><div><b>NEIS 글자수 계산기</b><span>글을 붙여넣으면 NEIS 바이트와 글자 수를 셉니다.</span></div></label>
+<p>고른 뒤 <b>저장</b>을 누르면 이 채널에 탭이 추가됩니다. 두 개 다 넣으려면 + 를 한 번 더 눌러 다른 것을 고르세요.<br>API 키, 지침, 결과는 선생님마다 각자 브라우저(팀즈)에만 저장되어 서로 보이지 않습니다.</p>
 <script src="teams-js.min.js"></script>
 <script>
 const BASE="https://gpchoi91.github.io/sgb-tool/";
+const TABS={tool:{entityId:"sgb-tab",contentUrl:BASE+"?teams=1",websiteUrl:BASE,suggestedDisplayName:"생기부 초안 생성기"},
+  calc:{entityId:"sgb-calc-tab",contentUrl:BASE+"calc/?teams=1",websiteUrl:BASE+"calc/",suggestedDisplayName:"글자수 계산기"}};
+const pick=()=>(document.querySelector('input[name=tab]:checked')||{}).value||"tool";
 microsoftTeams.app.initialize().then(()=>{
   microsoftTeams.pages.config.registerOnSaveHandler(e=>{
-    microsoftTeams.pages.config.setConfig({entityId:"sgb-tab",contentUrl:BASE+"?teams=1",websiteUrl:BASE,suggestedDisplayName:"생기부 초안 생성기"})
-      .then(()=>e.notifySuccess()).catch(err=>e.notifyFailure(String(err)));});
+    microsoftTeams.pages.config.setConfig(TABS[pick()]).then(()=>e.notifySuccess()).catch(err=>e.notifyFailure(String(err)));});
   microsoftTeams.pages.config.setValidityState(true);
 });
 </script></body></html>
