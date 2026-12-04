@@ -110,7 +110,7 @@ pre.ana{white-space:pre-wrap;font:12px/1.5 inherit;color:var(--muted);margin:6px
 <p class="sub">학생 자료를 엑셀에서 붙여넣으면 본인 API 키와 선생님의 지침으로 과세특·창체·행특 초안을 만듭니다. 결과는 반드시 직접 검토하고 고쳐서 쓰세요.</p>
 
 <dialog id="uiDlg" class="uidlg"><p id="uiMsg" style="white-space:pre-wrap;margin:0 0 12px"></p><input id="uiInput" class="hidden"><textarea id="uiCopy" class="hidden" readonly style="min-height:160px;font-size:13px"></textarea>
-  <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="sec hidden" id="uiCancel">취소</button><button id="uiOk">확인</button></div></dialog>
+  <div class="row" style="justify-content:flex-end;margin-top:12px;flex-wrap:wrap"><span id="uiExtra" class="row" style="gap:6px;margin-right:auto"></span><button class="sec hidden" id="uiCancel">취소</button><button id="uiOk">확인</button></div></dialog>
 <dialog id="guide">
   <div class="ghead"><b style="font-size:17px">사용 방법</b><button class="sec sm" id="closeGuide">닫기</button></div>
   <div class="gbody">
@@ -233,6 +233,7 @@ pre.ana{white-space:pre-wrap;font:12px/1.5 inherit;color:var(--muted);margin:6px
   </div>
   <div class="row" style="margin-top:8px">
     <button class="sec sm" id="exportSet">이 영역 지침 파일로 내보내기</button>
+    <button class="sec sm" id="pasteSet">지침 붙여넣기</button>
     <label style="margin:0"><span class="fakebtn">지침 파일 불러오기</span><input type="file" id="importSet" accept=".json" class="hidden"></label>
     <button class="sec sm" id="factoryRef" title="선생님이 저장한 기본값을 지우고 처음 상태로">처음 상태로</button>
     <span class="note st-ok" id="refStatus"></span>
@@ -648,13 +649,17 @@ OTT, 넷플릭스: 인터넷 방송 서비스
 const $ = id => document.getElementById(id);
 const store = {get(k){try{return localStorage.getItem(k)}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,v)}catch(e){}}, del(k){try{localStorage.removeItem(k)}catch(e){}}};
 // ----- 팀즈 탭 등 iframe 안에서도 되는 확인 창·복사 (브라우저 기본 alert/confirm/prompt·클립보드 API는 팀즈에서 막힘) -----
-function uiDialog(msg,{input=null,cancel=false,copyText=null}={}){return new Promise(res=>{
+function uiDialog(msg,{input=null,cancel=false,copyText=null,area=false,extra=[],okText="확인"}={}){return new Promise(res=>{
   const d=$("uiDlg"),inp=$("uiInput"),ct=$("uiCopy");$("uiMsg").textContent=msg;
   inp.classList.toggle("hidden",input===null);inp.value=input??"";
-  ct.classList.toggle("hidden",copyText===null);ct.value=copyText??"";
+  ct.classList.toggle("hidden",copyText===null&&!area);ct.value=copyText??"";ct.readOnly=!area;ct.placeholder=area?"여기에 붙여넣기 (Ctrl+V)":"";
+  $("uiOk").textContent=okText;const ex=$("uiExtra");ex.innerHTML="";
+  extra.forEach(b=>{const el=document.createElement(b.href?"a":"button");el.textContent=b.text;el.className=b.href?"fakebtn":"sec";
+    if(b.href){el.href=b.href;el.target="_blank";el.rel="noopener";el.style.padding="8px 12px";}
+    el.onclick=async e=>{if(b.onClick){if(!b.href)e.preventDefault();await b.onClick(el);}if(b.close)done(b.value??true);};ex.appendChild(el);});
   $("uiCancel").classList.toggle("hidden",!cancel);
   const done=v=>{d.close();$("uiOk").onclick=$("uiCancel").onclick=null;d.oncancel=null;inp.onkeydown=null;res(v);};
-  $("uiOk").onclick=()=>done(input!==null?inp.value:true);$("uiCancel").onclick=()=>done(input!==null?null:false);
+  $("uiOk").onclick=()=>done(area?ct.value:input!==null?inp.value:true);$("uiCancel").onclick=()=>done(input!==null?null:false);
   d.oncancel=e=>{e.preventDefault();done(input!==null?null:(cancel?false:true));};
   inp.onkeydown=e=>{if(e.key==="Enter"&&!e.isComposing){e.preventDefault();done(inp.value);}};
   d.showModal();if(input!==null){inp.focus();inp.select();}else if(copyText!==null){ct.focus();ct.select();}else $("uiOk").focus();});}
@@ -941,14 +946,18 @@ $("undoRef").onclick=()=>{if(!undoBuf||undoBuf.k!==curRef)return;$("refText").va
 
 $("exportSet").onclick=()=>{
   const data={version:2,area:editArea,ref:{...ref},custom,settings:Object.fromEntries(SETTINGS.map(id=>[id,$(id).value]))};
-  download(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),`생기부_지침_${AREAS[editArea].short}_${today()}.json`);};
-$("importSet").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
-  r.onload=()=>{try{const d=JSON.parse(r.result);const a=AREAS[d.area]?d.area:editArea;
+  const txt=JSON.stringify(data,null,2),fn=`생기부_지침_${AREAS[editArea].short}_${today()}.json`;
+  download(new Blob([txt],{type:"application/json"}),fn,{payload:{k:"text",n:fn,t:"application/json",s:txt},copyLabel:"지침 내용 복사",copyText:txt,
+    copyHelp:"'지침 내용 복사'를 누르면 지침 전체가 복사됩니다. 동료에게 채팅으로 보내면, 받은 사람은 3번의 '지침 붙여넣기'로 바로 넣을 수 있습니다."});};
+function applySettings(text){try{const d=JSON.parse(text);const a=AREAS[d.area]?d.area:editArea;
     REF_KEYS.forEach(k=>{if(typeof d.ref?.[k]==="string")store.set(K(a,"ref_"+k),d.ref[k]);});
     if(Array.isArray(d.custom))store.set(K(a,"custom"),JSON.stringify(d.custom));
     SETTINGS.forEach(id=>{if(d.settings?.[id]!==undefined)store.set(K(a,"set_"+id),d.settings[id]);});
-    editArea=a;store.set("sgb_area",a);loadArea();uiAlert(`${AREAS[a].label} 지침을 불러왔습니다.`);}catch(err){uiAlert("지침 파일을 읽지 못했습니다.");}};
-  r.readAsText(f,"utf-8");e.target.value="";};
+    if(!selAreas.includes(a)){selAreas.push(a);selAreas.sort((x,y)=>AREA_KEYS.indexOf(x)-AREA_KEYS.indexOf(y));store.set("sgb_areas",JSON.stringify(selAreas));}
+    editArea=a;store.set("sgb_area",a);loadArea();uiAlert(`${AREAS[a].label} 지침을 불러왔습니다.`);}catch(err){uiAlert("지침 내용을 읽지 못했습니다. 내보낸 내용 전체({ 부터 } 까지)를 넣었는지 확인해 주세요.");}}
+$("importSet").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
+  r.onload=()=>applySettings(r.result);r.readAsText(f,"utf-8");e.target.value="";};
+$("pasteSet").onclick=async()=>{const t=await uiDialog("동료에게 받은 지침 내용을 아래에 붙여넣고 '불러오기'를 누르세요.",{area:true,cancel:true,okText:"불러오기"});if(t&&t.trim())applySettings(t.trim());};
 
 // ======================= 바이트·검사 =======================
 function neisBytes(s){let b=0;for(const ch of s){ if(ch==="\n")b+=2; else b+= ch.charCodeAt(0)>127?3:1; }return b;}
@@ -1051,7 +1060,8 @@ const XLSX_TYPE="application/vnd.openxmlformats-officedocument.spreadsheetml.she
 $("sampleXls").onclick=()=>{
   const aoa=[["번호","이름","자율 활동 기록","진로 활동 기록","행특 관찰 기록"],["10101","홍길동","학급 자치회 서기","생명과학 진로 탐색 보고서","모둠 활동에서 친구를 도움"]];
   if(!window.XLSX){download(new Blob(["﻿"+aoa.map(r=>r.map(c=>`"${c.replace(/"/g,'""')}"`).join(",")).join("\r\n")],{type:"text/csv"}),"학생데이터_양식.csv");return;}
-  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(aoa),"학생데이터");download(new Blob([XLSX.write(wb,{bookType:"xlsx",type:"array"})],{type:XLSX_TYPE}),"학생데이터_양식.xlsx");};
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(aoa),"학생데이터");download(new Blob([XLSX.write(wb,{bookType:"xlsx",type:"array"})],{type:XLSX_TYPE}),"학생데이터_양식.xlsx",
+    {payload:{k:"aoa",n:"학생데이터_양식.xlsx",aoa,sheet:"학생데이터"},copyLabel:"양식 표 복사",copyText:aoa.map(r=>r.join("\t")).join("\n"),copyHelp:"'양식 표 복사'를 누른 뒤 엑셀에 붙여넣어 쓰세요."});};
 
 // ======================= 프롬프트·호출 =======================
 function buildSystem(c){
@@ -1297,7 +1307,31 @@ $("cancelSplit").onclick=()=>{alloc=null;$("splitBox").classList.add("hidden");$
 $("stop").onclick=()=>ctrl&&ctrl.abort();
 
 function today(){const d=new Date();return `${d.getFullYear()}${String(d.getMonth()+1).padStart(2,"0")}${String(d.getDate()).padStart(2,"0")}`;}
-function download(blob,name){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();}
+function realDownload(blob,name){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();}
+// 팀즈 탭처럼 다른 화면 안에 들어가 있으면 파일 저장이 막힘 → 복사하거나 브라우저 새 창으로 넘겨서 저장
+const FRAMED=(()=>{try{return window.self!==window.top;}catch(e){return true;}})();
+const b64u=u8=>{let s="";for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");};
+const unb64u=t=>{t=t.replace(/-/g,"+").replace(/_/g,"/");while(t.length%4)t+="=";const b=atob(t),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u;};
+async function packLink(payload){try{if(!window.CompressionStream||!/^https?:/.test(location.href))return null;
+  const z=new Uint8Array(await new Response(new Blob([JSON.stringify(payload)]).stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer());
+  const url=location.origin+location.pathname+"#sgbdl="+b64u(z);return url.length<=30000?url:null;}catch(e){return null;}}
+async function download(blob,name,alt){
+  if(!FRAMED||!alt){realDownload(blob,name);return;}
+  const link=await packLink(alt.payload);
+  const extra=[{text:alt.copyLabel,onClick:async el=>{if(await copyText(alt.copyText,alt.copyHtml)){el.textContent="복사됨 ✓";}}}];
+  if(link)extra.push({text:"↗ 브라우저 새 창에서 내려받기",href:link,close:true});
+  await uiDialog(`팀즈 안에서는 파일 저장이 막혀 있습니다.\n\n• ${alt.copyHelp}`+(link?"\n• 또는 '브라우저 새 창에서 내려받기'를 누르면 새 창에서 '"+name+"' 파일이 저장됩니다.":"\n• 내용이 많아 새 창으로 넘길 수 없습니다. 파일이 꼭 필요하면 오른쪽 위 '브라우저 새 창으로 열기'로 열어 다시 만들어 주세요."),{extra,okText:"닫기"});}
+// 새 창에서 받은 내용 저장
+async function receiveDownload(){const m=location.hash.match(/^#sgbdl=([A-Za-z0-9_-]+)$/);if(!m)return;
+  history.replaceState(null,"",location.pathname+location.search);
+  try{const p=JSON.parse(await new Response(new Blob([unb64u(m[1])]).stream().pipeThrough(new DecompressionStream("gzip"))).text());
+    if(p.k==="aoa"){for(let i=0;i<50&&!window.XLSX;i++)await new Promise(r=>setTimeout(r,200));
+      if(!window.XLSX){realDownload(new Blob(["\ufeff"+p.aoa.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(",")).join("\r\n")],{type:"text/csv"}),p.n.replace(/\.xlsx$/,".csv"));}
+      else{const ws=XLSX.utils.aoa_to_sheet(p.aoa);if(p.cols)ws["!cols"]=p.cols;const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,p.sheet||"초안");
+        realDownload(new Blob([XLSX.write(wb,{bookType:"xlsx",type:"array"})],{type:XLSX_TYPE}),p.n);}}
+    else realDownload(new Blob([p.s],{type:p.t||"text/plain"}),p.n);
+    uiAlert(`'${p.n}' 파일을 저장했습니다.\n이 창은 닫아도 됩니다.`);}
+  catch(e){uiAlert("파일을 만들지 못했습니다. 팀즈 화면에서 '복사'를 이용해 주세요.");}}
 function byStudent(){const m=new Map();results.forEach(r=>{if(!m.has(r.idx))m.set(r.idx,{row:r.row,id:r.id,a:{}});m.get(r.idx).a[r.area]=r;});return [...m.values()];}
 $("download").onclick=()=>{
   if(!results.length)return uiAlert("내려받을 결과가 없습니다.");
@@ -1308,7 +1342,11 @@ $("download").onclick=()=>{
   if(!window.XLSX){download(new Blob(["﻿"+aoa.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(",")).join("\r\n")],{type:"text/csv"}),name+".csv");return;}
   const ws=XLSX.utils.aoa_to_sheet(aoa);
   ws["!cols"]=head.map(h=>({wch:/ 초안$/.test(h)?70:/정보 분석$/.test(h)?50:/확인 필요$/.test(h)?24:12}));
-  unsaved=false;const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"초안");download(new Blob([XLSX.write(wb,{bookType:"xlsx",type:"array"})],{type:XLSX_TYPE}),name+".xlsx");
+  unsaved=false;const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"초안");
+  download(new Blob([XLSX.write(wb,{bookType:"xlsx",type:"array"})],{type:XLSX_TYPE}),name+".xlsx",
+    {payload:{k:"aoa",n:name+".xlsx",aoa,cols:ws["!cols"],sheet:"초안"},copyLabel:"엑셀용 표 전체 복사",
+     copyText:aoa.map(r=>r.map(c=>String(c).replace(/\t|\n/g," ")).join("\t")).join("\n"),copyHtml:"<table>"+aoa.map((r,i)=>"<tr>"+r.map(c=>i?`<td>${escH(c)}</td>`:`<th>${escH(c)}</th>`).join("")+"</tr>").join("")+"</table>",
+     copyHelp:"'엑셀용 표 전체 복사'를 누른 뒤 엑셀 빈 시트의 A1 칸에 붙여넣고(Ctrl+V) 저장하세요. 파일과 같은 열(원래 자료, 영역별 초안·바이트·확인 필요·정보 분석)이 들어갑니다."});
 };
 const escH=t=>String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 async function copyGrid(rows){
@@ -1326,7 +1364,7 @@ $("copyAll").onclick=async()=>{if(await copyText(results.filter(r=>r.area===curR
   flash("resStatus","이 영역 초안을 학생 순서대로 복사했습니다.");};
 $("clear").onclick=async()=>{if(!await uiConfirm("결과를 모두 지울까요? 이 컴퓨터에 보관된 결과도 함께 지워집니다."))return;results=[];unsaved=false;curRes=null;resAreas=[];resHeaders=[];store.del(RES_KEY);$("resSaved").textContent="";$("results").innerHTML="";$("empty").style.display="";renderResTabs();};
 
-loadArea();updateGenHelp();restoreResults();
+loadArea();updateGenHelp();restoreResults();receiveDownload();
 // 팀즈 앱으로 열렸을 때(?teams=1) 팀즈와 연결 신호를 보냄 (같은 폴더의 teams-js.min.js 사용)
 if(/[?&]teams=1/.test(location.search)&&/^https:/.test(location.href)){const sc=document.createElement("script");sc.src="teams-js.min.js";
   sc.onload=()=>{try{microsoftTeams.app.initialize().then(()=>{try{microsoftTeams.app.notifySuccess();}catch(e){}}).catch(()=>{});}catch(e){}};document.head.appendChild(sc);}
