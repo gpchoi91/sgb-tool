@@ -15,6 +15,10 @@ h1{font-size:22px;margin:0 0 4px}
 .titlebar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 dialog#guide{max-width:760px;width:calc(100% - 32px);border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:0}
 dialog#guide::backdrop,dialog.uidlg::backdrop{background:rgba(0,0,0,.45)}
+.calcnums{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:10px}
+.calcnums>div{background:var(--soft);border-radius:8px;padding:8px 10px;display:flex;flex-direction:column;gap:2px}
+.calcnums b{font-size:20px}.calcnums select{padding:4px;font-size:13px}
+.calcnums b.over{color:var(--warn)}
 dialog.uidlg{max-width:520px;width:calc(100% - 32px);border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:18px 20px}
 #guide .gbody{max-height:78vh;overflow:auto;padding:4px 22px 16px}
 #guide .ghead{display:flex;justify-content:space-between;align-items:center;padding:14px 22px;border-bottom:1px solid var(--line)}
@@ -106,11 +110,24 @@ pre.ana{white-space:pre-wrap;font:12px/1.5 inherit;color:var(--muted);margin:6px
 </head>
 <body>
 <main>
-<div class="titlebar"><h1>생기부 초안 생성기</h1><span class="row" style="gap:6px"><a class="fakebtn hidden" id="openTab" target="_blank" rel="noopener">↗ 브라우저 새 창으로 열기</a><button class="sec" id="openGuide">📖 사용 방법</button></span></div>
+<div class="titlebar"><h1>생기부 초안 생성기</h1><span class="row" style="gap:6px"><a class="fakebtn hidden" id="openTab" target="_blank" rel="noopener">↗ 브라우저 새 창으로 열기</a><button class="sec" id="openCalc">🔢 NEIS 글자수 계산기</button><button class="sec" id="openGuide">📖 사용 방법</button></span></div>
 <p class="sub">학생 자료를 엑셀에서 붙여넣으면 본인 API 키와 선생님의 지침으로 과세특·창체·행특 초안을 만듭니다. 결과는 반드시 직접 검토하고 고쳐서 쓰세요.</p>
 
 <dialog id="uiDlg" class="uidlg"><p id="uiMsg" style="white-space:pre-wrap;margin:0 0 12px"></p><input id="uiInput" class="hidden"><textarea id="uiCopy" class="hidden" readonly style="min-height:160px;font-size:13px"></textarea>
   <div class="row" style="justify-content:flex-end;margin-top:12px;flex-wrap:wrap"><span id="uiExtra" class="row" style="gap:6px;margin-right:auto"></span><button class="sec hidden" id="uiCancel">취소</button><button id="uiOk">확인</button></div></dialog>
+<dialog id="calc" class="uidlg" style="max-width:720px">
+  <div class="row" style="justify-content:space-between;margin-bottom:8px"><b style="font-size:17px">NEIS 글자수 계산기</b><button class="sec sm" id="closeCalc">닫기</button></div>
+  <textarea id="calcText" style="min-height:240px" placeholder="여기에 글을 쓰거나 붙여넣으면 바로 계산됩니다."></textarea>
+  <div class="calcnums">
+    <div><span class="note">NEIS 바이트</span><b id="calcBytes">0</b></div>
+    <div><span class="note">글자 수 (공백 포함)</span><b id="calcChars">0</b></div>
+    <div><span class="note">글자 수 (공백 제외)</span><b id="calcNoSp">0</b></div>
+    <div><span class="note">기준</span><select id="calcLimit"><option value="1500">1500바이트 (자율·동아리·진로·교과세특)</option><option value="900">900바이트 (행특)</option></select></div>
+  </div>
+  <p class="note" id="calcMsg" style="margin:6px 0 0"></p>
+  <div class="row" style="margin-top:10px"><button id="calcCopy">복사</button><button class="sec" id="calcClear">지우기</button><span class="note st-ok" id="calcStatus"></span></div>
+  <p class="note" style="margin:8px 0 0">한글 3바이트, 영어·숫자·특수문자·띄어쓰기 1바이트, 줄바꿈 2바이트로 셉니다. 여기 쓴 글은 저장되지 않습니다.</p>
+</dialog>
 <dialog id="guide">
   <div class="ghead"><b style="font-size:17px">사용 방법</b><button class="sec sm" id="closeGuide">닫기</button></div>
   <div class="gbody">
@@ -146,6 +163,7 @@ pre.ana{white-space:pre-wrap;font:12px/1.5 inherit;color:var(--muted);margin:6px
   <h3>꼭 알아둘 점</h3>
   <ul>
     <li><b>생성 중에는 창을 닫지 마세요.</b> 다 만든 결과는 이 브라우저에 자동 보관되어 닫았다 열어도 남고, <b>결과 비우기</b>를 누르면 지워집니다.</li>
+    <li>오른쪽 위 <b>🔢 NEIS 글자수 계산기</b>에 아무 글이나 쓰거나 붙여넣으면 NEIS 바이트와 글자 수가 바로 계산되고, <b>복사</b>로 가져갈 수 있습니다.</li>
     <li><b>공용 PC</b>에서는 키를 저장하지 말고, 다 쓴 뒤 <b>결과 비우기</b>를 눌러 학생 내용을 지우세요.</li>
     <li>키·지침·결과는 <b>이 브라우저에만</b> 저장됩니다. 다른 선생님이나 다른 컴퓨터·브라우저와는 공유되지 않습니다.</li>
     <li>학생 구분 열은 AI에 보내지 않지만, 활동 기록 칸 안에 적힌 이름은 그대로 전송됩니다. 기록 안에는 이름을 쓰지 마세요.</li>
@@ -697,8 +715,10 @@ const uiConfirm=m=>uiDialog(m,{cancel:true});
 const uiPrompt=(m,v="")=>uiDialog(m,{input:v,cancel:true});
 function execCopy(text,html){const box=document.createElement("div");box.contentEditable="true";
   box.style.cssText="position:fixed;left:-9999px;top:0;white-space:pre";if(html)box.innerHTML=html;else box.textContent=text;
-  document.body.appendChild(box);const sel=getSelection(),rg=document.createRange();rg.selectNodeContents(box);sel.removeAllRanges();sel.addRange(rg);
-  let ok=false;try{ok=document.execCommand("copy");}catch(e){}sel.removeAllRanges();box.remove();return ok;}
+  // 열린 대화창이 있으면 그 안에 넣어야 선택됨(대화창 밖은 선택 불가)
+  const host=[...document.querySelectorAll("dialog[open]")].pop()||document.body;host.appendChild(box);
+  const sel=getSelection(),rg=document.createRange();rg.selectNodeContents(box);sel.removeAllRanges();sel.addRange(rg);
+  let ok=false;try{ok=!!sel.toString()&&document.execCommand("copy");}catch(e){}sel.removeAllRanges();box.remove();return ok;}
 async function copyText(text,html){
   if(execCopy(text,html))return true;
   try{if(html&&window.ClipboardItem)await navigator.clipboard.write([new ClipboardItem({"text/html":new Blob([html],{type:"text/html"}),"text/plain":new Blob([text],{type:"text/plain"})})]);
@@ -1472,6 +1492,18 @@ if(/[?&]teams=1/.test(location.search)&&/^https:/.test(location.href)){const sc=
   sc.onload=()=>{try{microsoftTeams.app.initialize().then(()=>{try{microsoftTeams.app.notifySuccess();}catch(e){}}).catch(()=>{});}catch(e){}};document.head.appendChild(sc);}
 // 팀즈 탭처럼 다른 화면 안에 들어가 있으면 '새 창으로 열기' 버튼 표시
 try{if(window.self!==window.top&&/^https?:/.test(location.href)){$("openTab").href=location.href;$("openTab").classList.remove("hidden");}}catch(e){$("openTab").href=location.href;$("openTab").classList.remove("hidden");}
+// ----- NEIS 글자수 계산기 -----
+function calcUpdate(){const t=$("calcText").value,b=neisBytes(t),lim=+$("calcLimit").value;
+  $("calcBytes").textContent=b.toLocaleString();$("calcChars").textContent=[...t].length.toLocaleString();$("calcNoSp").textContent=[...t.replace(/\s/g,"")].length.toLocaleString();
+  $("calcBytes").classList.toggle("over",b>lim);
+  const bc=BAD_CHARS.filter(x=>t.includes(x));
+  $("calcMsg").innerHTML=(b>lim?`<span class="warn">기준보다 ${(b-lim).toLocaleString()}바이트 많습니다.</span>`:t?`기준까지 ${(lim-b).toLocaleString()}바이트 남았습니다.`:"")+(bc.length?` <span class="warn">· 금지 특수문자: ${bc.map(escH).join(" ")}</span>`:"");}
+$("calcText").oninput=calcUpdate;$("calcLimit").onchange=calcUpdate;
+$("openCalc").onclick=()=>{$("calc").showModal();calcUpdate();$("calcText").focus();};
+$("closeCalc").onclick=()=>$("calc").close();
+$("calc").addEventListener("click",e=>{if(e.target===$("calc"))$("calc").close();});
+$("calcCopy").onclick=async()=>{if(!$("calcText").value)return;if(await copyText($("calcText").value))flash("calcStatus","복사했습니다.");};
+$("calcClear").onclick=()=>{$("calcText").value="";calcUpdate();$("calcText").focus();};
 $("openGuide").onclick=()=>$("guide").showModal();$("closeGuide").onclick=()=>$("guide").close();
 $("guide").addEventListener("click",e=>{if(e.target===$("guide"))$("guide").close();});
 if(!store.get("sgb_seenGuide")){store.set("sgb_seenGuide","1");$("guide").showModal();}
