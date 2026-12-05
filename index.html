@@ -130,15 +130,23 @@ pre.ana{white-space:pre-wrap;font:12px/1.5 inherit;color:var(--muted);margin:6px
 .mctab{width:100%;border-collapse:collapse;margin-top:8px;font-size:14px}.mctab th,.mctab td{border:1px solid var(--line);padding:8px 10px;vertical-align:top;text-align:left;line-height:1.55}
 .mctab th{background:var(--soft)}.mctab td:first-child{white-space:nowrap;font-weight:600;background:var(--soft);width:1%}
 @media (max-width:640px){.mctab,.mctab tbody,.mctab tr,.mctab td,.mctab th{display:block;width:auto}.mctab tr:first-child{display:none}.mctab td:first-child{width:auto}.mctab td:nth-child(2)::before{content:"⚡ 초안 생성";display:block;font-weight:700}.mctab td:nth-child(3)::before{content:"🕒 맡겨 두고 만들기";display:block;font-weight:700}}
+.baldlg{width:min(1000px,96vw);max-width:none;height:min(860px,92vh);padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
+.baldlg[open]{display:flex;flex-direction:column}.baldlg iframe{flex:1;width:100%;border:1px solid var(--line);border-radius:8px;background:#f6f7f9}
+.fakebtn.sm{padding:5px 10px;font-size:14px}
 </style>
 </head>
 <body>
 <main>
-<div class="titlebar"><h1>생기부 초안 생성기</h1><span class="row" style="gap:6px"><a class="fakebtn hidden" id="openTab" target="_blank" rel="noopener">↗ 브라우저 새 창으로 열기</a><button class="sec" id="openBak">💾 설정 백업·복원</button><button class="sec" id="openCalc">🔢 NEIS 글자수 계산기</button><button class="sec" id="openGuide">📖 사용 방법</button></span></div>
+<div class="titlebar"><h1>생기부 초안 생성기</h1><span class="row" style="gap:6px"><a class="fakebtn hidden" id="openTab" target="_blank" rel="noopener">↗ 브라우저 새 창으로 열기</a><button class="sec" id="openBak">💾 설정 백업·복원</button><button class="sec" id="openBal">💳 잔액</button><button class="sec" id="openCalc">🔢 NEIS 글자수 계산기</button><button class="sec" id="openGuide">📖 사용 방법</button></span></div>
 <p class="sub">학생 자료를 엑셀에서 붙여넣으면 본인 API 키와 선생님의 지침으로 과세특·창체·행특 초안을 만듭니다. 결과는 반드시 직접 검토하고 고쳐서 쓰세요.</p>
 
 <dialog id="uiDlg" class="uidlg"><p id="uiMsg" style="white-space:pre-wrap;margin:0 0 12px"></p><input id="uiInput" class="hidden"><textarea id="uiCopy" class="hidden" readonly style="min-height:160px;font-size:13px"></textarea>
   <div class="row" style="justify-content:flex-end;margin-top:12px;flex-wrap:wrap"><span id="uiExtra" class="row" style="gap:6px;margin-right:auto"></span><button class="sec hidden" id="uiCancel">취소</button><button id="uiOk">확인</button></div></dialog>
+<dialog id="balDlg" class="baldlg">
+  <div class="row" style="justify-content:space-between;margin-bottom:8px"><b style="font-size:17px">💳 Claude API 잔액</b><span class="row" style="gap:6px"><a class="fakebtn sm" id="balNew" href="https://gpchoi91.github.io/sgb-tool/balance/" target="_blank" rel="noopener">↗ 새 창으로</a><button class="sec sm" id="closeBal">닫기</button></span></div>
+  <p class="note" style="margin:0 0 8px">Claude만 볼 수 있습니다. 초안용 키가 아니라 <b>관리자 키(sk-ant-admin…)</b>와 잔액용 중계 주소를 처음 한 번 아래에서 설정하세요. 설정은 이 브라우저(또는 이 팀즈)에만 저장됩니다.</p>
+  <iframe id="balFrame" title="Claude API 잔액" loading="lazy"></iframe>
+</dialog>
 <dialog id="bak" class="uidlg" style="max-width:600px">
   <div class="row" style="justify-content:space-between;margin-bottom:8px"><b style="font-size:17px" id="bakTitle">💾 설정 백업·복원</b><button class="sec sm" id="closeBak">닫기</button></div>
   <p style="margin:0 0 8px">선생님이 바꾼 <b>지침(금지어·분석 지침·초점 역량·예시)·프롬프트 틀·영역 설정</b>을 파일 하나로 저장해 두었다가, 설정이 초기화되면 한 번에 되살립니다. 학생 자료와 결과는 들어가지 않습니다(맡겨 둔 작업을 함께 넣을 때만 그 작업의 학생 자료가 들어갑니다).</p>
@@ -173,8 +181,8 @@ pre.ana{white-space:pre-wrap;font:12px/1.5 inherit;color:var(--muted);margin:6px
   <p class="note" style="font-size:15px">Claude: console.anthropic.com · GPT: platform.openai.com · Gemini: aistudio.google.com</p></div>
 
   <div class="gstep"><h4><span class="gnum">1</span>키 넣기 <span class="note" style="font-size:15px">(화면의 1번 칸)</span></h4>
-  <p>① AI 회사를 고르고 ② 키를 붙여넣은 뒤 ③ <b>키 확인</b>을 누릅니다. ④ 내 컴퓨터라면 <b>이 컴퓨터에 저장</b>을 누르면 다음부터는 넣지 않아도 됩니다. ⑤ 키 칸 오른쪽 <b>눈 모양 버튼</b>을 누르면 가려진 키가 보이고, 한 번 더 누르면 다시 가려집니다.</p>
-  <a href="https://gpchoi91.github.io/sgb-tool/guide/s1.jpg" target="_blank" rel="noopener" title="누르면 크게 보기"><img src="https://gpchoi91.github.io/sgb-tool/guide/s1.jpg" alt="1번 API 설정 화면: 회사 고르기, 키 붙여넣기, 키 확인, 저장" loading="lazy"></a></div>
+  <p>① 맨 위 칸에 키를 붙여넣습니다. AI 회사는 키 모양을 보고 <b>저절로 골라집니다</b>. ② <b>키 확인</b>을 누릅니다. ③ 내 컴퓨터라면 <b>이 컴퓨터에 저장</b>을 누르면 다음부터는 넣지 않아도 됩니다. ④ 키 칸 오른쪽 <b>눈 모양 버튼</b>을 누르면 가려진 키가 보이고, 한 번 더 누르면 다시 가려집니다. ⑤ 아래 회사·모델 칸은 그대로 두셔도 됩니다.</p>
+  <a href="https://gpchoi91.github.io/sgb-tool/guide/s1.jpg" target="_blank" rel="noopener" title="누르면 크게 보기"><img src="https://gpchoi91.github.io/sgb-tool/guide/s1.jpg" alt="1번 API 설정 화면: 키 붙여넣기, 키 확인, 저장, 눈 버튼, 회사·모델" loading="lazy"></a></div>
 
   <div class="gstep"><h4><span class="gnum">2</span>무엇을 쓸지 정하기 <span class="note" style="font-size:15px">(2번 칸)</span></h4>
   <p>① 만들 영역에 체크합니다. ② 과세특이면 과목 이름을 적고 ③ 이번 활동이 무엇이었는지 한두 줄로 적습니다.</p>
@@ -210,7 +218,7 @@ pre.ana{white-space:pre-wrap;font:12px/1.5 inherit;color:var(--muted);margin:6px
   <a href="https://gpchoi91.github.io/sgb-tool/guide/s8.jpg" target="_blank" rel="noopener" title="누르면 크게 보기"><img src="https://gpchoi91.github.io/sgb-tool/guide/s8.jpg" alt="맡겨 두고 만들기 버튼과 노란 상자의 이 작업 백업 버튼" loading="lazy"></a></div>
 
   <div class="gstep"><h4><span class="gnum">+</span>맨 위 버튼</h4>
-  <p>① <b>설정 백업·복원</b>: 설정을 백업하거나, 지워졌을 때 백업 파일로 되살립니다. ② <b>NEIS 글자수 계산기</b>: 글을 붙여넣으면 NEIS 바이트를 세어 줍니다. ③ <b>사용 방법</b>: 이 설명을 언제든 다시 엽니다.</p>
+  <p>① <b>설정 백업·복원</b>: 설정을 백업하거나, 지워졌을 때 백업 파일로 되살립니다. ② <b>💳 잔액</b>: Claude API에 남은 금액을 봅니다(처음 한 번 관리자 키 설정 필요). ③ <b>NEIS 글자수 계산기</b>: 글을 붙여넣으면 NEIS 바이트를 세어 줍니다. ④ <b>사용 방법</b>: 이 설명을 언제든 다시 엽니다.</p>
   <a href="https://gpchoi91.github.io/sgb-tool/guide/s0.jpg" target="_blank" rel="noopener" title="누르면 크게 보기"><img src="https://gpchoi91.github.io/sgb-tool/guide/s0.jpg" alt="맨 위의 NEIS 글자수 계산기와 사용 방법 버튼" loading="lazy"></a></div>
 
   <div class="gstep"><h4><span class="gnum">+</span>설정 백업하기 <span class="note" style="font-size:15px">(4번 칸 아래)</span></h4>
@@ -233,7 +241,7 @@ pre.ana{white-space:pre-wrap;font:12px/1.5 inherit;color:var(--muted);margin:6px
 
   <h3>따라 하기</h3>
   <table>
-    <tr><td>1. API 설정</td><td>제공사를 고르고 키를 붙여넣은 뒤 <b>키 확인</b>. 모델 목록이 채워지면 하나 고릅니다. 내 컴퓨터라면 <b>이 컴퓨터에 저장</b>을 눌러 다음부터 다시 넣지 않아도 됩니다. 키 칸 오른쪽 <b>눈 버튼</b>으로 키를 보이거나 가릴 수 있습니다(열 때마다 가려진 상태로 시작). 노력·토큰은 "기본값"을 권합니다.</td></tr>
+    <tr><td>1. API 설정</td><td>맨 위 칸에 키를 붙여넣고 <b>키 확인</b>. 키 모양을 보고 제공사를 저절로 고릅니다(sk-ant-는 Claude, AIza는 Gemini, 그 밖의 sk-는 OpenAI). 다르면 아래 제공사 칸에서 바꾸세요. 모델 목록이 채워지면 하나 고릅니다. 내 컴퓨터라면 <b>이 컴퓨터에 저장</b>을 눌러 다음부터 다시 넣지 않아도 됩니다. 키 칸 오른쪽 <b>눈 버튼</b>으로 키를 보이거나 가릴 수 있습니다(열 때마다 가려진 상태로 시작). 노력·토큰은 "기본값"을 권합니다.</td></tr>
     <tr><td>2. 작성 설정</td><td>① <b>만들 영역</b>을 체크합니다(과세특·동아리·자율·진로·행특 중 여러 개 가능, 학생마다 영역별 초안이 따로 나옴).<br>② <b>영역 탭</b>을 눌러 그 영역의 바이트 범위와 활동 안내(이번 활동이 무엇이었는지 한두 줄)를 적습니다. 영역 탭은 3번·4번 위에도 있고 서로 연결되어, 어디서 바꿔도 같은 영역으로 바뀝니다.<br>③ 영역을 2개 이상 고르면 <b>내용이 겹치지 않게 하는 방식</b>을 고릅니다(아래 설명).</td></tr>
     <tr><td>3. 참고 자료</td><td>금지어·표현 지침, 분석·작성 핵심 지침, 초점 역량, 예시입니다. 기본 내용이 들어 있어 그대로 써도 되고, 고치면 자동 저장됩니다. <b>금지어·표현 지침은 모든 영역 공통</b>이고 나머지는 영역마다 따로입니다. <b>AI로 작성·보완</b>으로 초안을 받을 수 있고, <b>기본값으로 저장</b>하면 내 기본값이 됩니다. <b>+ 자료 추가</b>로 넣은 자료는 4번 틀에 {자료 이름}을 직접 넣어야 AI에게 전달됩니다(탭을 한 번 더 누르면 삭제). 예시를 선생님 문체로 바꾸면 결과 문체가 가장 크게 달라집니다.</td></tr>
     <tr><td>4. 프롬프트 틀</td><td>AI에게 보내는 전체 지시문입니다. 잘 모르면 건드리지 않아도 됩니다. <b>AI로 작성·보완</b>을 누르면 지금 틀과 2·3번 칸 내용을 AI에게 보내 이 형식에 맞게 다듬은 틀을 받아옵니다({자리}와 출력 태그는 그대로 유지, 빠지면 알려줌). 마음에 들지 않으면 <b>AI 작성 전으로 되돌리기</b>. 고친 틀은 <b>기본값으로 저장</b>할 수 있습니다.</td></tr>
@@ -258,6 +266,7 @@ pre.ana{white-space:pre-wrap;font:12px/1.5 inherit;color:var(--muted);margin:6px
       <b>빠르기</b>: 바로 결과가 필요하면 <b>초안 생성</b>이 더 빠릅니다(3명씩 동시에 만들어 30명이면 보통 몇 분). 급하지 않거나 학생이 많으면 맡기기가 저렴합니다. 두 버튼 아래 <b>어느 걸 누를까요? 장단점 자세히 보기</b>에 비교표가 있습니다.<br>
       <b>저장이 지워지는 컴퓨터</b>(학교 PC·팀즈)라면 맡긴 직후 뜨는 창의 <b>💾 지금 백업 저장</b>이나 노란 상자의 <b>💾 이 작업 백업</b>으로 백업 파일을 만들어 두세요. 저장 내용이 지워져도 그 파일을 되살리면 결과 표와 맡긴 작업이 돌아와 결과를 받아 옵니다. 이 파일에는 그 작업의 학생 자료가 들어갑니다.<br>
       Claude는 회사가 브라우저에서의 일괄 처리를 막아 두어서 학교 <b>중계</b>(Cloudflare 워커)를 거쳐 보냅니다. 중계 주소는 기본으로 들어 있어 따로 설정할 필요가 없고, 워커는 키와 학생 자료를 저장하지 않고 넘겨주기만 합니다.</li>
+    <li>오른쪽 위 <b>💳 잔액</b>을 누르면 도구 안에 Claude API 잔액 창이 뜹니다. 초안용 키가 아니라 <b>관리자 키(sk-ant-admin…)</b>와 잔액용 중계 주소, 충전 내역을 처음 한 번 그 창에서 넣어야 합니다(이 브라우저·이 팀즈에만 저장). AI 회사가 잔액을 직접 알려 주지 않아 "충전 합계 − 사용 금액"으로 계산하고, 오늘 쓴 금액은 다음 날 오전 9시 이후에 반영됩니다. OpenAI·Gemini 잔액은 각 회사 사이트에서 확인하세요.</li>
     <li>오른쪽 위 <b>🔢 NEIS 글자수 계산기</b>에 아무 글이나 쓰거나 붙여넣으면 NEIS 바이트와 글자 수가 바로 계산되고, <b>복사</b>로 가져갈 수 있습니다.</li>
     <li><b>설정이 사라졌다면</b>: 학교 PC는 껐다 켜면 원래대로 되돌아가는 경우가 많고, 팀즈 앱도 저장이 지워질 수 있습니다. 지침을 고친 뒤에는 4번 칸 아래 <b>💾 설정 백업</b>이나 맨 위 <b>💾 설정 백업·복원</b>으로 백업 파일을 만들어 OneDrive·USB·메일 등에 두고, 초기화되면 <b>백업 파일 불러오기</b>로 한 번에 되살리세요. 팀즈 안에서는 <b>백업 내용 복사</b>로 메모장·OneNote에 붙여 두고 <b>복사해 둔 내용 붙여넣기</b>로 되살려도 됩니다. 백업에는 <b>API 키도 기본으로 함께 들어가므로</b>(원하지 않으면 체크 해제) 나만 보는 곳에 두고 남에게 주지 마세요. 맡겨 둔 작업이 있을 때는 그 작업도 함께 들어갑니다.</li>
     <li><b>공용 PC</b>에서는 키를 저장하지 말고, 다 쓴 뒤 <b>결과 비우기</b>를 눌러 학생 내용을 지우세요.</li>
@@ -269,6 +278,7 @@ pre.ana{white-space:pre-wrap;font:12px/1.5 inherit;color:var(--muted);margin:6px
 
   <h3>팀즈 탭에서 쓸 때</h3>
   <ul>
+    <li><b>계산기·사용 방법만 따로</b>: https://gpchoi91.github.io/sgb-tool/calc/ (글자수 계산기), https://gpchoi91.github.io/sgb-tool/guide/ (이 사용 방법) 주소에 따로 떼어 낸 페이지가 있습니다. 채널 위 <b>+ → 웹사이트</b>에 이 주소를 넣거나, 학교 팀즈 앱 위쪽의 <b>잔액 · NEIS 글자수 계산기 · 사용 방법</b> 탭으로 열 수 있습니다.</li>
     <li>팀즈 안에서는 <b>파일 저장이 막혀</b> 있어, <b>엑셀로 내려받기·입력 양식 내려받기</b>를 누르면 브라우저 새 창이 열리며 파일이 저장됩니다. 결과가 아주 많으면 대신 복사 창이 뜹니다. <b>지침 파일로 내보내기</b>는 '지침 내용 복사'와 '새 창에서 내려받기' 중 고르는 창이 뜹니다.</li>
     <li>그래도 불편하면 오른쪽 위 <b>↗ 브라우저 새 창으로 열기</b>로 브라우저에서 쓰세요. 팀즈와 브라우저는 저장 공간이 달라 키와 지침을 한 번 다시 넣어야 합니다.</li>
   </ul>
@@ -288,6 +298,14 @@ pre.ana{white-space:pre-wrap;font:12px/1.5 inherit;color:var(--muted);margin:6px
 <section class="card">
   <h2>1. API 설정</h2>
   <div class="grid">
+    <div style="grid-column:1/-1"><label>API 키</label><div class="row" style="flex-wrap:nowrap"><span class="keywrap"><input id="apiKey" type="password" autocomplete="off" placeholder="키를 여기에만 붙여넣으세요"><button type="button" class="eye" id="eyeKey" title="키 보기" aria-label="키 보기" aria-pressed="false"></button></span><button id="checkKey" style="white-space:nowrap">키 확인</button></div></div>
+  </div>
+  <div class="row" style="margin-top:8px">
+    <span id="keyState" class="note">키를 넣고 "키 확인"을 눌러주세요.</span>
+    <button class="sec sm" id="saveKey" disabled>이 컴퓨터에 저장</button>
+    <button class="sec sm hidden" id="delKey">저장된 키 삭제</button>
+  </div>
+  <div class="grid" style="margin-top:12px">
     <div class="pm" style="grid-column:1/-1">
     <div><label>제공사</label>
       <select id="provider">
@@ -297,12 +315,6 @@ pre.ana{white-space:pre-wrap;font:12px/1.5 inherit;color:var(--muted);margin:6px
       </select></div>
     <div style="min-width:0"><label>모델</label><div class="row" style="flex-wrap:nowrap"><select id="model" style="flex:1;min-width:0"></select><button class="sec" id="loadModels" style="white-space:nowrap;padding:8px 10px">목록 새로고침</button></div><div class="note" id="modelInfo"></div></div>
     </div>
-    <div style="grid-column:1/-1"><label>API 키</label><div class="row" style="flex-wrap:nowrap"><span class="keywrap"><input id="apiKey" type="password" autocomplete="off" placeholder="키를 여기에만 붙여넣으세요"><button type="button" class="eye" id="eyeKey" title="키 보기" aria-label="키 보기" aria-pressed="false"></button></span><button id="checkKey" style="white-space:nowrap">키 확인</button></div></div>
-  </div>
-  <div class="row" style="margin-top:8px">
-    <span id="keyState" class="note">키를 넣고 "키 확인"을 눌러주세요.</span>
-    <button class="sec sm" id="saveKey" disabled>이 컴퓨터에 저장</button>
-    <button class="sec sm hidden" id="delKey">저장된 키 삭제</button>
   </div>
   <div class="grid" style="margin-top:12px;grid-template-columns:repeat(auto-fit,minmax(200px,260px))">
     <div><label>노력·토큰 설정</label><select id="genMode"><option value="auto">기본값 (모델에 맡김)</option><option value="manual">직접 선택</option></select></div>
@@ -947,7 +959,15 @@ fillModels();
 $("provider").onchange=()=>{store.set("sgb_provider",$("provider").value);fillModels();};
 $("model").onchange=()=>store.set("sgb_model_"+$("provider").value,$("model").value);
 $("checkKey").onclick=loadModels;$("loadModels").onclick=loadModels;
-$("apiKey").oninput=()=>{verifiedKey=null;showKeyState();};
+// 키 모양으로 제공사 고르기: sk-ant- → Claude, AIza → Gemini, 그 밖의 sk- → OpenAI
+function guessProvider(k){if(/^sk-ant-/.test(k))return "anthropic";if(/^AIza/.test(k))return "gemini";if(/^sk-/.test(k))return "openai";return null;}
+$("apiKey").oninput=()=>{verifiedKey=null;const k=$("apiKey").value.trim(),g=guessProvider(k);
+  if(g&&g!==$("provider").value){$("provider").value=g;store.set("sgb_provider",g);
+    const cached=store.get("sgb_models_"+g);if(cached){try{setModelOptions(JSON.parse(cached),"내 키로 불러온 목록");}catch(e){}}
+    else setModelOptions(MODELS[g].map(id=>({id})),"기본 목록입니다. 키를 확인하면 쓸 수 있는 모델을 불러옵니다.");updateGenHelp();
+    showKeyState();$("keyState").className="note";$("keyState").textContent=`키 모양을 보고 제공사를 ${PNAME[g]}로 골랐습니다. "키 확인"을 눌러주세요.`;}
+  else showKeyState();
+  if(/^sk-ant-admin/.test(k)){$("keyState").className="note warn";$("keyState").textContent="관리자 키(sk-ant-admin…)입니다. 초안에는 일반 API 키(sk-ant-api…)를 넣어 주세요. 관리자 키는 맨 위 💳 잔액에서 씁니다.";}};
 $("apiKey").onkeydown=e=>{if(e.key==="Enter")loadModels();};
 $("saveKey").onclick=()=>{const p=$("provider").value,key=$("apiKey").value.trim(); if(verifiedKey!==key)return; store.set("sgb_key_"+p,key); showKeyState();};
 $("delKey").onclick=async()=>{const p=$("provider").value; if(!await uiConfirm("이 컴퓨터에 저장된 키를 삭제할까요?"))return;
@@ -1904,7 +1924,10 @@ function bakData(withKey){const data={};try{for(let i=0;i<localStorage.length;i+
   if(job){data[BATCH_KEY]=JSON.stringify(batchJob);data[RES_KEY]=JSON.stringify(resSnapshot());}
   return JSON.stringify({type:"sgb-backup",version:1,at:new Date().toISOString(),withKey:!!withKey,withJob:job,data},null,1);}
 const showBak=full=>{$("bakStatus").textContent="";$("bakJobRow").classList.toggle("hidden",!batchJob);$("bakRestore").classList.toggle("hidden",!full);$("bakTitle").textContent=full?"💾 설정 백업·복원":"💾 설정 백업";$("bak").showModal();};
-$("openBak").onclick=()=>showBak(true);function openJobBak(){$("bakJob").checked=true;showBak(false);}$("batchBak").onclick=openJobBak;$("quickBak").onclick=()=>showBak(false);$("closeBak").onclick=()=>$("bak").close();
+$("openBak").onclick=()=>showBak(true);
+const BAL_URL="https://gpchoi91.github.io/sgb-tool/balance/?embed=1";
+$("openBal").onclick=()=>{const f=$("balFrame");if(!f.src)f.src=BAL_URL;else try{f.contentWindow.location.reload();}catch(e){f.src=BAL_URL;}$("balDlg").showModal();};
+$("closeBal").onclick=()=>$("balDlg").close();$("balDlg").addEventListener("click",e=>{if(e.target===$("balDlg"))$("balDlg").close();});function openJobBak(){$("bakJob").checked=true;showBak(false);}$("batchBak").onclick=openJobBak;$("quickBak").onclick=()=>showBak(false);$("closeBak").onclick=()=>$("bak").close();
 $("bakSave").onclick=()=>{const t=bakData($("bakKey").checked),fn=`생기부도구_설정백업_${today()}.json`;
   if(!FRAMED){realDownload(new Blob([t],{type:"application/json"}),fn);flash("bakStatus","저장했습니다. 지워지지 않는 곳에 보관하세요.");return;}
   $("bak").close();download(new Blob([t],{type:"application/json"}),fn,{payload:{k:"text",n:fn,t:"application/json",s:t},copyLabel:"백업 내용 복사",copyText:t,

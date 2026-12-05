@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NEIS 글자수 계산기</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1d2330;--muted:#667085;--line:#d9dee7;--accent:#2f6fde;--warn:#c2410c;--ok:#15803d;--soft:#eef3fd}
+@media (prefers-color-scheme:dark){:root{--bg:#14171c;--card:#1d2128;--ink:#e6e9ef;--muted:#9aa3b2;--line:#323844;--accent:#6d9ef5;--warn:#fb923c;--ok:#4ade80;--soft:#22293a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 -apple-system,"Malgun Gothic","Apple SD Gothic Neo",sans-serif}
+main{max-width:1150px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:22px;margin:0 0 4px}
+.titlebar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+dialog#guide{max-width:900px;width:calc(100% - 32px);border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:0}
+dialog#guide::backdrop,dialog.uidlg::backdrop{background:rgba(0,0,0,.45)}
+.calcnums{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:10px}
+.calcnums>div{background:var(--soft);border-radius:8px;padding:8px 10px;display:flex;flex-direction:column;gap:2px}
+.calcnums b{font-size:20px}.calcnums select{padding:4px;font-size:13px}
+.calcnums b.over{color:var(--warn)}
+dialog.uidlg{max-width:520px;width:calc(100% - 32px);border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:18px 20px}
+#guide .gbody{max-height:78vh;overflow:auto;padding:4px 22px 16px}
+#guide .ghead{display:flex;justify-content:space-between;align-items:center;padding:14px 22px;border-bottom:1px solid var(--line)}
+#guide h3{font-size:16px;margin:18px 0 6px;color:var(--accent)}
+#guide ol,#guide ul{margin:4px 0;padding-left:22px}#guide li{margin:3px 0}
+.dropzone{margin-top:10px;border:2px dashed var(--line);border-radius:10px;padding:22px 12px;text-align:center;font-size:16px;color:var(--ink);cursor:pointer}
+.dropzone.over,section.dragover .dropzone{border-color:var(--accent);background:var(--soft)}
+.batchbox{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;border:2px solid var(--accent);border-radius:8px;padding:10px 12px;margin:0 0 10px;font-size:15px}
+.costbox{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;background:var(--soft);border-radius:8px;padding:8px 12px;margin:0 0 10px;font-size:14px}
+.costbox b{font-size:16px}.costbox .note{font-size:12px}
+#guide .gtabs{display:flex;gap:6px;flex-wrap:wrap}
+#guide .easy{font-size:18px;line-height:1.65}
+#guide .easy .lead{font-size:19px;margin:12px 0 4px}
+#guide .gstep{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:16px 0}
+#guide .gstep h4{margin:0 0 6px;font-size:21px;display:flex;gap:10px;align-items:center}
+#guide .gstep .gnum{flex:none;display:inline-flex;width:38px;height:38px;border-radius:50%;background:var(--accent);color:#fff;justify-content:center;align-items:center;font-weight:800;font-size:20px}
+#guide .gstep p{margin:4px 0}
+#guide .gstep img{width:100%;height:auto;border:1px solid var(--line);border-radius:8px;margin-top:10px;display:block;background:#fff}
+#guide .easy .big{font-size:20px;font-weight:700}
+#guide .easy .warnbox{background:#fff1f2;color:#9f1239;border-radius:10px;padding:12px 14px;margin:16px 0}
+@media (prefers-color-scheme:dark){#guide .easy .warnbox{background:#3b1a22;color:#fecdd3}}
+#guide .tip{background:var(--soft);border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px}
+#guide table{border-collapse:collapse;width:100%;font-size:14px}#guide td{border-top:1px solid var(--line);padding:6px 4px;vertical-align:top}#guide td:first-child{white-space:nowrap;font-weight:600;padding-right:12px}
+@media (max-width:640px){#guide tr{display:block;border-top:1px solid var(--line);padding:6px 0}#guide td{display:block;border:0;padding:2px 0}#guide .gbody{padding:4px 16px 14px}#guide .ghead{padding:12px 16px}}
+.sub{color:var(--muted);margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:14px}
+.card h2{font-size:16px;margin:0 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+label{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
+input,select,textarea{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink);font:inherit}
+textarea{min-height:90px;resize:vertical}
+button{padding:9px 16px;border:0;border-radius:7px;background:var(--accent);color:#fff;font:inherit;font-weight:600;cursor:pointer}
+button.sec{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+button.sm{padding:4px 10px;font-size:13px}
+button:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.note{font-size:13px;color:var(--muted)}
+.warn{color:var(--warn)}
+.st-ok{color:var(--ok)}
+.tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.tabs button{background:transparent;color:var(--ink);border:1px solid var(--line);font-weight:500}
+.tabs button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.hidden{display:none!important}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{border-top:1px solid var(--line);padding:8px;vertical-align:top;text-align:left}
+th{color:var(--muted);font-weight:600;font-size:13px}
+td.out textarea{min-height:170px;font-size:14px}
+.draft{white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;user-select:text;line-height:1.7}
+.bytes b{font-size:18px;display:block}
+.bytes.over b{color:var(--warn)}
+.tools .row{gap:4px;margin-top:6px}
+.count{font-size:12px;color:var(--muted)}
+.count.over{color:var(--warn);font-weight:600}
+.flags{font-size:12px;color:var(--warn)}
+.cols{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+.col{border:1px solid var(--line);border-radius:7px;padding:8px;background:var(--soft)}
+.col b{display:block;font-size:13px;margin-bottom:4px;word-break:break-all}
+.ref textarea{min-height:320px;font-size:13px;font-family:inherit}
+.tabs button.add{border-style:dashed;color:var(--accent)}
+.gridwrap{max-height:360px;overflow:auto;border:1px solid var(--line);border-radius:7px}
+table.dgrid{border-collapse:collapse;font-size:13px;width:max-content;min-width:100%}
+table.dgrid th,table.dgrid td{border:1px solid var(--line);padding:5px 8px;max-width:280px;vertical-align:top}
+table.dgrid td{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+table.dgrid thead th{position:sticky;top:0;background:var(--card);z-index:1}
+table.dgrid thead th select{width:auto;padding:2px 4px;font-size:12px;margin-top:3px;display:block}
+table.dgrid th.rn,table.dgrid td.rn{color:var(--muted);text-align:right;width:36px;background:var(--soft)}
+table.dgrid .r-id{background:var(--soft)}
+table.dgrid .r-skip{opacity:.4}
+.pm{display:grid;grid-template-columns:minmax(0,260px) minmax(0,520px);gap:12px}
+@media (max-width:640px){.pm{grid-template-columns:1fr}}
+.step{display:flex;gap:10px;align-items:flex-start;margin-bottom:14px}
+.step .num{font-size:18px;color:var(--accent);line-height:1.4}
+.checks{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:4px}
+.checks label{display:inline-flex;align-items:center;gap:6px;margin:0;color:var(--ink);font-size:15px;cursor:pointer;padding:4px 10px;border:1px solid var(--line);border-radius:7px;background:var(--bg)}
+.checks label.on{border-color:var(--accent);background:var(--soft)}
+.checks input{width:auto;margin:0;accent-color:var(--accent)}
+.areatabs button.on::before{content:"✎ "}
+.areabar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:-4px 0 10px;padding:8px 10px;border-radius:8px;background:var(--soft)}
+.areabar .tabs{margin:0}.areabar .tabs button{padding:5px 12px;font-size:14px;background:var(--card)}.areabar .tabs button.on{background:var(--accent)}
+.ordchips{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center}
+.ochip{display:inline-flex;align-items:center;gap:2px;border:1px solid var(--line);border-radius:999px;padding:3px 10px;background:var(--bg);font-size:13px}
+.ochip button{background:transparent;color:var(--accent);padding:0 4px 0 0;font-size:12px;font-weight:600}
+.oarrow{color:var(--muted);font-size:12px}
+table.dgrid.split td{white-space:normal;max-width:none;min-width:200px;vertical-align:top}
+table.dgrid.split td.sid{min-width:70px}
+table.dgrid.split textarea{min-height:120px;font-size:13px;width:100%}
+table.dgrid.split .excl{font-size:12px;color:var(--muted);white-space:pre-wrap}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:999px;padding:2px 4px 2px 10px;background:var(--bg)}
+.chip input{width:auto;margin:0;accent-color:var(--accent)}
+.chip button{background:transparent;color:var(--ink);padding:5px 10px 5px 4px;font-weight:500;border-radius:999px}
+.chip.sel{border-color:var(--accent);background:var(--soft)}
+.chip.edit{box-shadow:0 0 0 2px var(--accent)}
+.chip.edit button{font-weight:700;color:var(--accent)}
+.fakebtn{cursor:pointer;color:var(--accent);border:1px solid var(--accent);border-radius:7px;padding:4px 10px;display:inline-block;font-size:13px;font-weight:600}
+table.dgrid .r-only{background:#fff7e6}
+@media (prefers-color-scheme:dark){table.dgrid .r-only{background:#3a2f1a}}
+details summary{cursor:pointer;color:var(--muted);font-size:13px}
+pre.ana{white-space:pre-wrap;font:12px/1.5 inherit;color:var(--muted);margin:6px 0 0;background:var(--soft);padding:8px;border-radius:6px}
+@media (max-width:640px){table.res thead{display:none}table.res tr{display:block;border-top:1px solid var(--line);padding:8px 0}table.res td{display:block;border:0;padding:3px 0}table.res td.sid{font-weight:700}table.res td.bytes b{display:inline;margin-right:6px}}
+.progress{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin:4px 0 10px}
+.progress>div{height:100%;background:var(--accent);width:0;transition:width .3s}
+.ressum{font-size:13px;color:var(--muted)}
+.keywrap{position:relative;flex:1;min-width:0;display:block}.keywrap input{width:100%;padding-right:42px}
+.eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:34px;height:30px;padding:0;background:transparent;border:0;color:var(--muted,#666);cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:none}
+.eye:hover{color:var(--ink,#222);background:transparent}.eye svg{width:20px;height:20px}
+.modecmp{margin-top:10px;font-size:14px}.mcline{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--muted)}.mcline b{color:var(--ink)}
+.modecmp details{margin-top:6px}.modecmp summary{cursor:pointer;color:var(--accent);font-weight:600}
+.mctab{width:100%;border-collapse:collapse;margin-top:8px;font-size:14px}.mctab th,.mctab td{border:1px solid var(--line);padding:8px 10px;vertical-align:top;text-align:left;line-height:1.55}
+.mctab th{background:var(--soft)}.mctab td:first-child{white-space:nowrap;font-weight:600;background:var(--soft);width:1%}
+@media (max-width:640px){.mctab,.mctab tbody,.mctab tr,.mctab td,.mctab th{display:block;width:auto}.mctab tr:first-child{display:none}.mctab td:first-child{width:auto}.mctab td:nth-child(2)::before{content:"⚡ 초안 생성";display:block;font-weight:700}.mctab td:nth-child(3)::before{content:"🕒 맡겨 두고 만들기";display:block;font-weight:700}}
+.baldlg{width:min(1000px,96vw);max-width:none;height:min(860px,92vh);padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
+.baldlg[open]{display:flex;flex-direction:column}.baldlg iframe{flex:1;width:100%;border:1px solid var(--line);border-radius:8px;background:#f6f7f9}
+.fakebtn.sm{padding:5px 10px;font-size:14px}
+</style>
+<style>body{max-width:900px;margin:0 auto;padding:16px}.calcpage h1{margin:0 0 10px}</style>
+</head><body>
+<main class="card calcpage">
+<h1>🔢 NEIS 글자수 계산기</h1>
+<textarea id="calcText" style="min-height:46vh" placeholder="여기에 글을 쓰거나 붙여넣으면 바로 계산됩니다."></textarea>
+  <div class="calcnums">
+    <div><span class="note">NEIS 바이트</span><b id="calcBytes">0</b></div>
+    <div><span class="note">글자 수 (공백 포함)</span><b id="calcChars">0</b></div>
+    <div><span class="note">글자 수 (공백 제외)</span><b id="calcNoSp">0</b></div>
+    <div><span class="note">기준</span><select id="calcLimit"><option value="1500">1500바이트 (자율·동아리·진로·교과세특)</option><option value="900">900바이트 (행특)</option></select></div>
+  </div>
+  <p class="note" id="calcMsg" style="margin:6px 0 0"></p>
+  <div class="row" style="margin-top:10px"><button id="calcCopy">복사</button><button class="sec" id="calcClear">지우기</button><span class="note st-ok" id="calcStatus"></span></div>
+  <p class="note" style="margin:8px 0 0">한글 3바이트, 영어·숫자·특수문자·띄어쓰기 1바이트, 줄바꿈 2바이트로 셉니다. 여기 쓴 글은 저장되지 않습니다.</p>
+<p class="note" style="margin:10px 0 0"><a href="https://gpchoi91.github.io/sgb-tool/" target="_blank" rel="noopener">생기부 초안 생성기 열기 ↗</a></p>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+function neisBytes(s){let b=0;for(const ch of s){ if(ch==="\n")b+=2; else b+= ch.charCodeAt(0)>127?3:1; }return b;}
+const BAD_CHARS=['"','“','”','[',']','<','>','｢','｣','°','~','·'];
+const escH=t=>String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+function flash(id,msg){$(id).textContent=msg;clearTimeout(flash[id]);flash[id]=setTimeout(()=>$(id).textContent="",2500);}
+function calcUpdate(){const t=$("calcText").value,b=neisBytes(t),lim=+$("calcLimit").value;
+  $("calcBytes").textContent=b.toLocaleString();$("calcChars").textContent=[...t].length.toLocaleString();$("calcNoSp").textContent=[...t.replace(/\s/g,"")].length.toLocaleString();
+  $("calcBytes").classList.toggle("over",b>lim);
+  const bc=BAD_CHARS.filter(x=>t.includes(x));
+  $("calcMsg").innerHTML=(b>lim?`<span class="warn">기준보다 ${(b-lim).toLocaleString()}바이트 많습니다.</span>`:t?`기준까지 ${(lim-b).toLocaleString()}바이트 남았습니다.`:"")+(bc.length?` <span class="warn">· 금지 특수문자: ${bc.map(escH).join(" ")}</span>`:"");}
+$("calcText").oninput=calcUpdate;$("calcLimit").onchange=calcUpdate;
+// 팀즈 안에서는 클립보드 API가 막혀 있어 글 칸을 선택해 복사(execCommand) → 안 되면 Ctrl+C 안내
+$("calcCopy").onclick=async()=>{const t=$("calcText");if(!t.value)return;t.focus();t.select();let ok=false;try{ok=document.execCommand("copy");}catch(e){}
+  if(!ok)try{await navigator.clipboard.writeText(t.value);ok=true;}catch(e){}
+  flash("calcStatus",ok?"복사했습니다.":"글이 선택되었습니다. Ctrl+C(맥은 ⌘+C)를 눌러 복사하세요.");};
+$("calcClear").onclick=()=>{$("calcText").value="";calcUpdate();$("calcText").focus();};
+try{const v=localStorage.getItem("sgb_calcLimit");if(v)$("calcLimit").value=v;}catch(e){}
+$("calcLimit").addEventListener("change",()=>{try{localStorage.setItem("sgb_calcLimit",$("calcLimit").value);}catch(e){}});
+calcUpdate();$("calcText").focus();
+</script>
+</body></html>
