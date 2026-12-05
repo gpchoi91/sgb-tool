@@ -48,6 +48,9 @@
   .axis{display:flex;justify-content:space-between;font-size:12px;color:var(--sub);margin-top:4px}
   a{color:var(--accent)}
   details summary{cursor:pointer;font-weight:600}
+  .scope{margin:0 0 14px;padding:12px 14px;border-radius:10px;background:#e8f1ff;border:1px solid #b6cff5;color:#14335e;font-size:16px;line-height:1.5}
+  .scope span{font-size:14px}
+  @media (prefers-color-scheme: dark){.scope{background:#16263d;border-color:#2f4a73;color:#cfe0fb}}
   .embed main{padding-top:10px}
   .embed h1{font-size:15px;color:var(--sub);font-weight:600}
   .embed .homeLink{display:none}
@@ -63,6 +66,7 @@
     <h1>💳 Claude API 잔액 확인</h1>
     <button id="refresh" class="pri">새로고침</button>
   </div>
+  <div class="scope">📌 <b>교육정보부에서 결재한 API 키의 잔액만 표시됩니다.</b><br><span>선생님 개인 API 키의 잔액은 여기에 나오지 않아요.</span></div>
 
   <section class="card">
     <div class="hero">
