@@ -42,7 +42,8 @@ for (const f of texts) read(f).split("\n").forEach((line, i) => {
 const HOSTS = new Set(["api.anthropic.com", "api.openai.com", "generativelanguage.googleapis.com",
   "claude-balance.gpchoi91.workers.dev", "sgb-relay.gpchoi91.workers.dev", "gpchoi91.github.io",
   "cdnjs.cloudflare.com", "cdn.jsdelivr.net", "raw.githubusercontent.com",
-  "console.anthropic.com", "dash.cloudflare.com", "cache.local"]);
+  "console.anthropic.com", "dash.cloudflare.com", "cache.local",
+  "login.microsoftonline.com", "graph.microsoft.com"]);
 const html = files.filter((f) => f.endsWith(".html"));
 for (const f of html) {
   const s = read(f);
