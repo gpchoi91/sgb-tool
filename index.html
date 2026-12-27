@@ -248,7 +248,7 @@ section.dragover .drop{border-color:var(--accent);background:var(--soft)}
   <h3>AI 키</h3>
   <ul>
     <li>AI 회사 사이트에서 받는 긴 영어·숫자 글자입니다. 쓴 만큼 요금이 나갑니다.<br><span class="note">Claude: console.anthropic.com · GPT: platform.openai.com · Gemini: aistudio.google.com</span></li>
-    <li>회사는 키 모양을 보고 저절로 골라집니다. 모델은 키 칸 아래의 <b>(바꾸기)</b>에서 바꿉니다. 키를 넣은 뒤에는 <b>키·모델 바꾸기</b>를 먼저 누르세요.</li>
+    <li>회사는 키 모양을 보고 저절로 골라집니다. 처음에는 Claude의 가장 새 오퍼스(Opus) 모델과 노력 <b>보통</b>으로 되어 있습니다. 모델은 키 칸 아래의 <b>(바꾸기)</b>에서 바꿉니다. 요금을 아끼려면 소네트(Sonnet)나 하이쿠(Haiku)를 고르세요. 키를 넣은 뒤에는 <b>키·모델 바꾸기</b>를 먼저 누르세요.</li>
     <li>맨 위 <b>더 보기 → Claude API 잔액</b>에서 교육정보부가 결재한 키의 남은 금액을 봅니다. 오늘 쓴 금액은 다음 날 오전 9시 이후에 들어갑니다.</li>
   </ul>
   <h3>저장되는 곳</h3>
@@ -308,9 +308,8 @@ section.dragover .drop{border-color:var(--accent);background:var(--soft)}
       <div style="min-width:0"><label for="model">모델</label><div class="row" style="flex-wrap:nowrap"><select id="model" style="flex:1;min-width:0"></select><button class="sec" id="loadModels" style="white-space:nowrap;padding:8px 10px">새로 고침</button></div><div class="note" id="modelInfo"></div></div>
     </div>
     <div class="grid" style="margin-top:12px;grid-template-columns:repeat(auto-fit,minmax(200px,260px))">
-      <div><label for="genMode">노력·토큰</label><select id="genMode"><option value="auto">기본값 (모델에 맡김)</option><option value="manual">직접 선택</option></select></div>
-      <div class="manualBox"><label for="effort">노력 수준 (생각하는 정도)</label><select id="effort"><option value="low">낮음 (빠르고 저렴)</option><option value="medium">보통</option><option value="high">높음</option><option value="xhigh">매우 높음 (Claude만)</option></select></div>
-      <div class="manualBox"><label for="maxTok">학생 1명당 최대 토큰</label><input id="maxTok" type="number" min="1000" step="1000"></div>
+      <div><label for="effort">노력 (생각하는 정도)</label><select id="effort"><option value="low">낮음 (빠르고 저렴)</option><option value="medium">보통 (기본)</option><option value="high">높음</option><option value="xhigh">매우 높음 (Claude만)</option><option value="auto">모델에 맡김</option></select></div>
+      <div><label for="maxTok">학생 1명당 최대 토큰</label><input id="maxTok" type="number" min="1000" step="1000"></div>
     </div>
     <p class="note" id="genHelp" style="margin:6px 0 0"></p>
     <details id="relayBox" class="fold"><summary>맡겨 두고 만들기 중계 주소 (관리자 설정)</summary>
@@ -1114,16 +1113,20 @@ function flash(id,msg){$(id).textContent=msg;clearTimeout(flash[id]);flash[id]=s
 
 // ======================= API 설정 =======================
 const MODELS = {
-  anthropic: ["claude-sonnet-5-5","claude-opus-5-5","claude-haiku-5-5"],
+  anthropic: ["claude-opus-5-6","claude-sonnet-5-6","claude-haiku-5-5"],
   openai: ["gpt-5","gpt-5-mini"],
   gemini: ["gemini-2.5-pro","gemini-2.5-flash"]
 };
-let verifiedKey=null;
-function setModelOptions(list,info){const p=$("provider").value,sel=$("model");
+let verifiedKey=null,modelList=[];
+// 처음 값: Claude는 목록에서 가장 새 오퍼스(새 오퍼스가 나오면 저절로 바뀜), 다른 회사는 위 목록 차례
+const opusVer=id=>{const m=/^claude-opus-(\d+)(?:-(\d{1,2}))?(?:-\d{8})?$/.exec(id);return m?+m[1]*100+(+m[2]||0):-1;};
+function defModel(p,list){const o=p==="anthropic"?list.filter(m=>opusVer(m.id)>0).sort((a,b)=>opusVer(b.id)-opusVer(a.id)||a.id.length-b.id.length)[0]:null;
+  return (o||MODELS[p].map(x=>list.find(m=>m.id===x)||list.find(m=>m.id.startsWith(x+"-20"))).find(Boolean)||{}).id;}
+function setModelOptions(list,info){const p=$("provider").value,sel=$("model"),d=defModel(p,list);modelList=list;
   const saved=store.get("sgb_model_"+p);
-  sel.innerHTML=list.map(m=>`<option value="${m.id}">${m.label||m.id}</option>`).join("");
+  sel.innerHTML=list.map(m=>`<option value="${m.id}">${m.id===d?(m.label||m.id).replace(/\)$/,"")+(m.label?", 기본)":" (기본)"):m.label||m.id}</option>`).join("");
   if(saved&&list.some(m=>m.id===saved))sel.value=saved;
-  else{const d=MODELS[p].map(x=>list.find(m=>m.id===x)||list.find(m=>m.id.startsWith(x+"-20"))).find(Boolean);if(d)sel.value=d.id;}
+  else if(d)sel.value=d;
   if(info!==undefined)$("modelInfo").textContent=info;modelText();}
 function modelText(){$("modelSum").textContent=`${PNAME[$("provider").value]} · ${($("model").selectedOptions[0]?.textContent||"").replace(/ \(.*\)$/,"")} (바꾸기)`;}
 function fillModels(typed){const p=$("provider").value;
@@ -1155,23 +1158,24 @@ async function loadModels(){
   showKeyState("checking");
   try{let list=[];
     if(p==="anthropic"){
-      const r=await fetch("https://api.anthropic.com/v1/models?limit=100",{headers:{"x-api-key":key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"}});
+      const r=await fetch("https://api.anthropic.com/v1/models?limit=1000",{headers:{"x-api-key":key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"}});
       const d=await r.json();if(!r.ok)throw new Error(d.error?.message||r.status);
-      list=d.data.map(m=>({id:m.id,label:m.display_name?`${m.display_name} (${m.id})`:m.id}));
+      // eff: 이 모델이 받는 노력 단계(회사가 알려 줄 때만)
+      list=d.data.map(m=>{const e=m.capabilities?.effort;return {id:m.id,label:m.display_name?`${m.display_name} (${m.id})`:undefined,eff:e?(e.supported?["low","medium","high","xhigh"].filter(k=>e[k]?.supported):[]):undefined};});
     }else if(p==="openai"){
       const r=await fetch("https://api.openai.com/v1/models",{headers:{"authorization":"Bearer "+key}});
       const d=await r.json();if(!r.ok)throw new Error(d.error?.message||r.status);
-      list=d.data.filter(m=>/^(gpt-|o\d|chatgpt-)/.test(m.id)&&!/(audio|realtime|tts|transcribe|image|search|embedding|instruct|codex|whisper|moderation|deep-research|computer-use)/.test(m.id))
+      list=d.data.filter(m=>/^(gpt-|o\d|chatgpt-|chat-)/.test(m.id)&&!/(audio|realtime|tts|transcribe|image|search|embedding|instruct|whisper|moderation|deep-research|computer-use)/.test(m.id))
         .sort((a,b)=>(b.created||0)-(a.created||0)).map(m=>({id:m.id}));
     }else{
-      const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=200",{headers:{"x-goog-api-key":key}});
+      const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000",{headers:{"x-goog-api-key":key}});
       const d=await r.json();if(!r.ok)throw new Error(d.error?.message||r.status);
-      list=(d.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes("generateContent")&&/gemini/.test(m.name)&&!/(embedding|image|tts|audio|live|vision|robotics|computer-use|deep-research)/.test(m.name))
+      list=(d.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes("generateContent")&&/gemini|gemma/.test(m.name)&&!/(embedding|image|tts|audio|live|vision|robotics|computer-use|deep-research)/.test(m.name))
         .map(m=>({id:m.name.replace(/^models\//,""),label:m.displayName?`${m.displayName} (${m.name.replace(/^models\//,"")})`:undefined})).reverse();
     }
     if(!list.length)throw new Error("쓸 수 있는 모델이 없습니다");
     store.set("sgb_models_"+p,JSON.stringify(list));
-    if($("provider").value===p)setModelOptions(list,`내 키로 쓸 수 있는 모델 ${list.length}개를 불러왔습니다.`);
+    if($("provider").value===p&&!running)setModelOptions(list,`내 키로 쓸 수 있는 모델 ${list.length}개를 불러왔습니다.`);
     if($("apiKey").value.trim()===key&&$("provider").value===p){verifiedKey=key;showKeyState();}
     return true;
   }catch(e){$("modelInfo").innerHTML=`<span class="warn">목록을 불러오지 못했습니다.</span>`;
@@ -1188,15 +1192,17 @@ function showKeyState(st,msg){const p=$("provider").value,key=$("apiKey").value.
   if(verifiedKey===key){el.className="note st-ok";el.textContent=mode==="cloud"?"✓ 쓸 수 있는 키입니다. 내 원드라이브에 저장했습니다.":"✓ 쓸 수 있는 키입니다.";return;}
   el.className="note";el.textContent="'키 확인'을 눌러 주세요.";}
 // 노력·토큰
-function updateGenHelp(){const manual=$("genMode").value==="manual";
-  document.querySelectorAll(".manualBox").forEach(e=>e.classList.toggle("hidden",!manual));
-  $("genHelp").textContent=manual
-    ?"노력이 높을수록 더 오래 생각해서 느리고 비용이 늘어납니다. 모델이 이 설정을 지원하지 않으면 자동으로 빼고 다시 요청합니다. 최대 토큰은 생각과 정보 분석, 초안을 모두 합친 상한입니다."
-    :"노력은 따로 지정하지 않아서 모델마다 기본값으로 작동해요. 과세특 초안은 긴 추론보다 지침을 잘 따르는 글쓰기라서 노력을 높여도 결과는 크게 나아지지 않고, 시간과 비용만 늘어나는 편이에요. 최대 토큰은 넉넉하게 16,000으로 두었고(학생 1명당 보통 1,000~4,000토큰 사용), 쓴 만큼만 요금이 나와요.";}
-["genMode","effort","maxTok"].forEach(id=>$(id).addEventListener("change",()=>{store.set("sgb_"+id,$(id).value);updateGenHelp();}));
+function updateGenHelp(){
+  $("genHelp").textContent=($("effort").value==="auto"?"노력을 따로 정하지 않아서 모델마다 기본값으로 작동해요. ":"노력을 높일수록 더 오래 생각해서 느려지고 요금이 늘어요. 초안은 긴 추론보다 지침을 잘 따르는 글쓰기라서 '보통'이면 충분한 편이에요. 노력을 정할 수 없는 모델이면 저절로 빼고 보내요. ")
+    +"최대 토큰은 생각과 정보 분석, 초안을 모두 합친 상한이에요(학생 1명당 보통 1,000~4,000토큰 사용, 쓴 만큼만 요금이 나와요). GPT·Gemini는 16,000에서 바꿨을 때만 이 상한을 씁니다.";}
+// 예전 판의 '기본값(모델에 맡김)'을 직접 골라 둔 사람은 그대로 둔다(sgb_genMode). 새로 고르면 새 방식으로 바꿔 적는다
+function loadGen(){const auto=store.get("sgb_genMode")==="auto";$("effort").value=auto?"auto":store.get("sgb_effort")||"medium";if(!$("effort").value)$("effort").value="medium";$("maxTok").value=auto?"16000":store.get("sgb_maxTok")||"16000";}
+["effort","maxTok"].forEach(id=>$(id).addEventListener("change",()=>{if(store.get("sgb_genMode")!==null){store.set("sgb_effort",$("effort").value);store.set("sgb_maxTok",$("maxTok").value);store.del("sgb_genMode");}
+  store.set("sgb_"+id,$(id).value);updateGenHelp();}));
 
 $("provider").onchange=()=>{store.set("sgb_provider",$("provider").value);fillModels();};
-$("model").onchange=()=>{store.set("sgb_model_"+$("provider").value,$("model").value);showKeyState();};
+// 기본 모델을 고르면 '기본을 따름'으로 둔다(새 오퍼스가 나오면 함께 바뀜)
+$("model").onchange=()=>{const p=$("provider").value,v=$("model").value;if(v===defModel(p,modelList))store.del("sgb_model_"+p);else store.set("sgb_model_"+p,v);showKeyState();};
 $("checkKey").onclick=loadModels;$("loadModels").onclick=loadModels;
 // 키 모양으로 제공사 고르기: sk-ant- → Claude, AIza → Gemini, 그 밖의 sk- → OpenAI
 function guessProvider(k){if(/^sk-ant-/.test(k))return "anthropic";if(/^AIza/.test(k))return "gemini";if(/^sk-/.test(k))return "openai";return null;}
@@ -1681,15 +1687,23 @@ function buildSystem(c){
   const map={[`${c.A.label} 예시`]:c.ref.examples,[`${c.A.short} 예시`]:c.ref.examples,"금지어":c.ref.forbidden,"핵심지침":c.ref.guide,"초점역량":c.ref.competency,"예시":c.ref.examples,"활동안내":(c.activity||"").trim()||"없음",
     "영역":c.A.name,"약칭":c.A.short,"과목":(c.subject||"").trim()||"해당 과목","최소바이트":c.minB,"최대바이트":c.maxB,"추가자료":extra||"없음"};
   return c.ref.template.replace(/\{([^{}\n]{1,40})\}/g,(m,k)=>k in map?map[k]:k in named?named[k]:m);}
-function genOpts(){const manual=$("genMode").value==="manual";
-  return {manual,effort:$("effort").value,maxTok:Math.max(1000,+$("maxTok").value||16000)};}
+function genOpts(){return {effort:$("effort").value,maxTok:Math.max(1000,+$("maxTok").value||16000)};}
 let noEffort={};  // 노력 설정을 거부한 모델 기억
+// 이 모델에 보낼 노력. 노력을 받지 않는 모델이면 null (맡기기는 거절당해도 다시 보낼 수 없어서 미리 가린다)
+function effortFor(p,model){const e=genOpts().effort;if(e==="auto"||noEffort[p+model])return null;
+  if(p==="anthropic"){const ok=modelList.find(m=>m.id===model)?.eff||(/^claude-(3|haiku-4|sonnet-4(?!-6)|opus-4(?!-[5-9](-|$)))/.test(model)?[]:null);
+    return !ok||ok.includes(e)?e:e==="xhigh"&&ok.includes("high")?"high":null;}
+  const lv=e==="xhigh"?"high":e;
+  if(p==="openai")return /^(o\d|gpt-([5-9]|\d\d))/.test(model)&&!/chat/.test(model)&&!/^o1-(mini|preview)/.test(model)?lv:null;
+  return /gemma|gemini-(1|2\.0)/.test(model)?null:/gemini-2\.5/.test(model)?e:lv;}
+// 채팅 주소로는 부를 수 없고 Responses 주소만 받는 OpenAI 모델
+const isResp=(p,model)=>p==="openai"&&/-pro(-|$)|codex/.test(model);
 // ----- 대략적인 사용 비용(달러) -----
 // 1M 토큰당 달러 [입력, 캐시 읽기, 출력]. 2026-12 공개 요금표 기준, 긴 프롬프트 할증·배치 할인은 반영하지 않음.
 const PRICES={
  "claude-fable-5-2":[8,.2,40],"claude-mythos-5-2":[8,.2,40],"claude-fable-5-1":[10,.25,50],"claude-mythos-5-1":[10,.25,50],"claude-fable-5":[10,1,50],"claude-mythos-5":[10,1,50],
- "claude-opus-5-5":[4,.2,20],"claude-opus-5":[5,.5,25],"claude-opus-4-8":[5,.5,25],"claude-opus-4-7":[5,.5,25],"claude-opus-4-6":[5,.5,25],"claude-opus-4-5":[5,.5,25],"claude-opus-4":[15,1.5,75],
- "claude-sonnet-5-5":[2,.1,10],"claude-sonnet-5":[2,.2,10],"claude-sonnet-4":[3,.3,15],"claude-3-7-sonnet":[3,.3,15],
+ "claude-opus-5-6":[4,.2,20],"claude-opus-5-5":[4,.2,20],"claude-opus-5":[5,.5,25],"claude-opus-4-8":[5,.5,25],"claude-opus-4-7":[5,.5,25],"claude-opus-4-6":[5,.5,25],"claude-opus-4-5":[5,.5,25],"claude-opus-4":[15,1.5,75],
+ "claude-sonnet-5-6":[2,.1,10],"claude-sonnet-5-5":[2,.1,10],"claude-sonnet-5":[2,.2,10],"claude-sonnet-4":[3,.3,15],"claude-3-7-sonnet":[3,.3,15],
  "claude-haiku-5-5":[.1,.01,.5],"claude-haiku-4-5":[1,.1,5],"claude-3-5-haiku":[.8,.08,4],
  "gpt-6.2-astra":[8,.4,40],"gpt-6.2-sol":[2,.1,10],"gpt-6.1-sol":[2,.1,10],"gpt-6.1-terra":[1,.05,5],"gpt-6-astra":[10,1,50],"gpt-6-sol":[2,.2,10],"gpt-6-luna":[.1,.01,.5],
  "gpt-5.6-sol":[5,.5,30],"gpt-5.6-terra":[2,.2,12],"gpt-5.6-luna":[.2,.02,1.2],"gpt-5.5-pro":[30,30,180],"gpt-5.5":[5,.5,30],"gpt-5.4-pro":[30,30,180],"gpt-5.4-mini":[.75,.075,4.5],"gpt-5.4-nano":[.2,.02,1.25],"gpt-5.4":[2.5,.25,15],
@@ -1713,8 +1727,9 @@ async function loadLivePrices(force){if(!force&&LIVE&&Date.now()-LIVE.at<864e5)r
 function bestKey(tbl,m){if(tbl[m])return m;let best=null;for(const k in tbl)if(m.startsWith(k)&&(!best||k.length>best.length))best=k;return best;}
 let priceFrom="";
 function priceOf(model){const m=String(model||"").replace(/^models\//,"").toLowerCase();
-  if(LIVE){const k=bestKey(LIVE.p,m);if(k){priceFrom="live";return LIVE.p[k];}}
-  const k=bestKey(PRICES,m);if(k)priceFrom="built";return k?PRICES[k]:null;}
+  // 읽어 둔 표에 새 모델이 아직 없으면 이름이 더 가까운 내장 표를 쓴다
+  const k=bestKey(PRICES,m),l=LIVE&&bestKey(LIVE.p,m);if(l&&(!k||l.length>=k.length)){priceFrom="live";return LIVE.p[l];}
+  if(k)priceFrom="built";return k?PRICES[k]:null;}
 function priceSrc(){return LIVE?`공개 요금표(LiteLLM, ${new Date(LIVE.at).toLocaleDateString("ko-KR")} 읽음)`:"내장 요금표(2026년 12월)";}
 const USE_KEY="sgb_usage";
 let useNow={inp:0,out:0,cost:0,calls:0,unknown:0,model:""};
@@ -1731,37 +1746,38 @@ function renderCost(){const n=useNow,a=useAll,k=x=>x.toLocaleString("ko-KR");
   $("costReset").classList.toggle("hidden",!a.calls);
   $("costSrc").textContent=priceSrc();
   $("costBox").title=(n.unknown||a.unknown?"요금표에 없는 모델은 토큰 수만 세고 금액에서 빠집니다(+ α). ":"")+"공개 요금표(LiteLLM)를 하루 한 번 새로 읽어 계산합니다. 못 읽으면 마지막으로 읽은 표, 그것도 없으면 도구에 들어 있는 2026년 12월 요금표로 계산합니다. 실제 청구 금액은 AI 회사 사이트에서 확인하세요.";}
-function llmBody(p,model,sys,messages){const o=genOpts(),useEffort=o.manual&&!noEffort[p+model],maxTok=o.manual?o.maxTok:16000;let body;
-  if(p==="anthropic"){body={model,max_tokens:maxTok,system:[{type:"text",text:sys,cache_control:{type:"ephemeral"}}],messages};if(useEffort)body.output_config={effort:o.effort};return body;}
-  if(p==="openai"){body={model,messages:[{role:"system",content:sys},...messages]};if(o.manual)body.max_completion_tokens=maxTok;if(useEffort)body.reasoning_effort=o.effort==="xhigh"?"high":o.effort;return body;}
+function llmBody(p,model,sys,messages){const o=genOpts(),ef=effortFor(p,model),cap=o.maxTok!==16000;let body;
+  if(p==="anthropic"){body={model,max_tokens:o.maxTok,system:[{type:"text",text:sys,cache_control:{type:"ephemeral"}}],messages};if(ef)body.output_config={effort:ef};return body;}
+  if(isResp(p,model)){body={model,instructions:sys,input:messages,store:false};if(cap)body.max_output_tokens=o.maxTok;if(ef)body.reasoning={effort:ef};return body;}
+  if(p==="openai"){body={model,messages:[{role:"system",content:sys},...messages]};if(cap)body.max_completion_tokens=o.maxTok;if(ef)body.reasoning_effort=ef;return body;}
   body={systemInstruction:{parts:[{text:sys}]},contents:messages.map(m=>({role:m.role==="assistant"?"model":"user",parts:[{text:m.content}]}))};
-  if(o.manual){body.generationConfig={maxOutputTokens:maxTok};if(useEffort)body.generationConfig.thinkingConfig={thinkingBudget:{low:1024,medium:4096,high:12000,xhigh:24000}[o.effort]};}
+  const g={};if(cap)g.maxOutputTokens=o.maxTok;if(ef)g.thinkingConfig=/gemini-2\.5/.test(model)?{thinkingBudget:{low:1024,medium:4096,high:12000,xhigh:24000}[ef]}:{thinkingLevel:ef};
+  if(Object.keys(g).length)body.generationConfig=g;
   return body;}
 // 응답에서 글과 사용 토큰 꺼내기 (바로 만들기·맡기기 공통)
 const CUT="\u0002";
 const noAnalysis=t=>t.replace(/<정보[ _]분석>[\s\S]*?<\/정보[ _]분석>/,"");
-const wasCut=(p,d)=>p==="anthropic"?d.stop_reason==="max_tokens":p==="openai"?d.choices?.[0]?.finish_reason==="length":d.candidates?.[0]?.finishReason==="MAX_TOKENS";
+const wasCut=(p,d)=>p==="anthropic"?d.stop_reason==="max_tokens":p==="openai"?d.choices?.[0]?.finish_reason==="length"||d.incomplete_details?.reason==="max_output_tokens":d.candidates?.[0]?.finishReason==="MAX_TOKENS";
 function llmText(p,data){const t=llmRaw(p,data);return t&&wasCut(p,data)?t+CUT:t;}
 function llmRaw(p,data){
   if(p==="anthropic"){if(data.stop_reason==="refusal")throw new Error("모델이 이 요청에 답하지 않았습니다(안전 정책).");
     const txt=(data.content||[]).filter(c=>c.type==="text").map(c=>c.text).join("").trim();
     if(data.stop_reason==="max_tokens"&&!txt)throw new Error("최대 토큰이 부족해 답이 잘렸습니다. 노력·토큰 설정에서 최대 토큰을 늘려주세요.");return txt;}
-  if(p==="openai")return (data.choices?.[0]?.message?.content||"").trim();
+  if(p==="openai")return (data.output?data.output.flatMap(x=>x.content||[]).filter(c=>c.type==="output_text").map(c=>c.text).join(""):data.choices?.[0]?.message?.content||"").trim();
   return (data.candidates?.[0]?.content?.parts||[]).filter(x=>!x.thought).map(x=>x.text||"").join("").trim();}
 function llmUsage(p,data){
   if(p==="anthropic"){const u=data.usage||{};return {inp:u.input_tokens,cw:u.cache_creation_input_tokens,cr:u.cache_read_input_tokens,out:u.output_tokens};}
-  if(p==="openai"){const u=data.usage||{},c=u.prompt_tokens_details?.cached_tokens||0;return {inp:(u.prompt_tokens||0)-c,cr:c,out:u.completion_tokens};}
+  if(p==="openai"){const u=data.usage||{},c=(u.prompt_tokens_details||u.input_tokens_details)?.cached_tokens||0;return {inp:(u.prompt_tokens||u.input_tokens||0)-c,cr:c,out:u.completion_tokens||u.output_tokens||0};}
   const u=data.usageMetadata||{},c=u.cachedContentTokenCount||0;return {inp:(u.promptTokenCount||0)-c,cr:c,out:(u.candidatesTokenCount||0)+(u.thoughtsTokenCount||0)};}
 const API={anthropic:"https://api.anthropic.com/v1",openai:"https://api.openai.com/v1",gemini:"https://generativelanguage.googleapis.com/v1beta"};
 function apiHeaders(p,key,json=true){const h=json?{"content-type":"application/json"}:{};
   if(p==="anthropic")Object.assign(h,{"x-api-key":key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"});
   else if(p==="openai")h.authorization="Bearer "+key;else h["x-goog-api-key"]=key;return h;}
 async function callLLM(sys,messages,signal){
-  const p=$("provider").value,key=$("apiKey").value.trim(),model=$("model").value,o=genOpts();
-  const useEffort=o.manual&&!noEffort[p+model];
+  const p=$("provider").value,key=$("apiKey").value.trim(),model=$("model").value,useEffort=!!effortFor(p,model);
   const body=llmBody(p,model,sys,messages);let res,data;
   try{
-    const url=p==="anthropic"?API.anthropic+"/messages":p==="openai"?API.openai+"/chat/completions":`${API.gemini}/models/${encodeURIComponent(model)}:generateContent`;
+    const url=p==="anthropic"?API.anthropic+"/messages":p==="openai"?API.openai+(isResp(p,model)?"/responses":"/chat/completions"):`${API.gemini}/models/${encodeURIComponent(model)}:generateContent`;
     res=await fetch(url,{method:"POST",signal,headers:apiHeaders(p,key),body:JSON.stringify(body)});
     try{data=await res.json();}catch(x){if(x.name==="AbortError")throw x;data={};}
     if(!res.ok)throw Object.assign(new Error(data.error?.message||String(res.status)),{status:res.status,code:[data.error?.code,data.error?.type,data.error?.status,JSON.stringify(data.error?.details||"")].join(" "),after:+res.headers.get("retry-after")||+(/retry in ([\d.]+)s/i.exec(data.error?.message||"")||[])[1]||0});
@@ -2137,7 +2153,7 @@ async function okNames(){const m=masker(),miss=sheet.rows.filter(r=>!m.own(r).le
   if(m.stuck&&m.stuck.length&&!await uiDialog(`이름인지 분명하지 않아 가리지 않은 곳이 있습니다: ${m.stuck.slice(0,5).map(([n,c])=>`${n} ${c}곳`).join(", ")}\n이름이면 돌아가서 표 아래의 그 단추를 눌러 가려 주세요.`,{cancel:true,okText:"이름이 아니에요, 진행",cancelText:"돌아가기"}))return false;
   if(!miss)return sheet.okNames=true;
   return sheet.okNames=await uiDialog(`${miss===sheet.rows.length?"학생 이름이 든 열을 찾지 못했습니다":`학생 ${miss}명은 이름 칸을 읽지 못했습니다`}. 활동 기록 속에 그 이름이 있으면 가려지지 않고 AI 회사로 갑니다.\n그대로 진행할까요?`,{cancel:true,okText:"그대로 진행",cancelText:"돌아가기"});}
-function busy(on){running=on;["run","runBatch","runSplit","provider","model","apiKey","checkKey","delKey","keyOpen","genMode","effort","maxTok"].forEach(id=>$(id).disabled=on);$("stop").classList.toggle("hidden",!on);if(!on)renderDup();updateResume();}
+function busy(on){running=on;["run","runBatch","runSplit","provider","model","apiKey","checkKey","delKey","keyOpen","effort","maxTok"].forEach(id=>$(id).disabled=on);$("stop").classList.toggle("hidden",!on);if(!on)renderDup();updateResume();}
 const zeroUse=()=>{useNow={inp:0,out:0,cost:0,calls:0,unknown:0,model:""};renderCost();};
 async function startGen(m,areas,contentOf){const n=sheet.rows.length;if(!await newWork(m,areas,contentOf))return;$("splitBox").classList.add("hidden");const w=W;
   const rowsOf=i=>w.areas.map(a=>w.items.find(t=>t.idx===i&&t.area===a));
@@ -2241,10 +2257,11 @@ $("runBatch").onclick=async()=>{if(newSettings())return;
     if(p==="anthropic"){
       const d=await apiJson(await fetch(aBase()+"/messages/batches",{method:"POST",headers:apiHeaders(p,key),body:JSON.stringify({requests:reqs.map(x=>({custom_id:x.id,params:llmBody(p,model,x.q.sys,x.q.msgs)}))})}));id=d.id;}
     else if(p==="openai"){
-      const jsonl=reqs.map(x=>JSON.stringify({custom_id:x.id,method:"POST",url:"/v1/chat/completions",body:llmBody(p,model,x.q.sys,x.q.msgs)})).join("\n");
+      const ep=isResp(p,model)?"/v1/responses":"/v1/chat/completions";
+      const jsonl=reqs.map(x=>JSON.stringify({custom_id:x.id,method:"POST",url:ep,body:llmBody(p,model,x.q.sys,x.q.msgs)})).join("\n");
       const fd=new FormData();fd.append("purpose","batch");fd.append("file",new Blob([jsonl],{type:"application/jsonl"}),"sgb.jsonl");
       const f=await apiJson(await fetch(API.openai+"/files",{method:"POST",headers:apiHeaders(p,key,false),body:fd}));
-      const d=await apiJson(await fetch(API.openai+"/batches",{method:"POST",headers:apiHeaders(p,key),body:JSON.stringify({input_file_id:f.id,endpoint:"/v1/chat/completions",completion_window:"24h"})}));id=d.id;}
+      const d=await apiJson(await fetch(API.openai+"/batches",{method:"POST",headers:apiHeaders(p,key),body:JSON.stringify({input_file_id:f.id,endpoint:ep,completion_window:"24h"})}));id=d.id;}
     else{
       const d=await apiJson(await fetch(`${API.gemini}/models/${encodeURIComponent(model)}:batchGenerateContent`,{method:"POST",headers:apiHeaders(p,key),body:JSON.stringify({batch:{display_name:"sgb-"+Date.now(),input_config:{requests:{requests:reqs.map(x=>({request:llmBody(p,model,x.q.sys,x.q.msgs),metadata:{key:x.id}}))}}}})}));id=d.name;}
     if(!id)throw new Error("작업 번호를 받지 못했습니다.");}
@@ -2490,7 +2507,7 @@ function flashTop(t,stay){$("topNoteMsg").textContent=t;$("topNote").classList.r
 $("topNoteX").onclick=()=>$("topNote").classList.add("hidden");
 // 저장소에서 읽어 화면을 맞춘다(처음 열 때, 로그인한 뒤, 되살린 뒤, 다른 컴퓨터에서 바뀐 것을 받은 뒤)
 function applyStore(){const typed=$("apiKey").value.trim(),typedP=$("provider").value;
-  $("genMode").value=store.get("sgb_genMode")||"auto";$("effort").value=store.get("sgb_effort")||"medium";$("maxTok").value=store.get("sgb_maxTok")||"16000";
+  loadGen();
   $("provider").value=store.get("sgb_provider")||"anthropic";
   // 확인하기 전에 넣어 둔 키는 지우지 않는다
   if(typed&&!store.get("sgb_key_"+typedP)&&typed!==verifiedKey){$("provider").value=typedP;fillModels(typed);}else fillModels();
